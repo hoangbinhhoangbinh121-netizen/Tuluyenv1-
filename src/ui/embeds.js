@@ -106,8 +106,8 @@ function buildSettingsEmbed(user, row) {
   let ld;
   if (brewing > 0) {
     const rb = CD.LUYENDAN_BREW_SECONDS - (t - brewing);
-    ld = rb > 0 ? `🔥 Đang luyện, còn ${F.fmtTime(rb)}` : '✅ Đan đã xong, vào thu đan!';
-  } else ld = status(row.last_luyendan, CD.COOLDOWN_LUYENDAN);
+    ld = rb > 0 ? `🔥 Lò cũ đang dở — bấm /luyendan để hoàn nguyên liệu` : '✅ Lò cũ đã xong — bấm /luyendan để hoàn nguyên liệu';   // V22.4.5: lò đan cũ đã gỡ
+  } else ld = 'Do **Đan Sư** đảm nhiệm — `/luyendan`';
   f(`${E.luyendan} Luyện Đan`, ld);
   const n = Cu.equippedCongphapTiers(row).length;
   f(`${E.congphap} Công Pháp hiện tại (${n}/${K.CONGPHAP_MAX_EQUIP_SLOTS})`, row.cong_phap || 'Chưa chọn', false);

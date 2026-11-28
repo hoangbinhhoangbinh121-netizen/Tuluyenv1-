@@ -1,4 +1,8 @@
-# Thiên Tông Bot v22.4.4 — Node.js + discord.js + SQLite (trước đây: "Tiên Giới Bot")
+# Thiên Tông Bot v22.5.0 — Node.js + discord.js + SQLite (trước đây: "Tiên Giới Bot")
+
+> **v22.5.0** — Nâng cấp **Linh Căn – Thể Chất**: 20 Thể Chất Biến Dị mới (chung ô Biến Dị, có độ hiếm/trọng số/định hướng/chuyển hóa), 20 **Đạo Căn** (nhánh tiến hóa của Linh Căn, cột `dao_can`), 10 Cộng Hưởng mới (tính lại từ trạng thái, thông báo 1 lần); **nerf Vô Cực Đạo Thể** (×1.5→×1.35, TALENT_CAP 9.0→8.1, thiên phú & cộng hưởng giảm). Migration additive + tự sao lưu. Xem `BAO_CAO_V22_5_0.md`.
+>
+> **v22.4.5** — Gỡ hệ thống **Đan Phương cũ** (`/muadanphuong`, menu Cửa Hàng, 9 cấp, buff `dan_phuong_quality`, lò đan cũ); luyện đan hoàn toàn do **Đan Sư**. Giữ Sổ Tay / Cuộn Đan Phương Thất Truyền / Tàn Quyển. Xem `BAO_CAO_V22_4_5.md`.
 
 > **v22.4.4** — Màn Dùng Đan Dược **phân trang** (trước đây chỉ hiện 25 loại đầu nên đan thường mới luyện bị ẩn) — xem `BAO_CAO_V22_4_4.md`.
 

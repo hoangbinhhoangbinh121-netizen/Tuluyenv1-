@@ -38,11 +38,11 @@
       ],
       [
         "thechat",
-        "Hồ sơ Thể Chất: thiên phú, thức tỉnh (5 giai đoạn), biến dị, cộng hưởng với Linh Căn."
+        "Hồ sơ Thể Chất: thiên phú, thức tỉnh (5 giai đoạn), biến dị (28 loại: 8 cổ điển + 20 mới), cộng hưởng với Linh Căn. Thêm: danhmuc · chitiet · tienhoa muc_tieu (định hướng Biến Dị)."
       ],
       [
         "linhcan",
-        "Hồ sơ Linh Căn: hành, độ tinh khiết, thức tỉnh (3 lần), tiến hóa, tương khắc."
+        "Hồ sơ Linh Căn: hành, độ tinh khiết, thức tỉnh (3 lần), tiến hóa, 20 Đạo Căn (daocan), tương khắc, cộng hưởng. Thêm: danhmuc · chitiet."
       ],
       [
         "huongdantuchat",
@@ -228,10 +228,6 @@
       [
         "npcthumua",
         "NPC thu mua/bán: bán 1 món / theo số lượng / hàng loạt có xem trước; đồ nhiệm vụ & đồ khoá không bán được."
-      ],
-      [
-        "muadanphuong",
-        "Mua Đan Phương: cộng tỉ lệ thành công & phẩm chất cho Đan Sư (cấp Đan Phương càng cao càng tốt)."
       ],
       [
         "quaycongphap",

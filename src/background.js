@@ -46,7 +46,6 @@ function startBackground(client) {
     tick(); setInterval(tick, sec * 1000).unref();
   };
   loop('congphap_rotate', CP.refreshRotatingCongphap, CDn.CONGPHAP_ROTATE_SECONDS);
-  loop('danduoc_rotate', Dan.refreshRotatingDanduoc, CDn.DANDUOC_ROTATE_SECONDS);
 
   if (AUTO_BACKUP_HOURS > 0) {
     const { makeBackup, listBackups } = require('./commands/admin');

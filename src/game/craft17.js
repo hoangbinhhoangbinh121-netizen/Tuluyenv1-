@@ -76,16 +76,15 @@ const MASTERY_NAMES = ['Mới học', 'Quen tay', 'Thuần thục', 'Tinh thông
 
 // ------------------------------------------------------------------ tính tỉ lệ / thời gian / phẩm chất
 const catalystOf = { dan: 'tdc_dan_hoa_tinh', khi: 'nl_manh_phap_bao', tran: 'td_thien_dien_sa' };
-function phuongQ(user) { const me = Cu.getCultivator(user); return me ? Math.max(0, int(me.dan_phuong_quality || 0)) : 0; }
 function calc(user, rid, { boost = false } = {}) {
   const r = C.RBY[rid]; const st = state(user, r.prof); const tf = { ...techFx(user, r.prof) }; const mt = masteryTier(masteryN(user, rid));
   try { for (const [k, v] of Object.entries(require('./dihoa20').fxFor(user, r))) tf[k] = (tf[k] || 0) + v; } catch (_) { /* Dị Hỏa lỗi → bỏ qua */ }   // v20
   const surplus = Math.max(0, st.level - r.lv);
-  let rate = r.rate >= 1 ? 1 : clamp(r.rate + (tf.succ || 0) + 0.01 * mt + Math.min(0.05, 0.01 * surplus) + (boost ? 0.06 : 0) + (r.prof === 'dan' ? Math.min(0.08, 0.01 * phuongQ(user)) : 0), 0.05, 0.98);
+  let rate = r.rate >= 1 ? 1 : clamp(r.rate + (tf.succ || 0) + 0.01 * mt + Math.min(0.05, 0.01 * surplus) + (boost ? 0.06 : 0), 0.05, 0.98);
   const cut = clamp((tf.time || 0) + 0.02 * mt, 0, 0.35);
   const time = Math.round(r.time * (1 - cut));
   let avgR = 0; let cnt = 0; for (const [k, n] of Object.entries(r.ing)) { avgR += I.BY_ID[k].rarity * n; cnt += n; } avgR = cnt ? avgR / cnt : 1;
-  const shift = clamp(0.03 * surplus + 0.02 * mt + (tf.qup || 0) + (boost ? 0.10 : 0) + (r.prof === 'dan' ? 0.01 * Math.min(8, phuongQ(user)) : 0) + clamp((avgR - 2) * 0.02, 0, 0.08), 0, 0.15);
+  const shift = clamp(0.03 * surplus + 0.02 * mt + (tf.qup || 0) + (boost ? 0.10 : 0) + clamp((avgR - 2) * 0.02, 0, 0.08), 0, 0.15);
   return { r, st, rate, time, shift, mt, tf, cut };
 }
 const Q_CUT = [0.30, 0.78, 0.94, 0.985];

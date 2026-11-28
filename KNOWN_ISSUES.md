@@ -163,3 +163,13 @@ Toàn bộ lớp Discord (nút, menu, modal, embed, lệnh slash) mới chỉ đ
 - Thần Giới đóng: `bot_settings.thangioi = on` để mở lại; người bị hạ nằm trong `bot_flags.v2243_thangioi_demoted`.
 - Tự nhận thành phẩm: tắt bằng `bot_settings.autoclaim = off`. Thông báo tự nhận chỉ nằm trong bộ nhớ.
 - Discord thật: **NOT TESTED**.
+
+## V22.4.5 — Gỡ Đan Phương cũ (chi tiết: BAO_CAO_V22_4_5.md)
+- Cột DB `dan_phuong_quality` còn nguyên nhưng không còn được đọc; chưa có kế hoạch migration xoá cột.
+- Không hoàn Linh Thạch cho Đan Phương đã mua. Mẻ lò đan cũ đang dở được hoàn 5 nguyên liệu khi bấm `/luyendan`.
+- Slash còn 99/100.
+
+## v22.5.0 — Linh Căn / Thể Chất (🟡 chưa kiểm chứng trên Discord thật)
+- 🟡 Cân bằng số liệu của 20 Biến Dị / 20 Đạo Căn / 10 Cộng Hưởng chỉ được kiểm bằng trần CAPS + test, **chưa mô phỏng tỉ lệ thắng PvP/Boss** như Chứng Đạo; cần theo dõi thực tế.
+- 🟡 Tên **"Hư Không Linh Căn"** của Đạo Căn trùng tên Tiến Hóa thường hành Không Gian (giữ đúng tên spec; UI luôn gắn nhãn "Đạo Căn"/"Tiến hóa" nên không nhầm, dữ liệu lưu bằng id nên không đụng nhau).
+- 🟡 Đạo Căn/Biến Dị mới chỉ có tác dụng qua các khoá CAPS sẵn có (tu, absorb, ngo, atk, def, hp, regen, crit, critMult, dodge, bt, failKeep, kiepDmg, kiepDodge, loot, dr, pierce, lifesteal, proc, thach) — các hệ thống không đọc khoá nào thì không bị ảnh hưởng (đúng yêu cầu).

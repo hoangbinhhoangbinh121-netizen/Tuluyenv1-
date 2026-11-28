@@ -563,7 +563,7 @@
   {
    "name": "Vô Cực Đạo Thể",
    "weight": 0.3,
-   "mult": 1.5
+   "mult": 1.35
   }
  ],
  "CONG_PHAP_TIER_DEF": [
@@ -1170,84 +1170,6 @@
  },
  "LUYENDAN_COST": 5,
  "LUYENKHI_COST": 8,
- "DAN_PHUONG": [
-  {
-   "name": "Đan Phương Nhất Phẩm",
-   "cost": 10000,
-   "quality": 1,
-   "success_rate": 0.6
-  },
-  {
-   "name": "Đan Phương Nhị Phẩm",
-   "cost": 25000,
-   "quality": 2,
-   "success_rate": 0.65
-  },
-  {
-   "name": "Đan Phương Tam Phẩm",
-   "cost": 60000,
-   "quality": 3,
-   "success_rate": 0.7
-  },
-  {
-   "name": "Đan Phương Tứ Phẩm",
-   "cost": 120000,
-   "quality": 4,
-   "success_rate": 0.75
-  },
-  {
-   "name": "Đan Phương Ngũ Phẩm",
-   "cost": 250000,
-   "quality": 5,
-   "success_rate": 0.8
-  },
-  {
-   "name": "Đan Phương Lục Phẩm",
-   "cost": 500000,
-   "quality": 6,
-   "success_rate": 0.85
-  },
-  {
-   "name": "Đan Phương Thất Phẩm",
-   "cost": 1000000,
-   "quality": 7,
-   "success_rate": 0.9
-  },
-  {
-   "name": "Đan Phương Bát Phẩm",
-   "cost": 2000000,
-   "quality": 8,
-   "success_rate": 0.93
-  },
-  {
-   "name": "Đan Phương Cửu Phẩm",
-   "cost": 4000000,
-   "quality": 9,
-   "success_rate": 0.95
-  }
- ],
- "_DANDUOC_NAME_PREFIX": [
-  "Hồi Xuân",
-  "Tụ Linh",
-  "Cửu Chuyển",
-  "Đoạt Mệnh",
-  "Tẩy Tủy",
-  "Phá Cảnh",
-  "Ngưng Thần",
-  "Hộ Thể",
-  "Trường Sinh",
-  "Hoán Cốt",
-  "Tịnh Hồn",
-  "Bổ Nguyên"
- ],
- "_DANDUOC_NAME_SUFFIX": [
-  "Đan",
-  "Hoàn",
-  "Tán",
-  "Linh Đan",
-  "Thánh Đan",
-  "Thần Đan"
- ],
  "DAO_LU_INTIMACY_PER_DAILY": 5,
  "DAO_LU_LEVEL_THRESHOLDS": {
   "1": 0,
@@ -1467,10 +1389,6 @@
    "label": "🧪 Luyện Đan, Luyện Khí & Chợ",
    "desc": "Luyện đan dược, pháp bảo và đổi Linh Thạch/quay Công Pháp.",
    "commands": [
-    [
-     "muadanphuong",
-     "Mua Đan Phương — bắt buộc trước khi Luyện Đan."
-    ],
     [
      "luyendan",
      "Luyện đan dược từ nguyên liệu."

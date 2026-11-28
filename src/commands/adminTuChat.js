@@ -31,10 +31,11 @@ defineCommand({
 
 const giveCmd = (name, kind, choices, label) => defineCommand({
   name, description: `[Admin] Tặng ${label} chỉ định cho 1 thành viên (lưu bản gốc để thu hồi)`, admin: true,
-  options: [memberOpt, { name: 'pham_cap', type: 'string', required: true, description: `Phẩm cấp ${label}`, choices }],
+  options: [memberOpt, { name: 'pham_cap', type: 'string', required: true, description: `Phẩm cấp ${label}`, choices },
+    { name: kind === 'the_chat' ? 'bien_di' : 'dao_can', type: 'string', required: false, description: kind === 'the_chat' ? 'Tặng kèm Biến Dị Thể Chất (id hoặc tên, vd tula)' : 'Tặng kèm Đạo Căn (id/tên, nhiều mục ngăn bằng dấu phẩy)' }],
   async run(ctx) {
     const u = ctx.args.thanh_vien; if (!u || !Cu.getCultivator(u.id)) return ctx.send(noUser(u));
-    const r = AT.give(u.id, kind, ctx.args.pham_cap, ctx.user.id);
+    const r = AT.give(u.id, kind, ctx.args.pham_cap, ctx.user.id, kind === 'the_chat' ? ctx.args.bien_di : ctx.args.dao_can);
     if (!r.ok) return ctx.send(r.msg);
     return ctx.send(`🎁 Đã tặng **${label}** cho <@${u.id}>: **${r.before}** → **${r.info.name}** (x${r.info.mult}). Hồ sơ thức tỉnh/tiến hóa được đặt lại, hành & độ tinh khiết roll mới.\n${profileLine(r.row)}\nDùng \`/thuhoituchat\` để trả về bản gốc.`);
   },

@@ -73,7 +73,7 @@ const PAGES = [
     build: () => ({ d: 'Ngoài tốc độ tu luyện, Thể Chất/Linh Căn còn tác động tới chiến đấu — nhưng luôn có **trần**.',
       f: [
         ['🔥 Tương khắc', 'Hành khắc hành chủ đạo của đối thủ: **+4% lực chiến** Đấu Pháp (giảm theo số hành, tăng theo thức tỉnh). Mỗi cấp Boss có 1 nguyên tố: ±5% sát thương.'],
-        [`${E.conghuong} Cộng Hưởng (cần cả Thể Chất lẫn Linh Căn)`, T.RESONANCES.map((r) => `**${r.name}**: ${r.cond}`).join('\n').slice(0, 1000)],
+        [`${E.conghuong} Cộng Hưởng (cần cả Thể Chất lẫn Linh Căn)`, `Có **${T.RESONANCES.length} cộng hưởng** (6 cổ điển + 10 mới). Chỉ kích hoạt khi **ĐỦ mọi thành phần**; hiệu ứng luôn tính lại từ trạng thái (không cộng dồn khi tải hồ sơ). Xem trang **✨ Cộng Hưởng** hoặc \`/thechat danhmuc\`.`],
         ['📘 Công pháp', 'Công pháp hợp hành với Linh Căn: bonus công pháp ×0,92–1,12.'],
         ['⚠️ Đổi phẩm cấp', '• **Đan Tẩy Tủy**: hồ sơ phẩm cấp mới, thức tỉnh/tiến hóa **đặt lại** (hành & tinh khiết roll mới).\n• **Giao dịch** Thể Chất/Linh Căn: hồ sơ thức tỉnh **đi cùng** phẩm cấp.'],
         ['🎯 Cân bằng', 'Tổ hợp mạnh nhất (đầu tư tối đa) thắng khoảng 75% khi đấu cùng chỉ số — rất mạnh nhưng không bất bại.'],
@@ -97,7 +97,7 @@ const PAGES = [
       return { d: 'Admin có thể mở **sự kiện tăng tốc tu luyện** cho toàn bộ người chơi và hỗ trợ Thể Chất/Linh Căn.',
         f: [
           [`${E.tangtoc} Sự kiện tăng tốc`, `${i.active ? `**Đang diễn ra: ×${i.mult}**${i.until ? ` (còn ${Math.max(1, Math.ceil((i.until - require('../util').now()) / 60))} phút)` : ''}` : 'Hiện **không** có sự kiện (×1).'}\nNhân thêm lên tốc độ **Tu Luyện, Bế Quan, Bế Quan Treo** của mọi người (tu vi kiếm được). **Không** đổi lượng exp cần để đột phá, không tăng Linh Thạch. Khi bật/tắt, bot thông báo ở kênh thế giới.`],
-          ['🛠️ Lệnh Admin (cần quyền)', '`/fullexp` đầy tu vi · `/tangthechat` · `/tanglinhcan` tặng phẩm cấp · `/thuhoituchat` thu hồi (khôi phục phẩm cấp cũ) · `/rolltuchat` roll lại · `/tangtoctuluyen` mở/tắt sự kiện.'],
+          ['🛠️ Lệnh Admin (cần quyền)', '`/fullexp` đầy tu vi · `/tangthechat` (kèm `bien_di`) · `/tanglinhcan` (kèm `dao_can`) tặng phẩm cấp · `/thuhoituchat` thu hồi (khôi phục phẩm cấp cũ) · `/rolltuchat` roll lại · `/tangtoctuluyen` mở/tắt sự kiện.'],
           ['👤 Với người chơi', 'Phẩm cấp admin tặng/roll vẫn có hồ sơ thức tỉnh riêng. Thu hồi sẽ trả về phẩm cấp trước đó và đặt lại hồ sơ.'],
         ] };
     } },
@@ -112,6 +112,25 @@ const PAGES = [
         ['6️⃣ Đừng Tẩy Tủy bừa', 'Nếu đã thức tỉnh nhiều, đổi phẩm cấp sẽ **mất hết** tiến độ thức tỉnh của phẩm cấp đó.'],
       ] }) },
 ];
+
+const chunk = (name, lines, max = 1000) => { const out = []; let cur = ''; for (const l of lines) { if (cur && cur.length + l.length + 1 > max) { out.push(cur); cur = ''; } cur += `${cur ? '\n' : ''}${l}`; } if (cur) out.push(cur); return out.map((v, i) => [i ? `${name} (tiếp)` : name, v]); };
+const fxShort = (fx) => T.fxLines(fx).map((l) => l.replace('• ', '')).join(', ');
+const PAGES_V225 = [
+  { key: 'bidi', ico: () => E.tienhoa, label: '🧬 20 Thể Chất Biến Dị mới', desc: 'Độ hiếm, vai trò, điều kiện, hiệu ứng',
+    build: () => ({ d: `20 Biến Dị mới dùng **chung ô Biến Dị** với 8 biến dị cổ điển (mỗi người 1 biến dị). Khi \`/thechat tienhoa\`, thiên đạo chọn **ngẫu nhiên theo trọng số** trong các loại **bạn đủ điều kiện** (Hiếm 8 · Cực Phẩm 4 · Thần Thoại 1,5 · Tối Thượng 0,5; cổ điển 10). Điền \`muc_tieu\` để **định hướng** (×${TO.TARGET_WEIGHT} trọng số — không đảm bảo). Người đã có biến dị cổ điển có thể **chuyển hóa** sang biến dị mới (chi phí ×${TO.UPGRADE_MULT}, thất bại giữ nguyên biến dị cũ).`,
+      f: chunk('🧬 Danh sách', T.VARIANTS.filter((v) => !v.legacy).map((v) => `${T.D225.RARITY[v.rarity].icon} **${v.name}** _(${v.role})_ — ${fxShort(v.fx)}`)) }) },
+  { key: 'daocan', ico: () => E.tienhoa, label: '🌌 20 Đạo Căn', desc: 'Nhánh tiến hóa thêm của Linh Căn',
+    build: () => ({ d: `**Đạo Căn** là nhánh tiến hóa **thêm** của Linh Căn (không thay phẩm cấp/hành gốc, không thay Tiến Hóa thường). Tối đa **${T.DAO_MAX}** Đạo Căn; một số cặp **xung đột**. Khai mở bằng \`/linhcan daocan muc_tieu:<tên>\`: tốn Thiên Bảo Linh Căn + Truyền Thừa + Linh Thạch, có tỉ lệ & vận may tích lũy. Điều kiện gắn với **hành, phẩm cấp, độ tinh khiết, thức tỉnh, cảnh giới**; hiệu ứng nhân theo độ tinh khiết. Tẩy Tủy Linh Căn sẽ **xoá** Đạo Căn.`,
+      f: [
+        ...chunk('🌌 Danh sách', T.DAO_CAN.map((d) => `${T.D225.DAO_ICON[d.grade]} **${d.name}** (hạng ${d.grade}) — ${fxShort(d.fx)}`)),
+        ['💰 Chi phí theo hạng', Object.entries(T.DAO_COST).map(([g, c]) => `${T.D225.DAO_ICON[g]} Hạng ${g}: ${c.bao} Thiên Bảo · ${c.truyen} Truyền Thừa · ${fmtNum(c.thach)} Linh Thạch · tỉ lệ ${pct(c.rate)} (+${pct(c.pityStep)}/lần thất bại, tối đa ${pct(c.pityCap)})`).join('\n')],
+        ['ℹ️ Xem điều kiện', '`/linhcan danhmuc` (trạng thái từng Đạo Căn) · `/linhcan chitiet muc_tieu:<tên>` (điều kiện đạt/thiếu).'],
+      ] }) },
+  { key: 'conghuong', ico: () => E.conghuong, label: '✨ Cộng Hưởng (16)', desc: 'Điều kiện đầy đủ & hiệu ứng riêng',
+    build: () => ({ d: 'Cộng hưởng chỉ kích hoạt khi **ĐỦ TẤT CẢ** thành phần. Hiệu ứng là mục **riêng** (không chỉ cộng lại hiệu ứng cũ), cùng chịu **trần chung**. Thông báo 1 lần khi mở khóa; trạng thái hiện trong `/thechat`, `/linhcan`.',
+      f: chunk('✨ Danh sách', T.RESONANCES.map((r) => `**${r.name}** — ${r.cond}\n↳ ${fxShort(r.fx)}`)) }) },
+];
+PAGES.splice(6, 0, ...PAGES_V225);
 
 function pageEmbed(p) {
   const { d, f } = p.build();

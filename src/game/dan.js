@@ -1,5 +1,5 @@
 'use strict';
-/** Đan Phương / Luyện Đan / Đan Dược / Đan Phá Giới / Tẩy Tủy / Luyện Khí / Linh Thú — port 1:1 */
+/** Đan Dược cũ / Đan Phá Giới / Tẩy Tủy / Luyện Khí (V22.4.5: đã gỡ Đan Phương & lò đan cũ) */
 const K = require('./constants');
 const BAL = require('./balance');
 const CD = require('./cooldowns');
@@ -8,83 +8,25 @@ const Cu = require('./cultivator');
 const T = require('./talent');
 const F = require('./format');
 const { E } = require('./emoji');
-const { geminiGenerate } = require('./ai');
-const { now, int, random, randInt, choice, fmtNum } = require('../util');
+const { now, int, random, randInt, fmtNum } = require('../util');
 const { Delta } = Cu;
 const bal = (uid, ...c) => F.balanceLine(Cu.getCultivator(uid), ...c);
 
-// ---------- Đan Dược xoay vòng ----------
-const ROTATING = {};
-const fallbackName = () => `${choice(K._DANDUOC_NAME_PREFIX)} ${choice(K._DANDUOC_NAME_SUFFIX)}`;
-async function refreshRotatingDanduoc() {
-  for (const item of K.DAN_PHUONG) {
-    const q = item.quality; const fbName = fallbackName();
-    const fbDesc = `Đan Dược ${item.name}, luyện thành công ${int(item.success_rate * 100)}%.`;
-    const prompt = `Đặt 1 cái tên Đan Dược (viên đan) tu tiên phẩm cấp ${q}/9 (2-4 chữ Hán Việt, không giải thích gì thêm) và viết 1 câu mô tả dược tính dưới 15 từ, văn phong tiên hiệp. Trả lời đúng định dạng:\nTên: ...\nMô tả: ...`;
-    const text = await geminiGenerate(prompt, `Tên: ${fbName}\nMô tả: ${fbDesc}`);
-    let name = fbName; let desc = fbDesc;
-    for (const raw of text.split('\n')) {
-      const line = raw.trim(); const low = line.toLowerCase();
-      if (low.startsWith('tên:')) name = line.split(/:(.*)/s)[1].trim() || name;
-      else if (low.startsWith('mô tả:')) desc = line.split(/:(.*)/s)[1].trim() || desc;
-    }
-    ROTATING[q] = { name: name.slice(0, 60), desc: desc.slice(0, 150) };
-  }
-}
-function getCurrentDanduocList() {
-  for (const item of K.DAN_PHUONG) {
-    if (!ROTATING[item.quality]) ROTATING[item.quality] = { name: fallbackName().slice(0, 60), desc: `Đan Dược ${item.name}, luyện thành công ${int(item.success_rate * 100)}%.` };
-  }
-  return K.DAN_PHUONG.map((item) => ({ ...item, rolled_name: ROTATING[item.quality].name, rolled_desc: ROTATING[item.quality].desc }));
-}
-const DAN_PHUONG_BY_QUALITY = Object.fromEntries(K.DAN_PHUONG.map((d) => [d.quality, d]));
-
-function buyDanPhuong(userId, name) {
-  const row = Cu.getCultivator(userId);
-  const item = K.DAN_PHUONG.find((d) => d.name === name);
-  if (!item) return '❌ Đan Phương không tồn tại.';
-  if (row.linh_thach < item.cost) return `❌ Không đủ Linh Thạch để mua **${item.name}** (cần ${fmtNum(item.cost)}, hiện có ${fmtNum(row.linh_thach)}).`;
-  if (row.dan_phuong_quality >= item.quality) return `❌ Bạn đã sở hữu Đan Phương phẩm cấp cao hơn hoặc bằng **${item.name}** rồi.`;
-  if (!Cu.updateCultivator(userId, { linh_thach: new Delta(-item.cost), dan_phuong_quality: item.quality }, { linh_thach: item.cost })) return Cu.MSG_BALANCE_CHANGED;
-  const rolled = getCurrentDanduocList().find((d) => d.quality === item.quality);
-  const note = rolled ? ` Đan Dược luyện ra hiện là **${rolled.rolled_name}**.` : '';
-  return `📖 Đã mua **${item.name}** với giá ${fmtNum(item.cost)} ${E.linhthach} Linh Thạch! Giờ có thể \`Luyện Đan\` (dùng nguyên liệu luyện xong rồi \`Sử Dụng Đan Dược\`).${note}` + bal(userId, 'linh_thach');
-}
-
+/**
+ * V22.4.5: cơ chế luyện đan CŨ (mua Đan Phương → bỏ nguyên liệu → chờ lò) đã gỡ; luyện đan do **Đan Sư** (nghề V17/V20) đảm nhiệm.
+ * Hàm này chỉ còn lo mẻ đan CŨ đang dở (luyendan_start > 0): xoá trạng thái lò cũ và HOÀN LẠI nguyên liệu đã bỏ vào — không mất gì.
+ */
 function doLuyendan(userId) {
   const row = Cu.getCultivator(userId);
-  const t = now();
-  const brewing = row.luyendan_start || 0;
-  if (brewing > 0) {
-    const remainBrew = CD.LUYENDAN_BREW_SECONDS - (t - brewing);
-    if (remainBrew > 0) return `⏳ Đan lò đang luyện, còn **${F.fmtTime(remainBrew)}** nữa mới thu đan được. Quay lại sau nhé!`;
-    const quality = row.dan_phuong_quality;
-    const dp = DAN_PHUONG_BY_QUALITY[quality] || K.DAN_PHUONG[0];
-    let rate = dp.success_rate;
-    if (Cu.ngusuyActive(row)) rate *= K.NGUSUY_LUYENDAN_FAIL_MULT;
-    const success = random() < rate;
-    const updates = { luyendan_start: 0, last_luyendan: t };
-    if (success) {
-      updates.dan_duoc = row.dan_duoc + quality;
-      Cu.updateCultivator(userId, updates);
-      const rolled = getCurrentDanduocList().find((d) => d.quality === quality);
-      return `${E.luyendan} Đan lò mở ra — Luyện đan THÀNH CÔNG (tỉ lệ ${int(rate * 100)}%)! Nhận được **${quality}** ${rolled ? rolled.rolled_name : 'Đan Dược'} (dùng nút **Dùng Đan Dược** để tăng tu vi tức thì). Còn ${F.fmtTime(CD.COOLDOWN_LUYENDAN)} nữa mới bắt đầu mẻ mới được.`;
-    }
-    Cu.updateCultivator(userId, updates);
-    return `💢 Đan lò mở ra — Luyện đan THẤT BẠI, mẻ đan hỏng nhưng tích lũy thêm kinh nghiệm. Còn ${F.fmtTime(CD.COOLDOWN_LUYENDAN)} nữa mới bắt đầu mẻ mới được.`;
+  if ((row.luyendan_start || 0) > 0) {
+    Cu.updateCultivator(userId, { luyendan_start: 0, nguyen_lieu: new Delta(K.LUYENDAN_COST) });
+    return `🔁 Lò đan **cũ** đã ngừng hoạt động (luyện đan nay do **Đan Sư** đảm nhiệm). Đã hoàn lại **${K.LUYENDAN_COST}** nguyên liệu của mẻ đang dở. Hãy dùng \`/nghenghiep\` → **Đan Sư** → **Công Thức**.`;
   }
-  const remainCd = CD.COOLDOWN_LUYENDAN - (t - row.last_luyendan);
-  if (remainCd > 0) return `⏳ Còn ${F.fmtTime(remainCd)} nữa mới bắt đầu luyện đan mẻ mới được.`;
-  if (!process.env.V17_LEGACY_BREW) return '🔥 Từ V17, luyện đan do **Đan Sư** đảm nhiệm — dùng `/nghenghiep` → **Đan Sư** → **Công Thức** (Nguyên Liệu cũ vẫn dùng được làm nguyên liệu).';
-  if (row.dan_phuong_quality <= 0) return `❌ Bạn chưa có Đan Phương nào — cần **mua Đan Phương** trước khi Luyện Đan (ở **Cửa Hàng**, tối thiểu 10.000 ${E.linhthach} Linh Thạch).`;
-  if (row.nguyen_lieu < K.LUYENDAN_COST) return `❌ Cần ${K.LUYENDAN_COST} nguyên liệu để luyện đan (hiện có ${row.nguyen_lieu}).`;
-  Cu.updateCultivator(userId, { nguyen_lieu: row.nguyen_lieu - K.LUYENDAN_COST, luyendan_start: t });
-  return `${E.luyendan} Đã bỏ nguyên liệu vào lò, bắt đầu LUYỆN ĐAN! Mẻ đan cần **${F.fmtTime(CD.LUYENDAN_BREW_SECONDS)}** mới xong — quay lại bấm Luyện Đan lần nữa lúc đó để **thu đan**.`;
+  return '🔥 Luyện đan do **Đan Sư** đảm nhiệm — dùng `/nghenghiep` → **Đan Sư** → **Công Thức** (Nguyên Liệu cũ vẫn dùng được làm nguyên liệu).';
 }
 
 function doSudungdan(userId) {
   const row = Cu.getCultivator(userId);
-  if (row.dan_phuong_quality <= 0) return `❌ Bạn chưa có **Đan Phương** nào nên chưa rành dược tính Đan Dược — hãy **Mua Đan Phương** trước (tối thiểu 10.000 ${E.linhthach} Linh Thạch).`;
   if (row.dan_duoc <= 0) return '❌ Bạn không có Đan Dược nào để dùng.';
   const gained = int(randInt(60, 120) * BAL.paceFactor(row));
   Cu.updateCultivator(userId, { dan_duoc: row.dan_duoc - 1, tu_vi: row.tu_vi + gained });
@@ -174,7 +116,7 @@ function doTaytuyNuabanReroll(userId, stat = 'linh_can') {
 // ---------- menu Dùng Đan Dược ----------
 function getDanDuocUses(row) {
   const uses = [];
-  if (row.dan_phuong_quality > 0 && (row.dan_duoc || 0) > 0) uses.push({ key: 'tangtuvi', label: `Tăng Tu Vi ngay (${row.dan_duoc} viên)`, desc: 'Cắn 1 Đan Dược, nhận ngay 60~120 tu vi' });
+  if ((row.dan_duoc || 0) > 0) uses.push({ key: 'tangtuvi', label: `Tăng Tu Vi ngay (${row.dan_duoc} viên)`, desc: 'Cắn 1 Đan Dược, nhận ngay 60~120 tu vi' });
   if ((row.dan_pha_gioi || 0) > 0) uses.push({ key: 'phagioi', label: `Bỏ 5 phút chờ Đột Phá (${row.dan_pha_gioi} viên)`, desc: 'Cắn 1 Đan Dược Phá Giới, bỏ tối đa 5 phút cooldown Đột Phá thất bại' });
   if ((row.dan_taytuy_trongsinh || 0) > 0 || (row.linh_tinh || 0) >= K.TAYTUY_LINH_TINH_COST)
     uses.push({ key: 'taytuytrongsinh', label: `Tẩy Tủy Trọng Sinh — reroll Linh Căn+Thể Chất (${row.dan_taytuy_trongsinh || 0} viên)`, desc: 'Cắn 1 Đan Tẩy Tủy Trọng Sinh, roll lại CẢ Linh Căn lẫn Thể Chất' });
@@ -190,6 +132,6 @@ function useDanDuoc(userId, key) {
 }
 
 module.exports = {
-  refreshRotatingDanduoc, getCurrentDanduocList, buyDanPhuong, doLuyendan, doSudungdan, doLuyenkhi,
+  doLuyendan, doSudungdan, doLuyenkhi,
   buyDanPhaGioi, craftDanPhaGioi, doCanDanGiamDotpha, doTaytuyReroll, doTaytuyNuabanReroll, getDanDuocUses, useDanDuoc,
 };

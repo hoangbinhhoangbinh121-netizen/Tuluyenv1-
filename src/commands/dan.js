@@ -12,7 +12,7 @@ const { fmtNum } = require('../util');
 const simple = (name, description, fn) => defineCommand({ name, description, needsCultivator: true, run: (ctx) => ctx.send(fn(ctx.user.id, ctx)) });
 // V17: Luyện Đan / Luyện Khí chuyển sang bảng Nghề Nghiệp (Đan Sư · Luyện Khí Sư). Mẻ đan CŨ đang luyện vẫn thu được bằng /luyendan.
 const NGHE = require('./nghe');
-defineCommand({ name: 'luyendan', description: 'Luyện đan: mở bảng Đan Sư (thu mẻ đan cũ nếu còn)', needsCultivator: true,
+defineCommand({ name: 'luyendan', description: 'Luyện đan: mở bảng Đan Sư (hoàn nguyên liệu nếu còn mẻ lò cũ dở)', needsCultivator: true,
   run: (ctx) => { const row = require('../game/cultivator').getCultivator(ctx.user.id); if (row && row.luyendan_start > 0) return ctx.send(Dan.doLuyendan(ctx.user.id)); return NGHE.openPanel(ctx, 'cg.dan'); } });
 defineCommand({ name: 'luyenkhi', description: 'Luyện khí: mở bảng Luyện Khí Sư (rèn trang bị 7 ô)', needsCultivator: true, run: (ctx) => NGHE.openPanel(ctx, 'cg.khi') });
 simple('quaycongphap', 'Quay ngẫu nhiên 1 Công Pháp (không chọn tầng, giá cố định)', (u) => CP.doRandomCongphap(u));
@@ -25,14 +25,3 @@ defineCommand({
 const danDuoc = (ctx) => NGHE.openPanel(ctx, 'pill');
 defineCommand({ name: 'danduoc', description: 'Mở menu Dùng Đan Dược (chọn đúng viên đang sở hữu để cắn)', needsCultivator: true, run: danDuoc });
 defineCommand({ name: 'dungdan', description: '(= /danduoc) Mở menu Dùng Đan Dược', needsCultivator: true, run: danDuoc });
-defineCommand({
-  name: 'muadanphuong', description: 'Mua Đan Phương (tăng tỉ lệ & phẩm chất khi luyện đan ở Đan Sư)', needsCultivator: true,
-  run: (ctx) => {
-    const v = new View({ ownerId: ctx.user.id, timeout: 120 });
-    v.select({
-      key: 'dp', placeholder: `Chọn Đan Phương muốn mua (${K.DAN_PHUONG.length} phẩm cấp)...`,
-      options: Dan.getCurrentDanduocList().map((d) => ({ label: `${d.name} — ${fmtNum(d.cost)} 💎`, description: `${d.rolled_name}: ${d.rolled_desc} (thành công ${Math.trunc(d.success_rate * 100)}%)`, value: d.name })),
-    }, (i, vals) => i.reply({ content: Dan.buyDanPhuong(ctx.user.id, vals[0]), flags: 64 }));
-    return ctx.send({ content: `📖 **Mua Đan Phương** — bắt buộc phải có trước khi Luyện Đan (tối thiểu 10.000 ${E.linhthach} Linh Thạch):`, components: v.components() });
-  },
-});

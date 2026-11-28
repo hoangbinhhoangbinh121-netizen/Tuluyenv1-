@@ -21,6 +21,7 @@ const ITEM = {
 };
 const itemText = (k, n = 1) => `${ITEM[k].icon} **${n}** ${ITEM[k].name}`;
 const pct = (x) => `${Math.round(x * 100)}%`;
+const D225 = () => require('../data/talent225');
 
 // ------------------------------------------------------------------ đồng bộ hồ sơ
 /** Ghi hồ sơ suy ra (nếu chưa khớp) rồi trả hàng mới. */
@@ -87,9 +88,10 @@ function nextStep(row, which) {
   const p = T.profile(row);
   if (which === 'tc') {
     if (p.tc.stage < 4) { const r = T.TC_AWAKEN[p.tc.stage]; return { kind: 'awaken', title: `Thức tỉnh → ${T.STAGE_NAMES[p.tc.stage + 1]}`, rate: r.rate, lines: reqLines(row, { realm: r.realm, prog: r.prog, bao: r.bao, truyen: r.truyen, thach: r.thach, _prog: p.tc.prog, _baoKey: 'bao_the_chat' }) }; }
-    if (p.tc.variant) return { kind: 'done', title: 'Đã Biến Dị', lines: [] };
-    const r = T.TC_EVOLVE;
-    return { kind: 'evolve', title: 'Tiến hóa (Biến Dị)', rate: evolveRate(r.rate, p.tc.pity, r.pityStep, r.pityCap), lines: reqLines(row, { realm: r.realm, bao: r.bao, truyen: r.truyen, thach: r.thach, _baoKey: 'bao_the_chat' }) };
+    const cur = p.tc.variantId ? T.variantById(p.tc.variantId) : null;
+    if (cur && !cur.legacy) return { kind: 'done', title: 'Đã Biến Dị', lines: [] };
+    const r = T.TC_EVOLVE; const c = evolveCost(!!cur);
+    return { kind: 'evolve', title: cur ? 'Chuyển hóa sang Biến Dị mới (chi phí ×2)' : 'Tiến hóa (Biến Dị)', rate: evolveRate(r.rate, p.tc.pity, r.pityStep, r.pityCap), lines: reqLines(row, { realm: r.realm, bao: c.bao, truyen: c.truyen, thach: c.thach, _baoKey: 'bao_the_chat' }) };
   }
   if (p.lc.awaken < 3) { const r = T.LC_AWAKEN[p.lc.awaken]; return { kind: 'awaken', title: `Thức tỉnh → ${T.LC_AWAKEN_NAMES[p.lc.awaken + 1]}`, rate: r.rate, lines: reqLines(row, { realm: r.realm, prog: r.prog, bao: r.bao, truyen: r.truyen, thach: r.thach, _prog: p.lc.prog, _baoKey: 'bao_linh_can' }) }; }
   if (p.lc.evolution) return { kind: 'done', title: 'Đã Tiến Hóa', lines: [] };
@@ -129,25 +131,50 @@ function awakenTheChat(userId) {
   }
   return { ok: true, success: false, row: after, msg: `💢 **Thức tỉnh thất bại** (tỉ lệ ${pct(r.rate)}). Mất ${fmtNum(r.thach)} Linh Thạch và ${itemText('bao_the_chat', spend.bao)}; ${r.truyen ? 'Truyền Thừa được giữ lại; ' : ''}tiến độ tích lũy không mất. Thử lại khi đủ tài nguyên.` };
 }
-function evolveTheChat(userId) {
+/** Biến Dị Thể Chất. targetId = id biến dị muốn "định hướng" (nhân trọng số ×6 nếu đủ điều kiện; vẫn có thể ra loại khác). Người đã có biến dị CŨ có thể chuyển hóa sang 1 trong 20 biến dị MỚI (chi phí ×2; thất bại giữ nguyên biến dị cũ). */
+const TARGET_WEIGHT = 6;
+const UPGRADE_MULT = 2;
+function evolveCost(upgrade) { const r = T.TC_EVOLVE; const m = upgrade ? UPGRADE_MULT : 1; return { bao: r.bao * m, truyen: r.truyen * m, thach: r.thach * m }; }
+function pickVariant(pool, targetId, rnd = random()) {
+  const w = pool.map((v) => v.weight * (targetId && v.id === targetId ? TARGET_WEIGHT : 1));
+  let x = rnd * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { x -= w[i]; if (x < 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+function evolveTheChat(userId, targetId = '') {
   const row = ensure(userId); const p = T.profile(row); const r = T.TC_EVOLVE;
-  if (p.tc.variant) return { ok: false, msg: `✦ Thể Chất đã **Biến Dị** thành **${p.tc.variant}** — không thể tiến hóa thêm.` };
+  const cur = p.tc.variantId ? T.variantById(p.tc.variantId) : null;
+  if (cur && !cur.legacy) return { ok: false, msg: `✦ Thể Chất đã **Biến Dị** thành **${p.tc.variant}** — không thể tiến hóa thêm.` };
+  const upgrade = !!cur;
   if (p.tc.stage < r.stage) return { ok: false, msg: `❌ Cần thức tỉnh Thể Chất đến **${T.STAGE_NAMES[r.stage]}** trước (hiện: ${T.STAGE_NAMES[p.tc.stage]}).` };
-  const lines = reqLines(row, { realm: r.realm, prog: undefined, bao: r.bao, truyen: r.truyen, thach: r.thach, _baoKey: 'bao_the_chat' });
+  const cost = evolveCost(upgrade);
+  const lines = reqLines(row, { realm: r.realm, bao: cost.bao, truyen: cost.truyen, thach: cost.thach, _baoKey: 'bao_the_chat' });
   const miss = missing(lines);
-  if (miss.length) return { ok: false, msg: `❌ Chưa đủ điều kiện **Biến Dị**:\n${lines.map((l) => l.text).join('\n')}`, lines };
+  if (miss.length) return { ok: false, msg: `❌ Chưa đủ điều kiện **${upgrade ? 'Chuyển Hóa Biến Dị' : 'Biến Dị'}**:\n${lines.map((l) => l.text).join('\n')}`, lines };
+  let pool = T.eligibleVariants(row);
+  if (upgrade) pool = pool.filter((v) => !v.legacy);
+  let target = null;
+  if (targetId) {
+    target = T.variantById(targetId);
+    if (!target) return { ok: false, msg: '❌ Không có Biến Dị Thể Chất này.' };
+    if (upgrade && target.legacy) return { ok: false, msg: '❌ Chỉ có thể chuyển hóa sang một trong 20 Biến Dị mới.' };
+    const c = T.checkCond(row, target.cond);
+    if (!c.ok) return { ok: false, msg: `❌ Chưa đủ điều kiện nhắm tới **${target.name}** (chưa mất gì):\n${c.lines.map((l) => l.text).join('\n')}`, lines: c.lines };
+  }
+  if (!pool.length) return { ok: false, msg: '❌ Hiện chưa đủ điều kiện nhận bất kỳ Biến Dị mới nào. Xem `/thechat danhmuc` để biết điều kiện từng loại (chưa mất gì).' };
   const rate = evolveRate(r.rate, p.tc.pity, r.pityStep, r.pityCap);
   const success = random() < rate;
+  const full = { thach: cost.thach, truyen: cost.truyen, fullThach: cost.thach, fullBao: cost.bao, fullTruyen: cost.truyen };
   if (success) {
-    const pool = T.VARIANTS.filter((v) => v.minIdx <= p.tc.idx);
-    const v = pool[Math.floor(random() * pool.length)];
-    if (!commit(userId, 'bao_the_chat', { thach: r.thach, bao: r.bao, truyen: r.truyen, fullThach: r.thach, fullBao: r.bao, fullTruyen: r.truyen }, { the_chat_bien_di: v.name, the_chat_pity: 0 })) return { ok: false, msg: Cu.MSG_BALANCE_CHANGED };
-    return { ok: true, success: true, variant: v, row: Cu.getCultivator(userId), msg: `🧬 **BIẾN DỊ THÀNH CÔNG!** Thể Chất của bạn tiến hóa thành **${v.name}**!\n_${v.desc}_` };
+    const v = pickVariant(pool, targetId);
+    if (!commit(userId, 'bao_the_chat', { ...full, bao: cost.bao }, { the_chat_bien_di: v.name, the_chat_pity: 0 })) return { ok: false, msg: Cu.MSG_BALANCE_CHANGED };
+    const after = Cu.getCultivator(userId);
+    return { ok: true, success: true, variant: v, row: after, msg: `🧬 **${upgrade ? 'CHUYỂN HÓA' : 'BIẾN DỊ'} THÀNH CÔNG!** Thể Chất của bạn tiến hóa thành **${v.name}** _(${v.rarity === 'co' ? 'Cổ điển' : D225().RARITY[v.rarity].name} · ${v.role})_!\n_${v.desc}_${target ? (v.id === target.id ? '\n🎯 Đúng như định hướng!' : '\n🎯 Định hướng chưa trúng — thiên đạo chọn loại khác.') : ''}${announce(userId, after)}` };
   }
-  const bao = Math.ceil(r.bao / 2);
-  if (!commit(userId, 'bao_the_chat', { thach: r.thach, bao, truyen: 0, fullThach: r.thach, fullBao: r.bao, fullTruyen: r.truyen }, { the_chat_pity: p.tc.pity + 1 })) return { ok: false, msg: Cu.MSG_BALANCE_CHANGED };
+  const bao = Math.ceil(cost.bao / 2);
+  if (!commit(userId, 'bao_the_chat', { ...full, bao, truyen: 0 }, { the_chat_pity: p.tc.pity + 1 })) return { ok: false, msg: Cu.MSG_BALANCE_CHANGED };
   const nextRate = evolveRate(r.rate, p.tc.pity + 1, r.pityStep, r.pityCap);
-  return { ok: true, success: false, row: Cu.getCultivator(userId), msg: `💢 **Biến Dị thất bại** (tỉ lệ ${pct(rate)}). Mất ${fmtNum(r.thach)} Linh Thạch và ${itemText('bao_the_chat', bao)}, Truyền Thừa được giữ lại.\n🍀 Tích lũy vận may: lần sau tỉ lệ **${pct(nextRate)}** (tối đa ${pct(r.pityCap)}).` };
+  return { ok: true, success: false, row: Cu.getCultivator(userId), msg: `💢 **${upgrade ? 'Chuyển hóa' : 'Biến Dị'} thất bại** (tỉ lệ ${pct(rate)}). Mất ${fmtNum(cost.thach)} Linh Thạch và ${itemText('bao_the_chat', bao)}, Truyền Thừa được giữ lại${upgrade ? ', biến dị cũ giữ nguyên' : ''}.\n🍀 Tích lũy vận may: lần sau ${pct(nextRate)}.` };
 }
 
 // ------------------------------------------------------------------ LINH CĂN
@@ -187,6 +214,59 @@ function evolveLinhCan(userId) {
   return { ok: true, success: false, row: Cu.getCultivator(userId), msg: `💢 **Tiến hóa thất bại** (tỉ lệ ${pct(rate)}). Mất ${fmtNum(r.thach)} Linh Thạch và ${itemText('bao_linh_can', bao)}, Truyền Thừa được giữ lại.\n🍀 Tích lũy vận may: lần sau tỉ lệ **${pct(nextRate)}** (tối đa ${pct(r.pityCap)}).` };
 }
 
+// ------------------------------------------------------------------ ĐẠO CĂN (v22.5)
+/** Khai mở một Đạo Căn (nhánh tiến hóa Linh Căn). Không đủ điều kiện/xung đột/đầy ô ⇒ KHÔNG mất gì. Thất bại: mất Linh Thạch + nửa Thiên Bảo, giữ Truyền Thừa, +1 vận may. */
+function unlockDao(userId, id) {
+  const row = ensure(userId); const p = T.profile(row); const d = T.DAO_BY_ID[id];
+  if (!d) return { ok: false, msg: '❌ Không có Đạo Căn này.' };
+  if (p.lc.dao.includes(id)) return { ok: false, msg: `✦ Bạn đã khai mở **${d.name}** rồi.` };
+  const chk = T.checkDao(row, id);
+  if (!chk.ok) return { ok: false, msg: `❌ Chưa thể khai mở **${d.name}** (chưa mất gì):\n${chk.lines.map((l) => l.text).join('\n')}`, lines: chk.lines };
+  const c = T.DAO_COST[d.grade];
+  const lines = reqLines(row, { bao: c.bao, truyen: c.truyen, thach: c.thach, _baoKey: 'bao_linh_can' });
+  const miss = missing(lines);
+  if (miss.length) return { ok: false, msg: `❌ Chưa đủ tài nguyên khai mở **${d.name}**:\n${lines.map((l) => l.text).join('\n')}`, lines };
+  const rate = evolveRate(c.rate, p.lc.daoPity, c.pityStep, c.pityCap);
+  const success = random() < rate;
+  const full = { thach: c.thach, fullThach: c.thach, fullBao: c.bao, fullTruyen: c.truyen };
+  if (success) {
+    if (!commit(userId, 'bao_linh_can', { ...full, bao: c.bao, truyen: c.truyen }, { dao_can: [...p.lc.dao, id].join(','), dao_can_pity: 0 })) return { ok: false, msg: Cu.MSG_BALANCE_CHANGED };
+    const after = Cu.getCultivator(userId);
+    return { ok: true, success: true, dao: d, row: after, msg: `🌌 **KHAI MỞ ĐẠO CĂN THÀNH CÔNG!** Linh Căn của bạn thức tỉnh **${d.name}**!\n_${d.desc}_${announce(userId, after)}` };
+  }
+  const bao = Math.ceil(c.bao / 2);
+  if (!commit(userId, 'bao_linh_can', { ...full, bao, truyen: 0 }, { dao_can_pity: p.lc.daoPity + 1 })) return { ok: false, msg: Cu.MSG_BALANCE_CHANGED };
+  const nextRate = evolveRate(c.rate, p.lc.daoPity + 1, c.pityStep, c.pityCap);
+  return { ok: true, success: false, row: Cu.getCultivator(userId), msg: `💢 **Khai mở ${d.name} thất bại** (tỉ lệ ${pct(rate)}). Mất ${fmtNum(c.thach)} Linh Thạch và ${itemText('bao_linh_can', bao)}, Truyền Thừa được giữ lại.\n🍀 Tích lũy vận may: lần sau ${pct(nextRate)}.` };
+}
+
+// ------------------------------------------------------------------ THÔNG BÁO CỘNG HƯỞNG (chỉ ghi nhớ "đã báo"; hiệu ứng luôn tính lại từ trạng thái)
+/** Trả danh sách cộng hưởng MỚI kích hoạt lần đầu (và ghi nhớ). */
+function newResonances(userId, row) {
+  const out = [];
+  for (const r of T.activeResonances(row)) {
+    const ins = D.run('INSERT OR IGNORE INTO talent225_seen (user_id, key, ts) VALUES (?, ?, ?)', String(userId), r.id, Math.floor(Date.now() / 1000));
+    if (ins.changes > 0) out.push(r);
+  }
+  return out;
+}
+/** Chuỗi thông báo ('' nếu không có gì mới) để nối vào phản hồi. */
+function announce(userId, row) {
+  try {
+    const list = newResonances(userId, row); if (!list.length) return '';
+    return list.map((r) => `\n\n${require('./emoji').E.conghuong || '✨'} **CỘNG HƯỞNG MỞ KHÓA — ${r.name}!**\n_${r.desc}_\n${T.fxLines(r.fx).join('\n')}`).join('');
+  } catch (e) { return ''; }
+}
+/** Chạy 1 lần: ghi nhớ các cộng hưởng ĐANG hoạt động của người chơi cũ (không spam thông báo), chỉ cộng hưởng kích hoạt SAU đó mới báo. */
+function seedResonances() {
+  const FLAG = 'v225_reso_seeded';
+  if (D.get('SELECT 1 AS x FROM bot_flags WHERE key = ?', FLAG)) return { skipped: true, n: 0 };
+  let n = 0;
+  for (const row of D.all('SELECT * FROM cultivators')) n += newResonances(row.user_id, row).length;
+  D.run('INSERT OR REPLACE INTO bot_flags (key, value) VALUES (?, ?)', FLAG, String(Date.now()));
+  return { skipped: false, n };
+}
+
 // ------------------------------------------------------------------ đổi vật phẩm → Thiên Bảo
 function exchange(userId, key, qty = 1) {
   const ex = T.EXCHANGE[key];
@@ -220,7 +300,10 @@ function rollDropItems(userId, kind, lootMult = 1) {
 function rollDrops(userId, kind, lootMult = 1) { const r = rollDropItems(userId, kind, lootMult); return r.text ? `\n🎁 **Cơ duyên!** Nhận được ${r.text}.` : ''; }
 const lootMultOf = (row) => 1 + T.bundle(row).loot;
 
+// v22.5: thức tỉnh có thể hoàn tất điều kiện cộng hưởng → báo ngay (1 lần)
+const withAnnounce = (fn) => (userId, ...a) => { const r = fn(userId, ...a); if (r && r.ok && r.success && r.row) r.msg += announce(userId, r.row); return r; };
+const awakenTheChatA = withAnnounce(awakenTheChat); const awakenLinhCanA = withAnnounce(awakenLinhCan);
 module.exports = {
   ITEM, itemText, DROPS, ensure, migrateAll, resetTheChat, resetLinhCan, progFields, addProg, grant, reqLines, missing,
-  nextStep, evolveRate, awakenTheChat, evolveTheChat, awakenLinhCan, evolveLinhCan, exchange, rollDrops, rollDropItems, lootMultOf,
+  nextStep, evolveRate, awakenTheChat: awakenTheChatA, evolveTheChat, awakenLinhCan: awakenLinhCanA, evolveLinhCan, unlockDao, announce, newResonances, seedResonances, pickVariant, evolveCost, TARGET_WEIGHT, UPGRADE_MULT, exchange, rollDrops, rollDropItems, lootMultOf,
 };

@@ -15,6 +15,7 @@
  *  người chơi cũ chạy ngay không cần migration, và không bao giờ đổi lung tung giữa các lần chạy.
  */
 const K = require('./constants');
+const D225 = require('../data/talent225');   // v22.5: 20 Thể Chất Biến Dị + 20 Đạo Căn + 10 Cộng Hưởng mới
 
 // ------------------------------------------------------------------ danh mục
 const NGU_HANH = ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ'];
@@ -61,7 +62,7 @@ const THECHAT_TALENTS = [
   { name: 'Hỗn Độn Diễn Sinh', desc: 'Hỗn Độn diễn hóa vạn vật: mỗi lần Tu Luyện có cơ hội nhận gấp đôi tu vi, thêm chút công/thủ/sinh mệnh.',
     fx: (S) => ({ proc: 0.02 * S, tu: 0.02 * S, atk: 0.015 * S, def: 0.015 * S, hp: 0.015 * S }) },
   { name: 'Vô Cực Vô Tận', desc: 'Vô cực vô tận: công/thủ/sinh mệnh đều nhỉnh hơn, tu luyện nhanh hơn, thêm bạo kích và giữ tu vi khi đột phá thất bại.',
-    fx: (S) => ({ atk: 0.025 * S, def: 0.025 * S, hp: 0.025 * S, tu: 0.03 * S, crit: 0.01 * S, failKeep: 0.01 * S }) },
+    fx: (S) => ({ atk: 0.015 * S, def: 0.015 * S, hp: 0.015 * S, tu: 0.02 * S, crit: 0.005 * S, failKeep: 0.01 * S }) },   // v22.5 NERF: 2.5%→1.5% · tu 3%→2% · crit 1%→0.5% (failKeep giữ 1%)
 ];
 
 // ------------------------------------------------------------------ THỂ CHẤT: biến dị (tiến hóa) — giá trị ĐÃ là giá trị cuối (cần Viên Mãn mới tiến hóa được)
@@ -74,7 +75,11 @@ const VARIANTS = [
   { name: 'Luân Hồi Tiên Thể', minIdx: 4, desc: 'Luân hồi bất tận: thất bại đột phá/Thiên Kiếp ít tổn thất hơn.', fx: { failKeep: 0.05, kiepDmg: 0.10, regen: 0.20 } },
   { name: 'Không Gian Đạo Thể', minIdx: 5, desc: 'Xuyên toa không gian: né tránh tốt, thu hoạch Bí Cảnh nhiều hơn.', fx: { dodge: 0.05, loot: 0.08, dr: 0.01 } },
   { name: 'Thời Gian Thần Thể', minIdx: 6, desc: 'Thời gian chậm lại với ta: tu luyện nhanh hơn, hấp thu tốt hơn.', fx: { tu: 0.08, absorb: 0.10, proc: 0.01 } },
-];
+].map((v, i) => ({ id: `cu${i + 1}`, role: 'Cổ điển', rarity: 'co', weight: 10, cond: { tcMin: v.minIdx }, legacy: true, ...v }));
+// v22.5: 20 Thể Chất Biến Dị mới nối vào CÙNG ô `the_chat_bien_di` (mỗi người một biến dị — Tẩy Tủy xoá như cũ)
+VARIANTS.push(...D225.THECHAT_NEW);
+const variantByName = (n) => VARIANTS.find((v) => v.name === n) || null;
+const variantById = (id) => VARIANTS.find((v) => v.id === id) || null;
 
 // ------------------------------------------------------------------ LINH CĂN: đặc tính từng thuộc tính (ưu thế + HẠN CHẾ) tại thức tỉnh Lần I, độ tinh khiết 100%
 const ELEMENT_TRAITS = {
@@ -125,10 +130,60 @@ const RESONANCES = [
   { id: 'hongmong', name: 'Hồng Mông Tiên Duyên', cond: 'Hồng Mông Đạo Thể (≥ Đại Thành) + Tiên Linh Căn (đã thức tỉnh)', desc: 'Cơ duyên đầy mình.',
     test: (p) => p.tc.idx === 5 && p.lc.idx === 7 && p.tc.stage >= 3 && p.lc.awaken >= 1, fx: { loot: 0.06, bt: 0.02 } },
   { id: 'vocuc', name: 'Vô Cực Hỗn Nguyên', cond: 'Vô Cực Đạo Thể (Viên Mãn) + Hỗn Độn Linh Căn (thức tỉnh Lần III)', desc: 'Cộng hưởng tối thượng — rất khó đạt.',
-    test: (p) => p.tc.idx === 7 && p.lc.idx === 8 && p.tc.stage >= 4 && p.lc.awaken >= 3, fx: { atk: 0.02, def: 0.02, hp: 0.02, tu: 0.04 } },
+    test: (p) => p.tc.idx === 7 && p.lc.idx === 8 && p.tc.stage >= 4 && p.lc.awaken >= 3, fx: { atk: 0.01, def: 0.01, hp: 0.01, tu: 0.02 } },   // v22.5 NERF: atk/def/hp 2%→1% · tu 4%→2%
   { id: 'phamthien', name: 'Phàm Tâm Thiên Căn', cond: 'Phàm Thể (≥ Tiểu Thành) + Thiên Linh Căn (đã thức tỉnh)', desc: 'Tâm phàm mà căn thiên: đại khí vãn thành.',
     test: (p) => p.tc.idx === 0 && p.lc.idx === 4 && p.tc.stage >= 2 && p.lc.awaken >= 1, fx: { tu: 0.03, bt: 0.01 } },
 ];
+
+// v22.5: 10 cộng hưởng mới — chỉ kích hoạt khi ĐỦ TẤT CẢ thành phần (Thể Chất Biến Dị / Đạo Căn / hành / thức tỉnh). Hiệu ứng KHÔNG lưu DB: luôn tính lại từ trạng thái nên không thể cộng dồn khi tải lại hồ sơ.
+const resoPartsOk = (parts, p) => !resoMissingParts(parts, p).length;
+function resoMissingParts(parts, p) {
+  const miss = [];
+  if (parts.variant) { const v = variantById(parts.variant); if (p.tc.variantId !== parts.variant) miss.push(`Thể Chất Biến Dị **${v ? v.name : parts.variant}**`); }
+  for (const id of parts.dao || []) if (!p.lc.dao.includes(id)) miss.push(`Đạo Căn **${DAO_BY_ID[id].name}**`);
+  if (parts.el && !parts.el.some((e) => p.lc.roots.includes(e))) miss.push(`Linh Căn có hành **${parts.el.join(' / ')}**`);
+  if (parts.awaken && p.lc.awaken < parts.awaken) miss.push(`Linh Căn thức tỉnh ≥ **${LC_AWAKEN_NAMES[parts.awaken]}**`);
+  return miss;
+}
+for (const r of D225.RESO_NEW) RESONANCES.push({ id: r.id, name: r.name, cond: r.cond, desc: r.desc, parts: r.parts, fx: r.fx, test: (p) => resoPartsOk(r.parts, p) });
+/** Trạng thái từng cộng hưởng: { r, active, missing[] } — missing rỗng khi đã kích hoạt. Cộng hưởng cũ (không có parts) dùng test() và cond mô tả. */
+function resonanceStatus(row) {
+  const p = profile(row);
+  return RESONANCES.map((r) => { const active = !!r.test(p); return { r, active, missing: active ? [] : (r.parts ? resoMissingParts(r.parts, p) : [r.cond]) }; });
+}
+const activeResonances = (row) => resonanceStatus(row).filter((x) => x.active).map((x) => x.r);
+
+// ------------------------------------------------------------------ v22.5: kiểm điều kiện Thể Chất Biến Dị & Đạo Căn (thuần — không đụng DB)
+const realmName = (i) => K.REALMS[Math.min(Math.max(0, i), K.REALMS.length - 1)].name;
+/** Trả { ok, lines:[{ok,text}] } — text đã định dạng để hiển thị. `o` = cond của Biến Dị / Đạo Căn. */
+function checkCond(row, o) {
+  const p = profile(row); const lines = []; const L = (ok, text) => lines.push({ ok, text: `${ok ? '✅' : '❌'} ${text}` });
+  if (o.tcMin !== undefined) L(p.tc.idx >= o.tcMin, `Thể Chất từ **${K.THE_CHAT[o.tcMin].name}** trở lên (hiện ${p.tc.name})`);
+  if (o.lcMin !== undefined && o.lcMin > 0) L(p.lc.idx >= o.lcMin, `Linh Căn từ **${K.LINH_CAN[o.lcMin].name}** trở lên (hiện ${p.lc.name})`);
+  if (o.realm !== undefined) L(p.realm >= o.realm, `Đại cảnh giới ≥ **${realmName(o.realm)}** (hiện ${realmName(p.realm)})`);
+  if (o.awaken) L(p.lc.awaken >= o.awaken, `Linh Căn thức tỉnh ≥ **${LC_AWAKEN_NAMES[o.awaken]}** (hiện ${LC_AWAKEN_NAMES[p.lc.awaken]})`);
+  if (o.purity) L(p.lc.purity >= o.purity, `Độ tinh khiết ≥ **${o.purity}%** (hiện ${p.lc.purity}%)`);
+  if (o.el) L(o.el.some((e) => p.lc.roots.includes(e)), `Linh Căn có hành **${o.el.join(' / ')}** (hiện ${p.lc.roots.join(', ')})`);
+  if (o.all) L(o.all.every((e) => p.lc.roots.includes(e)), `Linh Căn có ĐỦ các hành **${o.all.join(' + ')}** (hiện ${p.lc.roots.join(', ')})`);
+  if (o.evo) L(!!p.lc.evolution, `Linh Căn đã **Tiến Hóa** thường${p.lc.evolution ? ` (${p.lc.evolution})` : ''}`);
+  for (const id of o.needDao || []) L(p.lc.dao.includes(id), `Đã khai mở Đạo Căn **${DAO_BY_ID[id].name}**`);
+  if (o.needCount) L(p.lc.dao.length >= o.needCount, `Đã có ≥ **${o.needCount}** Đạo Căn khác (hiện ${p.lc.dao.length})`);
+  return { ok: lines.every((l) => l.ok), lines };
+}
+/** Biến Dị Thể Chất mà người này ĐỦ điều kiện nhận (cả 8 cũ lẫn 20 mới) — dùng cho tiến hóa ngẫu nhiên có trọng số. */
+const eligibleVariants = (row) => VARIANTS.filter((v) => checkCond(row, v.cond).ok);
+const daoConflict = (p, d) => d.conflict.filter((c) => p.lc.dao.includes(c));
+/** Đạo Căn: { ok, lines, owned, conflict[] }. ok chỉ khi đủ điều kiện, chưa có, không xung đột, chưa đầy ô. */
+function checkDao(row, id) {
+  const d = DAO_BY_ID[id]; const p = profile(row);
+  const c = checkCond(row, d.cond); const lines = c.lines.slice();
+  const owned = p.lc.dao.includes(id); const conf = daoConflict(p, d);
+  const L = (ok, text) => lines.push({ ok, text: `${ok ? '✅' : '❌'} ${text}` });
+  for (const x of D225.DAO_CAN) if (x.conflict.includes(id) && p.lc.dao.includes(x.id) && !conf.includes(x.id)) conf.push(x.id);
+  if (d.conflict.length || conf.length) L(!conf.length, `Không xung đột (${[...new Set([...d.conflict, ...conf])].map((x) => DAO_BY_ID[x].name).join(', ')}) — hiện ${conf.length ? 'ĐANG XUNG ĐỘT' : 'ổn'}`);
+  L(p.lc.dao.length < D225.DAO_MAX || owned, `Còn ô Đạo Căn (${p.lc.dao.length}/${D225.DAO_MAX})`);
+  return { ok: !owned && c.ok && !conf.length && p.lc.dao.length < D225.DAO_MAX, lines, owned, conflict: conf };
+}
 
 // ------------------------------------------------------------------ điều kiện thức tỉnh / tiến hóa
 const TC_AWAKEN = [   // index 0 = lên giai đoạn 1 (Thức Tỉnh) ...
@@ -169,6 +224,9 @@ function rollLinhCan(tierName, rng = Math.random) { const idx = lcIdx(tierName);
 
 // ------------------------------------------------------------------ hồ sơ
 const parseRoots = (s) => String(s || '').split(',').map((x) => x.trim()).filter((x) => ALL_ELEMENTS.includes(x));
+/** Danh sách id Đạo Căn hợp lệ (bỏ id lạ/trùng, tối đa DAO_MAX) — dữ liệu hỏng không làm sập, cũng không cộng trùng. */
+const DAO_BY_ID = Object.fromEntries(D225.DAO_CAN.map((d) => [d.id, d]));
+const parseDao = (s) => [...new Set(String(s || '').split(',').map((x) => x.trim()).filter((x) => DAO_BY_ID[x]))].slice(0, D225.DAO_MAX);
 const cache = new WeakMap();
 
 /** Hồ sơ chuẩn hoá của một hàng cultivators. Thiếu dữ liệu / lệch phẩm cấp → suy ra xác định từ user_id (không ghi DB). */
@@ -179,19 +237,21 @@ function profile(row) {
   const tcName = row.the_chat; const lcName = row.linh_can;
   const tcOk = row.the_chat_tier === tcName;
   const lcOk = row.linh_can_tier === lcName;
-  const tc = { name: tcName, idx: tcIdx(tcName), stage: 0, prog: 0, variant: '', pity: 0 };
+  const tc = { name: tcName, idx: tcIdx(tcName), stage: 0, prog: 0, variant: '', variantId: '', pity: 0 };
   if (tcOk) {
     tc.stage = clamp(Number(row.the_chat_stage) || 0, 0, 4); tc.prog = Math.max(0, Number(row.the_chat_prog) || 0);
     tc.pity = Math.max(0, Number(row.the_chat_pity) || 0);
-    tc.variant = VARIANTS.some((v) => v.name === row.the_chat_bien_di) ? row.the_chat_bien_di : '';
+    const vd = variantByName(row.the_chat_bien_di);
+    tc.variant = vd ? vd.name : ''; tc.variantId = vd ? vd.id : '';
   }
-  const lc = { name: lcName, idx: lcIdx(lcName), roots: [], purity: 50, awaken: 0, prog: 0, evolution: '', pity: 0 };
+  const lc = { name: lcName, idx: lcIdx(lcName), roots: [], purity: 50, awaken: 0, prog: 0, evolution: '', pity: 0, dao: [], daoPity: 0 };
   const stored = parseRoots(row.linh_can_hanh);
   if (lcOk && stored.length) {
     lc.roots = stored; lc.purity = clamp(Number(row.linh_can_purity) || 50, 1, 100);
     lc.awaken = clamp(Number(row.linh_can_awaken) || 0, 0, 3); lc.prog = Math.max(0, Number(row.linh_can_prog) || 0);
     lc.pity = Math.max(0, Number(row.linh_can_pity) || 0);
     lc.evolution = Object.values(EVOLUTIONS).some((e) => e.name === row.linh_can_tienhoa) ? row.linh_can_tienhoa : '';
+    lc.dao = parseDao(row.dao_can); lc.daoPity = Math.max(0, Number(row.dao_can_pity) || 0);
   } else {
     const d = rollLinhCan(lcName, seeded(`${uid}|${lcName}|lc`));
     lc.roots = d.hanh; lc.purity = d.purity;
@@ -208,16 +268,16 @@ function profile(row) {
 const tcFields = (name) => ({ the_chat_tier: name, the_chat_stage: 0, the_chat_prog: 0, the_chat_bien_di: '', the_chat_pity: 0 });
 const lcFields = (name, rng = Math.random) => {
   const d = rollLinhCan(name, rng);
-  return { linh_can_tier: name, linh_can_hanh: d.hanh.join(','), linh_can_purity: d.purity, linh_can_awaken: 0, linh_can_prog: 0, linh_can_tienhoa: '', linh_can_pity: 0 };
+  return { linh_can_tier: name, linh_can_hanh: d.hanh.join(','), linh_can_purity: d.purity, linh_can_awaken: 0, linh_can_prog: 0, linh_can_tienhoa: '', linh_can_pity: 0, dao_can: '', dao_can_pity: 0 };
 };
 const TC_COLS = ['the_chat_tier', 'the_chat_stage', 'the_chat_prog', 'the_chat_bien_di', 'the_chat_pity'];
-const LC_COLS = ['linh_can_tier', 'linh_can_hanh', 'linh_can_purity', 'linh_can_awaken', 'linh_can_prog', 'linh_can_tienhoa', 'linh_can_pity'];
+const LC_COLS = ['linh_can_tier', 'linh_can_hanh', 'linh_can_purity', 'linh_can_awaken', 'linh_can_prog', 'linh_can_tienhoa', 'linh_can_pity', 'dao_can', 'dao_can_pity'];
 /** Cột cần ghi để hồ sơ lưu trong DB khớp phẩm cấp hiện tại ({} nếu đã khớp). Giá trị lấy từ profile() nên KHỚP đúng thứ người chơi đang thấy. */
 function syncFields(row) {
   const p = profile(row); const out = {};
   if (row.the_chat_tier !== row.the_chat) Object.assign(out, tcFields(row.the_chat));
   if (row.linh_can_tier !== row.linh_can || !parseRoots(row.linh_can_hanh).length) {
-    Object.assign(out, { linh_can_tier: row.linh_can, linh_can_hanh: p.lc.roots.join(','), linh_can_purity: p.lc.purity, linh_can_awaken: 0, linh_can_prog: 0, linh_can_tienhoa: '', linh_can_pity: 0 });
+    Object.assign(out, { linh_can_tier: row.linh_can, linh_can_hanh: p.lc.roots.join(','), linh_can_purity: p.lc.purity, linh_can_awaken: 0, linh_can_prog: 0, linh_can_tienhoa: '', linh_can_pity: 0, dao_can: '', dao_can_pity: 0 });
   }
   return out;
 }
@@ -247,6 +307,8 @@ function bundle(row) {
   if (talent) { const fx = talent.fx(S, { realm: p.realm }); add(out, null, fx); sources.push({ kind: 'Thiên phú', name: talent.name, fx }); }
   // 2) biến dị thể chất
   if (p.tc.variant) { const v = VARIANTS.find((x) => x.name === p.tc.variant); if (v) { add(out, null, v.fx); sources.push({ kind: 'Biến dị', name: v.name, fx: v.fx }); } }
+  // 2b) v22.5: Đạo Căn (nhánh tiến hóa Linh Căn) — nhân độ tinh khiết như Tiến hóa; tính ĐÚNG 1 lần/đạo căn
+  for (const id of p.lc.dao) { const d = DAO_BY_ID[id]; const fx = {}; for (const [k, v] of Object.entries(d.fx)) fx[k] = v * pS; add(out, null, fx); sources.push({ kind: 'Đạo Căn', name: d.name, fx }); }
   // 3) thuộc tính linh căn (ưu thế + hạn chế) — chỉ hành chủ đạo, loãng theo số hành, nhân độ tinh khiết & thức tỉnh
   const tr = ELEMENT_TRAITS[p.lc.primary];
   if (tr) { const fx = {}; for (const [k, v] of Object.entries(tr.fx)) fx[k] = v * p.lc.dilution * awF * pS; add(out, null, fx); sources.push({ kind: 'Thuộc tính', name: `${p.lc.primary} (${ELEMENT_KIND(p.lc.primary)})`, fx }); }
@@ -334,11 +396,11 @@ const mult = (list, name) => { const t = list.find((x) => x.name === name); retu
 const fxLines = (fx) => Object.entries(fx).filter(([, v]) => Math.abs(v) > 1e-9).map(([k, v]) => `• ${fmtFx(k, v)}`);
 /** Dòng ngắn cho màn hình Tổng Quan. */
 const shortTheChat = (row) => { const p = profile(row); return `${row.the_chat}${p.tc.variant ? ` ✦ ${p.tc.variant}` : ''} · ${STAGE_NAMES[p.tc.stage]}`; };
-const shortLinhCan = (row) => { const p = profile(row); const nm = p.lc.evolution || row.linh_can; return `${nm} · ${p.lc.roots.length > 1 ? `${p.lc.roots.length} hành` : p.lc.primary} · ${p.lc.purity}%`; };
+const shortLinhCan = (row) => { const p = profile(row); const nm = p.lc.evolution || row.linh_can; return `${nm} · ${p.lc.roots.length > 1 ? `${p.lc.roots.length} hành` : p.lc.primary} · ${p.lc.purity}%${p.lc.dao.length ? ` · ${p.lc.dao.length} Đạo Căn` : ''}`; };
 
 module.exports = {
   NGU_HANH, DI_THUOC_TINH, DAC_THU, ALL_ELEMENTS, ELEMENT_KIND, SINH, KHAC, STAGE_NAMES, STAGE_MULT, LC_AWAKEN_NAMES, LC_AWAKEN_MULT, DILUTION, CAPS, LABEL,
-  THECHAT_TALENTS, VARIANTS, ELEMENT_TRAITS, EVOLUTIONS, RESONANCES, TC_AWAKEN, LC_AWAKEN, TC_EVOLVE, LC_EVOLVE, EXCHANGE,
+  THECHAT_TALENTS, VARIANTS, variantByName, variantById, D225, DAO_BY_ID, DAO_CAN: D225.DAO_CAN, DAO_COST: D225.DAO_COST, DAO_MAX: D225.DAO_MAX, parseDao, resonanceStatus, activeResonances, resoMissingParts, checkCond, checkDao, eligibleVariants, realmName, ELEMENT_TRAITS, EVOLUTIONS, RESONANCES, TC_AWAKEN, LC_AWAKEN, TC_EVOLVE, LC_EVOLVE, EXCHANGE,
   seeded, rollLinhCan, rollPurity, rollRoots, tcIdx, lcIdx, profile, bundle, tuluyenPurity, purityScale, purityTu, purityAbsorb, absorbMult, statMult, elementAdv, combatMods,
   tcFields, lcFields, syncFields, TC_COLS, LC_COLS, congphapElement, cpAffinity, bossElement, bossElemMult, TC_RANK, LC_RANK, mult, fxLines, fmtFx, shortTheChat, shortLinhCan, evolvedOf,
 };

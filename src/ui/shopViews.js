@@ -94,14 +94,9 @@ function shopView(userId) {
     return eph(i, CP.buyCongPhap(userId, Number(t), [Number(c), cur]));
   });
 
-  v.select({
-    key: 'danphuong', row: 2, placeholder: `Chọn Đan Phương muốn mua (${K.DAN_PHUONG.length} phẩm cấp, tối thiểu ${fmtNum(Math.min(...K.DAN_PHUONG.map((d) => d.cost)))} 💎)...`,
-    options: Dan.getCurrentDanduocList().map((d) => ({ label: `${d.name} — ${fmtNum(d.cost)} 💎`, description: `${d.rolled_name}: ${d.rolled_desc} (thành công ${int(d.success_rate * 100)}%)`, value: d.name })),
-  }, (i, values) => eph(i, Dan.buyDanPhuong(userId, values[0])));
-
   const ownedPb = Cu.ownedPhapbaoTiers(row);
   v.select({
-    key: 'pb', row: 3, placeholder: `${E.phapbao} Mua Pháp Bảo (bổ trợ, độc lập Công Pháp)...`,
+    key: 'pb', row: 2, placeholder: `${E.phapbao} Mua Pháp Bảo (bổ trợ, độc lập Công Pháp)...`,
     options: K.PHAP_BAO_TIER_DEF.map((t) => ({ label: `${t.name} — ${fmtNum(t.cost)} 💎${ownedPb.has(t.tier) ? ' ✅' : ''}`, description: `+${int(t.bonus * 100)}% chỉ số/HP (mọi nơi) — cần ${K.REALMS[t.require_realm].name} trở lên`, value: String(t.tier) })),
   }, (i, values) => eph(i, Ec.buyPhapBao(userId, Number(values[0]))));
 

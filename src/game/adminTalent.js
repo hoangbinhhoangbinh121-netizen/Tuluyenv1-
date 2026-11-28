@@ -21,15 +21,31 @@ function snapshot(row, kind, adminId) {
   const prev = {}; for (const c of k.cols) prev[c] = eff[c];
   D.run('INSERT INTO admin_grants (user_id, kind, prev_tier, prev_json, by_admin, created_at) VALUES (?, ?, ?, ?, ?, ?)', String(row.user_id), kind, row[k.col], JSON.stringify(prev), String(adminId), now());
 }
-function apply(userId, kind, name, adminId) {
+/** v22.5: phần phụ (tuỳ chọn) khi tặng — Biến Dị Thể Chất (1 mục) hoặc Đạo Căn Linh Căn (≤ DAO_MAX, không xung đột). Trả { fields } hoặc { err }. */
+function extraFields(kind, extra) {
+  const q = String(extra || '').trim(); if (!q) return { fields: {} };
+  const norm = (x) => x.trim().toLowerCase();
+  if (kind === 'the_chat') {
+    const v = T.VARIANTS.find((x) => norm(x.id) === norm(q) || norm(x.name) === norm(q));
+    if (!v) return { err: `❌ Không có Biến Dị Thể Chất **${q}**. (Dùng id hoặc tên đầy đủ, vd \`tula\` hay \`Tu La Chiến Thể\`.)` };
+    return { fields: { the_chat_bien_di: v.name, the_chat_stage: 4 } };
+  }
+  const ids = [];
+  for (const part of q.split(',')) { const d = T.DAO_CAN.find((x) => norm(x.id) === norm(part) || norm(x.name) === norm(part)); if (!d) return { err: `❌ Không có Đạo Căn **${part.trim()}**.` }; if (!ids.includes(d.id)) ids.push(d.id); }
+  if (ids.length > T.DAO_MAX) return { err: `❌ Tối đa ${T.DAO_MAX} Đạo Căn.` };
+  for (const id of ids) { const c = T.DAO_BY_ID[id].conflict.find((x) => ids.includes(x)); if (c) return { err: `❌ **${T.DAO_BY_ID[id].name}** xung đột với **${T.DAO_BY_ID[c].name}**.` }; }
+  return { fields: { dao_can: ids.join(','), linh_can_awaken: 3 } };
+}
+function apply(userId, kind, name, adminId, extra = '') {
   const row = Cu.getCultivator(userId); if (!row) return { ok: false, msg: `❌ <@${userId}> chưa bắt đầu tu tiên.` };
   const k = KIND[kind]; const info = find(kind, name);
   if (!info) return { ok: false, msg: `❌ Không có phẩm cấp **${name}**.` };
-  D.transaction(() => { snapshot(row, kind, adminId); Cu.updateCultivator(userId, { [k.col]: name, ...k.fresh(name) }); });
+  const ex = extraFields(kind, extra); if (ex.err) return { ok: false, msg: ex.err };
+  D.transaction(() => { snapshot(row, kind, adminId); Cu.updateCultivator(userId, { [k.col]: name, ...k.fresh(name), ...ex.fields }); });
   return { ok: true, row: Cu.getCultivator(userId), info, before: row[k.col] };
 }
 /** Tặng phẩm cấp chỉ định. */
-const give = (userId, kind, name, adminId) => apply(userId, kind, name, adminId);
+const give = (userId, kind, name, adminId, extra = '') => apply(userId, kind, name, adminId, extra);
 /** Roll lại ngẫu nhiên theo xác suất của game (miễn phí, không cần Đan Tẩy Tủy). */
 function reroll(userId, kind, adminId) {
   const k = KIND[kind]; const pick = R.rollWeighted(k.list);

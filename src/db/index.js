@@ -17,6 +17,7 @@ const { CREATE_V213 } = require('./schema_v213');
 const { CREATE_V215 } = require('./schema_v215');
 const { CREATE_V217 } = require('./schema_v217');
 const { CREATE_V221 } = require('./schema_v221');
+const { CREATE_V225, ADD_COLUMNS_V225 } = require('./schema_v225');
 
 const DB_PATH = process.env.TULUYEN_DB_PATH
   ? path.resolve(process.env.TULUYEN_DB_PATH)
@@ -167,6 +168,20 @@ function transaction(fn) {
   } finally { _txDepth = 0; }
 }
 
+/** v22.5: trước lần đầu thêm cột Đạo Căn vào DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (ALTER ADD COLUMN không phá dữ liệu). */
+function preMigrateBackup(d) {
+  try {
+    const cols = d.prepare('PRAGMA table_info(cultivators)').all().map((r) => r.name);
+    if (!cols.length || cols.includes('dao_can')) return;
+    const n = d.prepare('SELECT COUNT(*) AS c FROM cultivators').get().c;
+    if (!n || DB_PATH === ':memory:') return;
+    const dir = path.join(path.dirname(DB_PATH), 'db_backups'); fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, `tutien_PRE_V22_5_0_${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}.db`);
+    if (fs.existsSync(dest)) fs.unlinkSync(dest);
+    d.exec(`VACUUM INTO '${dest.replace(/'/g, "''")}'`);
+    console.log(`🗄️ v22.5: đã sao lưu DB trước khi thêm cột Đạo Căn → ${dest}`);
+  } catch (e) { console.error('⚠️ v22.5: không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm cột, không đổi dữ liệu):', e.message); }
+}
 /** Tạo bảng thiếu + thêm cột thiếu (an toàn chạy lại nhiều lần). */
 function migrate() {
   const d = db();
@@ -180,8 +195,10 @@ function migrate() {
   for (const sql of CREATE_V221) d.exec(sql);   // v22.2 (lb_hidden, lb_removed — chỉ thêm bảng)
   for (const sql of CREATE_V215) d.exec(sql);   // v21.5 (Chủng Tộc: race_state, race_history — chỉ thêm bảng)
   for (const sql of CREATE_V21) d.exec(sql);   // v21.0 (Cửa Hàng Nguyên Bảo + đơn nạp; chỉ thêm bảng mới)
+  for (const sql of CREATE_V225) d.exec(sql);   // v22.5 (talent225_seen — chỉ thêm bảng)
+  preMigrateBackup(d);
   const ALLCOLS = {};
-  for (const src of [ADD_COLUMNS, ADD_COLUMNS_V17, ADD_COLUMNS_V21]) for (const [t, c] of Object.entries(src)) ALLCOLS[t] = { ...(ALLCOLS[t] || {}), ...c };
+  for (const src of [ADD_COLUMNS, ADD_COLUMNS_V17, ADD_COLUMNS_V21, ADD_COLUMNS_V225]) for (const [t, c] of Object.entries(src)) ALLCOLS[t] = { ...(ALLCOLS[t] || {}), ...c };
   for (const [table, cols] of Object.entries(ALLCOLS)) {
     const existing = new Set(d.prepare(`PRAGMA table_info(${table})`).all().map((r) => r.name));
     for (const [col, decl] of Object.entries(cols)) {

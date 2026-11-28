@@ -41,14 +41,14 @@ const B = {
   CHUOI_MAX_REWARD_PAIRS: 3,     // mỗi người chỉ nhận thưởng từ tối đa 3 chuỗi/ngày (chuỗi thừa vẫn tăng nhưng không có thưởng) — chống cày nick phụ
   CHUOI_MILESTONES: { 3: 0.10, 7: 0.20, 14: 0.40, 30: 0.80, 60: 1.20, 100: 2.0, 200: 3.0, 365: 5.0 },   // mốc chuỗi → thưởng thêm (x tu vi gốc của tầng)
   TREO_MIN_SECONDS: 60,          // treo tối thiểu 1 phút mới xuất quan được
-  TALENT_CAP: 9.0,               // trần Linh Căn × Thể Chất (Hỗn Độn 6.0 × Vô Cực 1.5)
+  TALENT_CAP: 8.1,               // trần Linh Căn × Thể Chất (Hỗn Độn 6.0 × Vô Cực 1.35 (v22.5; trước 1.5 ⇒ 9.0))
   TALENT_EXP: 1.3,               // v13.6: hệ số tư chất hiệu dụng = (Linh Căn × Thể Chất)^1.3 — tư chất cao nhanh hơn rõ rệt, Ngũ Linh Căn + Phàm Thể (×1.0) KHÔNG đổi
 };
 
 // ------------------------------------------------------------------ chỉ số theo cảnh giới
 const growthMult = (realmIdx) => 1 + Math.max(0, realmIdx) * B.GROWTH_PER_REALM;
 const mult = (table, name) => { for (const t of table || []) if (t.name === name) return t.mult; return 1.0; };
-/** Hệ số thể chất lên chỉ số cộng mỗi tầng (Phàm Thể ×1.0 … Vô Cực Đạo Thể ×1.5). */
+/** Hệ số thể chất lên chỉ số cộng mỗi tầng (Phàm Thể ×1.0 … Vô Cực Đạo Thể ×1.35). */
 const physiqueStatMult = (row) => mult(K.THE_CHAT, row && row.the_chat);
 
 function stageGain(realmIdx, worldTier = 0, row = null) {
