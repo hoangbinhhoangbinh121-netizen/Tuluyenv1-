@@ -78,3 +78,6 @@ Lưu ý: lượt chạy đầu bị ngắt giữa chừng nên phần còn lại
 
 ## 11. Phiên bản cuối
 `package.json` = **22.6.0** · file ZIP: `thien-tong-bot-v22_6_0.zip`.
+
+## 12. Bản vá v22.6.1
+`normCode` bỏ dấu tiếng Việt/ký tự ẩn; thông báo "mã không tồn tại" kèm cách bot đọc mã. test_gifcode226 = 172 PASS; test_code_denbu_v16_5 PASS.

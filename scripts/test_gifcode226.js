@@ -66,6 +66,12 @@ const NEWFORM = (o = {}) => ({ code: 'Test Mot', rewards: 'Linh Thạch x5000\n�
   o = await modal(ADMIN, 'gcf226|new', NEWFORM({ code: 'FAKEITEM', rewards: 'Vật Phẩm Ma x1' })); ok(!GC.byNorm('FAKEITEM'), '3. vật phẩm không có trong danh mục chính thức bị từ chối');
 }
 
+{ // bàn phím điện thoại tự thêm dấu / ký tự ẩn
+  ok(GC.normCode('đêđạo 2026') === 'DEDAO2026' && GC.normCode(' Thiên\u200bAn-2026 ') === 'THIENAN-2026' && GC.normCode('dedao2026') === 'DEDAO2026', '3b. chuẩn hoá tên mã: bỏ dấu, ký tự ẩn, khoảng trắng');
+  GC.createCode({ code: 'DAUTEST', rewardsText: 'Linh Thạch x7', configText: 'luot=0', adminId: ADMIN }); const w = mk(); const b0 = lt(w);
+  ok(/thành công/.test(GC.redeem(w, null, 'G1', 'đầuTest')[0]) && lt(w) === b0 + 7, '3b. nhập có dấu tiếng Việt vẫn nhận đúng mã');
+  const [bad2] = GC.redeem(mk(), null, 'G1', 'saiMãĐây'); ok(/SAIMADAY/.test(bad2) && /không tồn tại/.test(bad2), '3b. mã sai → báo kèm cách bot đọc mã');
+}
 // =====================================================================  4. NHẬN MÃ: thành công · hoa/thường · trùng · lịch sử
 const U1 = mk(); const U2 = mk(); const U3 = mk(); const U4 = mk();
 {

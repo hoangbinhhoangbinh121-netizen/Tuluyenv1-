@@ -20,7 +20,8 @@ const MAX_CUR = 1e10;                            // trần Linh Thạch / Linh T
 const MAX_LINES = 20;
 
 const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
-const normCode = (raw) => String(raw || '').normalize('NFKC').replace(/\s+/g, '').toUpperCase();
+// Chuẩn hoá tên mã: bỏ khoảng trắng, IN HOA, BỎ DẤU tiếng Việt (bàn phím điện thoại hay tự thêm dấu: dedao → đêđạo), ký tự lạ ngoài chữ/số/-/_ bị bỏ.
+const normCode = (raw) => String(raw || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').normalize('NFKC').replace(/[\s\u200b-\u200d\ufeff]+/g, '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
 const fmtNum = (n) => Number(n).toLocaleString('vi-VN');
 const fmtTs = (t) => (t ? `<t:${int(t)}:f>` : '—');
 const isAdmin = (id) => (K.ADMIN_CODE_APPROVER_IDS || []).some((x) => String(x) === String(id));
@@ -279,7 +280,9 @@ function redeem(userId, member, guildId, rawCode) {
   const row = Cu.getCultivator(userId);
   if (!row) return ['❌ Bạn chưa bắt đầu tu tiên, dùng `/batdau` trước.', null];
   if (byNorm(norm)) { const r = claim(userId, guildId, norm); return [r.msg, null]; }
-  return Inv0.redeemCode(userId, member, rawCode);       // hệ mã cũ: giữ nguyên hành vi
+  const res = Inv0.redeemCode(userId, member, rawCode);   // hệ mã cũ: giữ nguyên hành vi
+  if (/không tồn tại hoặc đã hết hạn/.test(res[0]) && norm !== String(rawCode || '').trim().toUpperCase()) res[0] += `\n_(Bot đọc mã bạn gõ là **${norm}** — kiểm tra lại chính tả; bàn phím điện thoại có thể tự thêm dấu.)_`;
+  return res;
 }
 
 const mask = (c) => (c.length <= 4 ? `${c[0]}***` : `${c.slice(0, 2)}${'*'.repeat(Math.min(8, c.length - 4))}${c.slice(-2)}`);

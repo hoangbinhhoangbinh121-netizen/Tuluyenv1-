@@ -181,3 +181,4 @@ Toàn bộ lớp Discord (nút, menu, modal, embed, lệnh slash) mới chỉ đ
 - 🟡 Ảnh thông báo dùng lại GIF `anim_than_quang.gif` + `de_an.png` có sẵn (chưa có ảnh/GIF vẽ riêng cho Đế Giả Giáng Lâm).
 - 🟡 Thông báo Đế Giả đang gửi dở mà bot sập (>10 phút) sẽ được coi là "bỏ qua" (ưu tiên không gửi trùng hơn gửi bù).
 - 🟡 Mã `DEDAO2026` (100 lượt, hạn 30 ngày kể từ lần khởi động đầu) và `THIENAN2026` (mã riêng, 1 lượt) tự tạo đúng 1 lần; Admin chỉnh bằng `?suagifcode`. Xóa/thu hồi xong khởi động lại KHÔNG tạo lại.
+- 🟢 v22.6.1: tên mã GIFCODE được chuẩn hoá bỏ dấu/ký tự ẩn (bàn phím điện thoại hay tự thêm dấu khiến mã gõ đúng vẫn báo "không tồn tại"); nhập sai sẽ báo kèm cách bot đọc mã.
