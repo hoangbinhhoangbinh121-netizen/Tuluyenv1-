@@ -208,6 +208,8 @@ const GEAR_TEMPLATE_IDS = ['gx_thanh_phong', 'gx_huyen_thiet_giap', 'gx_tu_linh_
 require('./items_v19').install(def);
 // V20.0 — vật phẩm Đại Hoàn Thiện Nghề Nghiệp (10 giai đoạn sản xuất)
 require('./items_v20').install(def);
+// V22.6 — Rương Tự Chọn Chứng Đạo (vật phẩm chính thức; gói chọn nằm ở data/items_v226.js)
+require('./items_v226').install(def);
 
 // ===================================================================== TIỆN ÍCH
 const get = (id) => BY_ID[id] || null;

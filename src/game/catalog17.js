@@ -24,6 +24,8 @@ const LEGACY_SRC = {
 // v19.0: nguồn/công dụng của vật phẩm Bí Cảnh Tiên Giới
 const I19 = require('../data/items_v19');
 Object.assign(LEGACY_SRC, I19.SRC);
+const I226 = require('../data/items_v226');   // v22.6: Rương Tự Chọn Chứng Đạo
+Object.assign(LEGACY_SRC, I226.SRC);
 // Nơi TIÊU THỤ / SỬ DỤNG ngoài công thức
 const EXTRA_USES = {
   nl_tap: ['pet_feed'], yt_yeu_dan: ['pet_feed'],
@@ -39,6 +41,7 @@ const EXTRA_USES = {
   dan_pha_gioi: ['use_dan'], dan_tay_tuy_ts: ['taytuy'], dan_tay_tuy_nua: ['taytuy'], vp_ruong_than_bi: ['moruong'], vp_ve_bicanh_db: ['bicanh_db'],
 };
 Object.assign(EXTRA_USES, I19.USES);
+Object.assign(EXTRA_USES, I226.USES);
 // v20.0: công dụng/nguồn của vật phẩm nghề nghiệp mới
 const V20 = require('../data/v20_data');
 for (let n = 1; n <= 10; n += 1) (EXTRA_USES[V20.ID.hoachung(n)] = EXTRA_USES[V20.ID.hoachung(n)] || []).push('dihoa');
@@ -124,12 +127,12 @@ const usages = (id) => {
 };
 /** Cho nguồn nhận/tiêu thụ ra chữ dễ đọc. */
 const SRC_LABEL = {
-  ...I19.SRC_LABEL,
+  ...I19.SRC_LABEL, ...I226.SRC_LABEL,
   field: 'Linh Điền (thu hoạch/biến dị)', field_seed: 'Linh Điền (thu hồi hạt giống)', npc_shop: 'NPC bán (Linh Thạch)', dismantle: 'Phân giải trang bị', code: 'Mã code', phithang: 'Phi Thăng',
   shop_dan: 'Cửa Hàng Đan Dược', event: 'Sự kiện Đại Phú', boss_kill: 'Boss Thế Giới (kết liễu)', craft_fail: 'Luyện đan thất bại (sản phẩm phụ)',
 };
 const USE_LABEL = {
-  ...I19.USE_LABEL,
+  ...I19.USE_LABEL, ...I226.USE_LABEL,
   gem_socket: 'Khảm Yêu Hạch vào trang bị', gear_socket: 'Mở ô khảm trang bị', awaken: 'Thức tỉnh trang bị', soil_up: 'Nâng Linh Thổ', fuse: 'Ghép Giống', breed: 'Lai Tạo giống',
   pet_feed: 'Cho Linh Thú ăn', talent_exchange: 'Đổi Bảo Thạch Thể Chất/Linh Căn', phithang: 'Con Đường Phi Thăng', thiendao: 'Thiên Đạo', gear_enh: 'Cường hoá trang bị', gear_refine: 'Tinh luyện trang bị',
   gear_repair: 'Sửa trang bị', catalyst_khi: 'Xúc tác Luyện Khí', catalyst_dan: 'Xúc tác Đan Sư', catalyst_tran: 'Xúc tác Trận Pháp', field: 'Linh Điền (gieo/tưới)', field_up: 'Nâng cấp Linh Điền',

@@ -6,6 +6,7 @@ const E9 = require('./emo19');   // v19.1: emoji pixel riêng của V19
  */
 const { EmbedBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder, StringSelectMenuBuilder, MessageFlags } = require('discord.js');
 const K = require('../game/constants');
+const D = require('../db');
 const R = require('../game/realm');
 const Cu = require('../game/cultivator');
 const CD = require('../game/chungdao19');
@@ -75,6 +76,7 @@ function deView(uid, tab = 'ov', note = '') {
       .addFields({ name: `${E9.k('dedao', '☯️')} Đế Đạo chính`, value: dao ? `${E9.dao(s.de_dao, dao.icon)} **${dao.name}** · cấp **${s.de_dao_lv}/${FX.DAO_MAX_LEVEL}** · thức tỉnh ${s.de_dao_awake}/2\n${dao.desc}` : '_Chưa lĩnh ngộ — vào tab **Đế Đạo**_' },
         { name: `${E9.k('debinh', '🗡️')} Đế Binh đang mang`, value: eq ? `${E9.binh(s.binh_eq, eq.icon)} **${eq.name}** +${binh[s.binh_eq] || 0}\n${fxText(eq.fx)}\n_${eq.skill}: ${eq.skillDesc}_` : '_Chưa có — vào tab **Đế Binh** để chế tạo_' },
         { name: `${E9.k('dehieu', '🏷️')} Đế Hiệu`, value: hieu || '_Chưa đặt — tab **Đế Hiệu**_' });
+    try { const bl = require('../game/emperor226').badgeLine(uid); if (bl) emb.addFields({ name: '🏆 Thành tích', value: bl }); } catch (_) { /* sổ Đế Giả lỗi không chặn giao diện */ }
   } else if (tab === 'dao') {
     emb.setTitle(`${E9.k('dedao', '☯️')} ĐẾ ĐẠO — 6 con đường`).setDescription(`Mỗi người chỉ có **một** Đế Đạo chính. Đổi Đế Đạo tốn gấp 3 và mất cấp/thức tỉnh.\n\n${FX.DAO_ORDER.map((k) => { const d = FX.DE_DAO[k]; return `${E9.dao(k, d.icon)} **${d.name}** — ${d.desc}`; }).join('\n')}`);
     if (s.de_dao) { const d = FX.DE_DAO[s.de_dao]; const nx = s.de_dao_lv < FX.DAO_MAX_LEVEL ? FX.daoCost(s.de_dao_lv) : null; const wn = FX.DAO_AWAKEN_LEVELS[s.de_dao_awake];
@@ -100,14 +102,13 @@ function open(uid) {
   if (k) return kiepView(uid, k);
   return preView(uid);
 }
-const resultEmbed = (r) => new EmbedBuilder().setColor(r.win ? 0x2ecc71 : 0xe74c3c).setTitle(r.win ? `${E9.k('dean', '👑')} CHỨNG ĐẠO THÀNH ĐẾ!` : '💥 CHỨNG ĐẠO THẤT BẠI').setDescription(r.text + (!r.win && r.refund && Object.keys(r.refund).length ? `\n\n♻️ Hoàn: ${Object.entries(r.refund).map(([id, n]) => `${n} ${CD.itemName(id)}`).join(' · ')}` : ''));
+const resultEmbed = (r) => new EmbedBuilder().setColor(r.win ? 0x2ecc71 : 0xe74c3c).setTitle(r.win ? `${E9.k('dean', '👑')} CHỨNG ĐẠO THÀNH ĐẾ!` : '💥 CHỨNG ĐẠO THẤT BẠI').setDescription(r.text + (r.win && r.emperor && r.emperor.seq ? `\n\n👑 Bạn là Đế Giả thứ **${r.emperor.seq}** của chư thiên${r.emperor.first ? ' — **Người Đầu Tiên Chứng Đạo**' : ''}. Danh xưng đã khắc vào Đế Đạo Thiên Bi.` : '') + (!r.win && r.refund && Object.keys(r.refund).length ? `\n\n♻️ Hoàn: ${Object.entries(r.refund).map(([id, n]) => `${n} ${CD.itemName(id)}`).join(' · ')}` : ''));
 async function announceWin(i, r) {
+  // v22.6: thông báo toàn server đúng mẫu "Đế Giả Giáng Lâm" — ghi sổ + gửi idempotent (emperor226): mở lại giao diện / tải lại bot KHÔNG gửi lần hai.
   try {
-    const gid = i.guildId; if (!gid || !require('./worldChannel').get(gid)) return;
-    const hieu = FX.hieuOf(i.user.id);
-    const emb = new EmbedBuilder().setColor(0xf1c40f).setTitle(`${E9.k('chungdao', '👑')} ĐẠI ĐẠO CHẤN ĐỘNG — CHỨNG ĐẠO THÀNH ĐẾ!`).setDescription(`<@${i.user.id}> vượt qua **12 đạo Đế Kiếp**, bước lên **${R.realmDisplay(r.after.realm_index, r.after.stage_index, true)}**!\nThiên địa cộng hưởng, vạn đạo triều bái${hieu ? ` — Đế Hiệu **${hieu}**` : ''}.`).setTimestamp();
-    const dressed = CFX.dress({ embeds: [emb] }, { image: 'win_d.jpg', thumb: 'de_an.png' });   // ảnh Đế Tọa + Đế Ấn (thiếu file → chỉ chữ)
-    await require('./worldChannel').announceWorld(i.client, gid, emb, { files: dressed.files || null });
+    const EM = require('../game/emperor226');
+    if (i.guildId) D.run("UPDATE de226_emperors SET guild_id = ? WHERE user_id = ? AND guild_id = '' AND ann_state = 0", String(i.guildId), String(i.user.id));
+    await EM.announce(i.client, i.user.id, { name: nameOf(i) });
   } catch (e) { console.error('⚠️ thông báo Chứng Đạo:', e.message); }
 }
 
@@ -135,7 +136,7 @@ registerStatic('cd19', async (i, parts) => {
     case 'guide': return upd(guideView(uid, arg));
     case 'gpick': return upd(guideView(uid, (i.values || [])[0]));
     case 'hist': { const h = CD.historyOf(uid, 8); return safeReply(i, { flags: EPH, content: h.length ? h.map((x) => `<t:${Math.floor(x.ts)}:f> — **${({ begin: 'Bắt đầu Đại Kiếp', win: '👑 Chứng đạo thành công', fail: '💥 Thất bại', dao_pick: 'Lĩnh ngộ Đế Đạo', dao_up: 'Nâng Đế Đạo', dao_awake: 'Thức tỉnh Đế Đạo', dao_switch: 'Đổi Đế Đạo', binh_craft: 'Chế Đế Binh', binh_up: 'Cường hóa Đế Binh', hieu: 'Đặt Đế Hiệu' })[x.kind] || x.kind}**`).join('\n') : 'Chưa có lịch sử Chứng Đạo.' }); }
-    case 'begin': { const r = CD.begin(uid); if (!r.ok) return bad(r.error); return upd(kiepView(uid, r.k, 'Tài nguyên đã được trừ')); }
+    case 'begin': { const r = CD.begin(uid, i.guildId || ''); if (!r.ok) return bad(r.error); return upd(kiepView(uid, r.k, 'Tài nguyên đã được trừ')); }
     case 'info': return safeReply(i, { flags: EPH, content: Object.values(CD.RESP).map((x) => `${x.icon} **${x.name}** — ${x.desc}`).join('\n') });
     case 'giveup': { const r = CD.giveUp(uid); if (!r.ok) return bad(r.error); return CFX.playFail(ioOf(i), nameOf(i), (o = {}) => failFinal(r.result, null, o)); }
     case 'r': {

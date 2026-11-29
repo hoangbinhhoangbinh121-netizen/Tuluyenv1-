@@ -167,7 +167,7 @@ function strike(k, a, KL = null) {
 
 // ================================================================ vòng đời
 /** Bắt đầu Đại Kiếp: kiểm tra, trừ tài nguyên, chụp chỉ số. */
-function begin(userId) {
+function begin(userId, gid = '') {
   return D.transaction(() => {
     const row = Cu.getCultivator(userId); const s = ensureState(userId);
     if (s && kiepOf(s)) return { ok: true, resumed: true, k: kiepOf(s) };
@@ -177,7 +177,7 @@ function begin(userId) {
     const maxHp = Math.max(1, Cu.effectiveMaxHp(row));
     const hasGear = D.get('SELECT 1 AS x FROM gear WHERE user_id = ? AND equipped = 1 AND dura > 0', String(userId)) ? 1 : 0;
     const k = {
-      v: 1, uid: String(userId), step: 1, maxHp, hp: maxHp, ll: 100, shield: (BM.get(userId) && BM.get(userId).awaken >= 1) ? Math.floor(maxHp * 0.05) : 0, atk: Math.max(1, Cu.effectiveAtk(row)), def: Math.max(0, Cu.effectiveDef(row)),
+      v: 1, uid: String(userId), gid: String(gid || ''), step: 1, maxHp, hp: maxHp, ll: 100, shield: (BM.get(userId) && BM.get(userId).awaken >= 1) ? Math.floor(maxHp * 0.05) : 0, atk: Math.max(1, Cu.effectiveAtk(row)), def: Math.max(0, Cu.effectiveDef(row)),
       dr: clamp((b.dr || 0) + (f17.dr || 0), 0, 0.30), kiepRes: clamp((b.kiepDmg || 0) + (f17.kiep || 0) + (perks.kiepDmg || 0), 0, 0.50),
       eq, binh: perks.binh || null, hasGear, danUsed: 0, cd: { dan: 0, bao: 0, cp: 0, sk: 0 }, surv: (perks.dao === 'luanhoi' && perks.awake >= 1) || eq.includes(1055) ? 1 : 0,
       spent: { ...REQ }, startedAt: now(), expireAt: now() + IDLE_SEC, log: ['🌩️ Thiên địa biến sắc — **Chứng Đạo Đại Kiếp** bắt đầu!'], last: [], tuNeed: R.tuViRequiredFor(row),
@@ -228,7 +228,8 @@ function finish(userId, k, win, why = '') {
     Inv.add(u, 'tdc19_de_an', 1, { why: 'chung dao 19' });
     D.run('UPDATE de19_state SET kiep = NULL, passed_at = ?, injured_until = 0, fail_until = 0 WHERE user_id = ?', now(), u); FX.invalidate(u);
     hist(u, 'win', { luc: gained, turns: 12 });
-    return { win: true, lucGain: gained, before: row, after: Cu.getCultivator(u), text: `👑 **CHỨNG ĐẠO THÀNH ĐẾ!** Bạn vượt qua cả 12 đạo Đế Kiếp, bước lên **${R.realmDisplay(nr, ns, true)}** (+${fmt(gained)} Lực Chiến).` };
+    const emp = require('./emperor226').record(u, k.gid || '');   // v22.6: sổ Đế Giả (idempotent) — trong cùng transaction thắng Đế Kiếp
+    return { win: true, emperor: emp, lucGain: gained, before: row, after: Cu.getCultivator(u), text: `👑 **CHỨNG ĐẠO THÀNH ĐẾ!** Bạn vượt qua cả 12 đạo Đế Kiếp, bước lên **${R.realmDisplay(nr, ns, true)}** (+${fmt(gained)} Lực Chiến).` };
   }
   const lose = randUniform(0.10, 0.20); const lost = int(row.tu_vi * lose);
   const refund = {}; for (const [id, n] of Object.entries(k.spent || REQ)) if (id !== 'tdc19_de_dao_chung_nhan') { const r = Math.floor(n * REFUND); if (r > 0) refund[id] = r; }

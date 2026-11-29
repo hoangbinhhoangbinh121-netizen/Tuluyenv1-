@@ -102,7 +102,7 @@ function codeModal(i, userId) {
   return showModal(i, {
     title: 'Nhập Code Nhận Thưởng', fields: [{ id: 'code', label: 'Mã Code', placeholder: 'VD: TYSVTOP1', maxLength: 50 }],
     onSubmit: async (mi, get) => {
-      const [msg, rid] = Inv.redeemCode(userId, mi.member, get('code'));
+      const [msg, rid] = require('../game/gifcode').redeem(userId, mi.member, mi.guildId || '', get('code'));   // v22.6: một cửa — GIFCODE (DB) trước, rơi về mã cũ
       await mi.reply({ content: msg, flags: EPHEMERAL });
       if (rid) await sendCodeApprovalRequest(mi.client, rid, mi.user);
     },
@@ -120,6 +120,8 @@ function khoDoView(userId) {
   v.button({ key: 'tt', label: 'Đan Tẩy Tủy', emoji: E.taytuydan, style: 'secondary', row: 0 }, (i) => eph(i, require('../game/dan').doTaytuyReroll(userId)));
   v.button({ key: 'pl', label: 'Phân Loại', emoji: E.khodo || '🎒', style: 'blurple', row: 1 }, (i) => require('./ngheViews').open(i, userId, 'inv'));
   v.button({ key: 'ttn', label: 'Đan Tẩy Tủy (Nửa)', emoji: E.taytuydan, style: 'secondary', row: 1 }, (i) => SV.taytuyNuabanPrompt(i, userId));
+  v.button({ key: 'rcd', label: 'Rương Chứng Đạo', emoji: '📦', style: 'blurple', row: 1 }, (i) => require('./chest226Views').open(i, userId));   // v22.6
+  v.button({ key: 'lsgc', label: 'Lịch Sử Code', emoji: '📜', style: 'secondary', row: 1 }, (i) => i.reply({ ...require('./gifcodeViews').historyPayload(userId), flags: EPHEMERAL }));   // v22.6
   return v;
 }
 

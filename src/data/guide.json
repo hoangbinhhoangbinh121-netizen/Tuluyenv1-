@@ -328,7 +328,7 @@
   {
     "key": "khodo",
     "label": "🎁 Kho Đồ & Code",
-    "desc": "Xem vật phẩm, nhập code và mở rương. Nút Công Pháp mở Tàng Kinh Các (V16): kho + cửa hàng 5 nhóm, 40 công pháp mới, mảnh bí tịch.",
+    "desc": "Xem vật phẩm, nhập code và mở rương. Nút Công Pháp mở Tàng Kinh Các (V16): kho + cửa hàng 5 nhóm, 40 công pháp mới, mảnh bí tịch. V22.6: GIFCODE do Admin tạo + Rương Tự Chọn Chứng Đạo. Lệnh có dấu (tiền tố) gõ `?` hoặc `!` trước tên lệnh, VD `?lichsugifcode`.",
     "commands": [
       [
         "khodo",
@@ -336,7 +336,23 @@
       ],
       [
         "nhapcode",
-        "Nhập mã code để nhận thưởng."
+        "Nhập mã code để nhận thưởng (V22.6: dùng chung một cửa với /nhapgifcode — mã cũ vẫn dùng được)."
+      ],
+      [
+        "nhapgifcode",
+        "Nhập GIFCODE (mã do Admin tạo hoặc mã cũ) — không phân biệt hoa/thường, mỗi tài khoản nhận 1 lần/mã (trừ khi Admin cho nhiều lần)."
+      ],
+      [
+        "lichsugifcode",
+        "(Tiền tố `?`/`!`) Xem lịch sử nhận GIFCODE của bạn, gồm cả mã cũ."
+      ],
+      [
+        "thongtingifcode",
+        "(Tiền tố) Xem các GIFCODE đang hoạt động; thêm tên mã để xem chi tiết (quà, hạn, lượt còn, điều kiện)."
+      ],
+      [
+        "moruongchungdao",
+        "(Tiền tố) Mở Rương Tự Chọn Chứng Đạo: chọn ĐÚNG 1 gói nguyên liệu hỗ trợ Chứng Đạo → xác nhận → nhận. Cũng có nút trong Kho Đồ."
       ],
       [
         "moruong",
@@ -356,6 +372,34 @@
       [
         "mokhoacode",
         "[Admin] Gỡ khoá nhập code cho 1 thành viên bị khoá."
+      ],
+      [
+        "taogifcode",
+        "[Admin · tiền tố] Tạo GIFCODE bằng biểu mẫu: tên mã, quà (Linh Thạch/Linh Tinh/vật phẩm chính thức), lượt, thời gian, cảnh giới, phạm vi, mã riêng (nguoi_choi=ID), mô tả/thông báo."
+      ],
+      [
+        "suagifcode",
+        "[Admin · tiền tố] Sửa GIFCODE (biểu mẫu điền sẵn) — giữ nguyên lượt đã dùng và lịch sử."
+      ],
+      [
+        "xoagifcode",
+        "[Admin · tiền tố] Thu hồi GIFCODE (có xác nhận; giữ lịch sử, không dùng lại tên)."
+      ],
+      [
+        "khoagifcode",
+        "[Admin · tiền tố] Tạm khóa GIFCODE."
+      ],
+      [
+        "mogifcode",
+        "[Admin · tiền tố] Mở lại GIFCODE đã khóa."
+      ],
+      [
+        "thongkegifcode",
+        "[Admin · tiền tố] Thống kê lượt dùng GIFCODE (1 mã hoặc tổng)."
+      ],
+      [
+        "danhsachgifcode",
+        "[Admin · tiền tố] Danh sách GIFCODE (`tatca` để gồm cả mã đã thu hồi)."
       ],
       [
         "phatcongphap",
@@ -486,7 +530,7 @@
       ],
       [
         "chungdao",
-        "Chứng Đạo Thành Đế: vượt 12 đạo Đế Kiếp (v22.4.3: lôi rất đau, có chí mạng, đạo cuối xuyên giáp — thiếu đồ gần như chắc chắn thất bại) khi đạt Chuẩn Tiên Đế · Viên Mãn (cần Đế Đạo Bản Nguyên ×100, Chứng Nhận ×1, Bất Hủ Đế Cốt ×5, Tiên Tôn Đạo Quả ×10). Sau khi thành Đế mở Đế Đạo, Đế Binh, Đế Hiệu. Nút **Hướng dẫn lụm vật phẩm** trong menu chỉ chỗ nhặt từng món."
+        "Chứng Đạo Thành Đế: vượt 12 đạo Đế Kiếp (v22.4.3: lôi rất đau, có chí mạng, đạo cuối xuyên giáp — thiếu đồ gần như chắc chắn thất bại) khi đạt Chuẩn Tiên Đế · Viên Mãn (cần Đế Đạo Bản Nguyên ×100, Chứng Nhận ×1, Bất Hủ Đế Cốt ×5, Tiên Tôn Đạo Quả ×10). Sau khi thành Đế mở Đế Đạo, Đế Binh, Đế Hiệu. Nút **Hướng dẫn lụm vật phẩm** trong menu chỉ chỗ nhặt từng món. V22.6: chứng đạo thành công → thông báo toàn server (đúng mẫu \"Đế Giả Giáng Lâm\", kèm GIF), ghi vào sổ Đế Giả + mục Đế Giả Bảng trong bảng xếp hạng; chỉ thông báo 1 lần."
       ],
       [
         "benmenh",

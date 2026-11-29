@@ -18,6 +18,7 @@ const { CREATE_V215 } = require('./schema_v215');
 const { CREATE_V217 } = require('./schema_v217');
 const { CREATE_V221 } = require('./schema_v221');
 const { CREATE_V225, ADD_COLUMNS_V225 } = require('./schema_v225');
+const { CREATE_V226 } = require('./schema_v226');
 
 const DB_PATH = process.env.TULUYEN_DB_PATH
   ? path.resolve(process.env.TULUYEN_DB_PATH)
@@ -182,6 +183,20 @@ function preMigrateBackup(d) {
     console.log(`🗄️ v22.5: đã sao lưu DB trước khi thêm cột Đạo Căn → ${dest}`);
   } catch (e) { console.error('⚠️ v22.5: không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm cột, không đổi dữ liệu):', e.message); }
 }
+/** v22.6: trước lần đầu tạo các bảng V22.6 trên DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (V22.6 chỉ THÊM bảng). */
+function preMigrateBackup226(d) {
+  try {
+    if (d.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='gifcodes'").get()) return;
+    const hasCu = d.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cultivators'").get();
+    if (!hasCu || !d.prepare('SELECT COUNT(*) AS c FROM cultivators').get().c || DB_PATH === ':memory:') return;
+    const dir = path.join(path.dirname(DB_PATH), 'db_backups'); fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, `tutien_PRE_V22_6_0_${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}.db`);
+    if (fs.existsSync(dest)) fs.unlinkSync(dest);
+    d.exec(`VACUUM INTO '${dest.replace(/'/g, "''")}'`);
+    console.log(`🗄️ v22.6: đã sao lưu DB trước khi thêm bảng GIFCODE / Đế Giả → ${dest}`);
+  } catch (e) { console.error('⚠️ v22.6: không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm bảng, không đổi dữ liệu):', e.message); }
+}
+
 /** Tạo bảng thiếu + thêm cột thiếu (an toàn chạy lại nhiều lần). */
 function migrate() {
   const d = db();
@@ -196,6 +211,8 @@ function migrate() {
   for (const sql of CREATE_V215) d.exec(sql);   // v21.5 (Chủng Tộc: race_state, race_history — chỉ thêm bảng)
   for (const sql of CREATE_V21) d.exec(sql);   // v21.0 (Cửa Hàng Nguyên Bảo + đơn nạp; chỉ thêm bảng mới)
   for (const sql of CREATE_V225) d.exec(sql);   // v22.5 (talent225_seen — chỉ thêm bảng)
+  preMigrateBackup226(d);                       // v22.6: sao lưu nhất quán TRƯỚC khi tạo bảng GIFCODE / Đế Giả (chỉ khi DB đã có người chơi)
+  for (const sql of CREATE_V226) d.exec(sql);   // v22.6 (gifcodes, gifcode_claims, de226_emperors, chest226_log — chỉ thêm bảng)
   preMigrateBackup(d);
   const ALLCOLS = {};
   for (const src of [ADD_COLUMNS, ADD_COLUMNS_V17, ADD_COLUMNS_V21, ADD_COLUMNS_V225]) for (const [t, c] of Object.entries(src)) ALLCOLS[t] = { ...(ALLCOLS[t] || {}), ...c };

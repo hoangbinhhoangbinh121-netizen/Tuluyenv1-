@@ -173,3 +173,11 @@ Toàn bộ lớp Discord (nút, menu, modal, embed, lệnh slash) mới chỉ đ
 - 🟡 Cân bằng số liệu của 20 Biến Dị / 20 Đạo Căn / 10 Cộng Hưởng chỉ được kiểm bằng trần CAPS + test, **chưa mô phỏng tỉ lệ thắng PvP/Boss** như Chứng Đạo; cần theo dõi thực tế.
 - 🟡 Tên **"Hư Không Linh Căn"** của Đạo Căn trùng tên Tiến Hóa thường hành Không Gian (giữ đúng tên spec; UI luôn gắn nhãn "Đạo Căn"/"Tiến hóa" nên không nhầm, dữ liệu lưu bằng id nên không đụng nhau).
 - 🟡 Đạo Căn/Biến Dị mới chỉ có tác dụng qua các khoá CAPS sẵn có (tu, absorb, ngo, atk, def, hp, regen, crit, critMult, dodge, bt, failKeep, kiepDmg, kiepDodge, loot, dr, pierce, lifesteal, proc, thach) — các hệ thống không đọc khoá nào thì không bị ảnh hưởng (đúng yêu cầu).
+
+## v22.6.0 — GIFCODE · Đế Giả · Rương Chứng Đạo (🟡 chưa kiểm chứng trên Discord thật)
+- 🟡 Toàn bộ giao diện mới (biểu mẫu Admin, menu chọn gói rương, thông báo Đế Giả kèm GIF) mới thử bằng discord.js giả lập + SQLite thật.
+- 🟡 Bot đang 100/100 lệnh slash: chỉ `/nhapgifcode` là slash; 10 lệnh còn lại là lệnh tiền tố (`?`/`!`). Muốn đưa thêm lệnh lên slash phải gộp/bỏ bớt lệnh slash cũ.
+- 🟡 Đế Hiệu/Đế Đạo chưa lập tại lúc thắng Đế Kiếp (chỉ chọn được SAU khi thành Đế) → thông báo ghi "Chưa lập Đế Hiệu / Chưa chọn Đế Đạo". Bảng xếp hạng/hồ sơ hiển thị giá trị thật khi đã lập.
+- 🟡 Ảnh thông báo dùng lại GIF `anim_than_quang.gif` + `de_an.png` có sẵn (chưa có ảnh/GIF vẽ riêng cho Đế Giả Giáng Lâm).
+- 🟡 Thông báo Đế Giả đang gửi dở mà bot sập (>10 phút) sẽ được coi là "bỏ qua" (ưu tiên không gửi trùng hơn gửi bù).
+- 🟡 Mã `DEDAO2026` (100 lượt, hạn 30 ngày kể từ lần khởi động đầu) và `THIENAN2026` (mã riêng, 1 lượt) tự tạo đúng 1 lần; Admin chỉnh bằng `?suagifcode`. Xóa/thu hồi xong khởi động lại KHÔNG tạo lại.

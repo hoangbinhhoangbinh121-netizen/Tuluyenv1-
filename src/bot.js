@@ -23,6 +23,8 @@ require('./commands/nghe');
 require('./commands/quantri');
 require('./commands/pets');
 require('./commands/kho');
+require('./commands/gifcode226');   // v22.6: GIFCODE (/nhapgifcode + lệnh quản trị/tiền tố) + Rương Chứng Đạo
+require('./ui/chest226Views');
 require('./commands/chiendau');
 require('./commands/phithang');
 require('./commands/sect');
@@ -95,6 +97,11 @@ function buildClient({ content: withContent, members: USE_MEMBERS }) {
     try { const B19 = require('./game/bicanh19'); B19.sweepLobbies(); B19.sweepStale(); setInterval(() => { try { B19.sweepLobbies(); B19.sweepStale(); } catch (e) { console.warn('⚠️ bc19 sweep:', e.message); } }, 5 * 60 * 1000).unref(); } catch (e) { console.warn('⚠️ bc19 sweep init:', e.message); }   // v21.4: dọn phòng chờ/lần vào treo → không ai bị kẹt
     try { if (require('./game/maintenance').isOn()) { c.user.setPresence({ status: 'dnd', activities: [{ name: '🛠️ Đang bảo trì' }] }); console.log('🛠️ Bot đang ở chế độ BẢO TRÌ (admin gõ /baotri để tắt).'); } } catch (_) { /* bỏ qua */ }
     await detectOwner(c);
+    try {   // v22.6: mã hệ thống (DEDAO2026, THIENAN2026 — mỗi mã tạo ĐÚNG 1 lần) · kiểm tra gói Rương Chứng Đạo · bù thông báo Đế Giả còn treo (không gửi lại cái đã gửi)
+      const bad = require('./game/chest226').validatePacks(); if (bad.length) console.error('❌ Rương Chứng Đạo: gói lỗi —', bad.join(' | '));
+      else require('./game/gifcode').ensureSystemCodes();
+      const pend = await require('./game/emperor226').announcePending(c); if (pend.length) console.log(`🌌 Đế Giả: xử lý ${pend.length} thông báo còn treo.`);
+    } catch (e) { console.error('⚠️ v22.6 khởi động:', e.message); }
     try { await registerSlash(c); } catch (e) { console.error('❌ Đăng ký slash lỗi:', e.message, '— kiểm tra bot đã được mời với quyền "applications.commands" (và GUILD_ID nếu có đặt).'); }
     startBackground(client);
   });

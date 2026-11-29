@@ -168,6 +168,7 @@ function showModal(interaction, { title, fields, onSubmit }) {
       .setStyle(f.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
       .setRequired(f.required !== false).setMaxLength(f.maxLength || 400);
     if (f.placeholder) ti.setPlaceholder(String(f.placeholder).slice(0, 100)); // placeholder rỗng bị Discord từ chối
+    if (f.value) ti.setValue(String(f.value).slice(0, f.maxLength || 400));   // v22.6: điền sẵn (form sửa GIFCODE)
     m.addComponents(new ActionRowBuilder().addComponents(ti));
   }
   modals.set(id, { handler: onSubmit, owner: String(interaction.user.id), exp: Date.now() + 15 * 60 * 1000 });
@@ -183,6 +184,7 @@ function buildModal(customId, title, fields) {
       .setStyle(f.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
       .setRequired(f.required !== false).setMaxLength(f.maxLength || 400);
     if (f.placeholder) ti.setPlaceholder(String(f.placeholder).slice(0, 100));
+    if (f.value) ti.setValue(String(f.value).slice(0, f.maxLength || 400));   // v22.6: điền sẵn (form sửa GIFCODE)
     m.addComponents(new ActionRowBuilder().addComponents(ti));
   }
   return m;

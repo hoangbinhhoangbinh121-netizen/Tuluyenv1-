@@ -15,7 +15,7 @@ defineCommand({
   options: [{ name: 'ma_code', type: 'string', required: true, description: 'Mã code' }],
   async run(ctx) {
     const member = ctx.guild ? (ctx.interaction?.member || ctx.message?.member) : null;
-    const [msg, rid] = Inv.redeemCode(ctx.user.id, member, ctx.args.ma_code);
+    const [msg, rid] = require('../game/gifcode').redeem(ctx.user.id, member, ctx.guild ? ctx.guild.id : '', ctx.args.ma_code);   // v22.6: cùng một cửa với /nhapgifcode
     await ctx.send(msg);
     if (rid) await sendCodeApprovalRequest((ctx.interaction || ctx.message).client, rid, ctx.user);
   },
