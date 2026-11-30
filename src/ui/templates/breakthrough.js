@@ -6,6 +6,27 @@ const { COLORS } = require('../theme/colors');
 const N = require('../notifications');
 const { E } = require('../emojis');
 const { safe } = require('../format');
+const path = require('path');
+const fs = require('fs');
+const { AttachmentBuilder } = require('discord.js');
+
+const BANNER_DIR = path.join(__dirname, '..', '..', '..', 'assets', 'breakthrough');
+
+
+/** v22.7: ảnh banner theo nhóm cảnh giới (chỉ khi đột phá ĐẠI cảnh giới). Thiếu file → bỏ qua ảnh, không ảnh hưởng kết quả. */
+function bannerFor(d) {
+  try {
+    if (!(d && d.plan && d.plan.major)) return null;
+    const f = path.join(BANNER_DIR, `bt_${d.plan.groupNew.banner}.png`);
+    return fs.existsSync(f) ? { file: f, name: `bt_${d.plan.groupNew.banner}.png` } : null;
+  } catch (_) { return null; }
+}
+/** Payload gửi cho người chơi: { embeds, files? }. */
+function payload(d) {
+  const out = { embeds: [result(d)] }; const bn = d.kind === 'success' ? bannerFor(d) : null;
+  if (bn) out.files = [new AttachmentBuilder(bn.file, { name: bn.name })];
+  return out;
+}
 
 /** d: kết quả từ dotpha.dotphaR */
 function result(d) {
@@ -13,11 +34,19 @@ function result(d) {
   const to = R.realmDisplay(d.after.realm_index, d.after.stage_index);
   const body = String(safe(d.text, ''));
   switch (d.kind) {
-    case 'success':
-      return createEmbed({
-        cat: 'dotpha', status: d.major ? 'Đột phá đại cảnh giới' : 'Đột phá thành công', title: 'Cảnh Giới Đột Phá', color: COLORS.SUCCESS, description: body,
-        fields: [{ name: 'Cảnh giới hiện tại', value: `**${from}**`, inline: true }, { name: 'Cảnh giới tiếp theo', value: `**${to}**`, inline: true }],
+    case 'success': {
+      // v22.7: nhóm cảnh giới quyết định màu + ảnh; thông báo thành công RIÊNG cho đại cảnh giới / cột mốc.
+      const pl = d.plan; const grp = pl && pl.major ? pl.groupNew : null;
+      const ms = pl && pl.milestone;
+      const emb = createEmbed({
+        cat: 'dotpha', status: ms ? `Cột mốc ${ms}` : d.major ? 'Đột phá đại cảnh giới' : 'Đột phá thành công', title: ms ? `✦ ${ms.toUpperCase()} — Thiên Địa Chấn Động ✦` : d.major ? 'Đại Cảnh Giới Đột Phá' : 'Cảnh Giới Đột Phá',
+        color: grp ? grp.color : COLORS.SUCCESS, description: body,
+        fields: d.report ? [] : [{ name: 'Cảnh giới hiện tại', value: `**${from}**`, inline: true }, { name: 'Cảnh giới tiếp theo', value: `**${to}**`, inline: true }],
       });
+      const bn = bannerFor(d);
+      if (bn && typeof emb.setImage === 'function') emb.setImage(`attachment://${bn.name}`);
+      return emb;
+    }
     case 'fail':
       return createEmbed({
         cat: 'dotpha', status: d.kiepFail ? 'Tẩu hỏa nhập ma' : 'Đột phá thất bại', title: d.kiepFail ? 'Thiên Kiếp Giáng Xuống' : 'Bình Cảnh Chưa Phá', color: COLORS.DANGER, description: body,
@@ -41,4 +70,4 @@ function checklist(row) {
     line(!(row.last_dotpha_fail && (Date.now() / 1000 - row.last_dotpha_fail) < 600), 'Không còn bị khóa dưỡng thương'),
   ].join('\n');
 }
-module.exports = { result, checklist };
+module.exports = { result, checklist, payload, bannerFor };

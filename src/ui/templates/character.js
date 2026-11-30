@@ -60,6 +60,17 @@ function thuoctinh(user, row) {
   });
 }
 
+/** v22.7: dự kiến chỉ số đột phá kế tiếp + cảnh giới cao nhất từng đạt (không làm hỏng tab nếu lỗi). */
+function btFields(row) {
+  try {
+    const V = require('../btViews227'); const BS = require('../../game/btstats227'); const s = BS.get(row.user_id); const b = V.bestOf(row);
+    return [
+      { name: 'Đột phá kế tiếp (dự kiến)', value: V.previewLine(row), inline: false },
+      { name: 'Thành tích đột phá', value: `Tiểu **${num(s.minor_ok)}** · Đại **${num(s.major_ok)}** · Cao nhất: **${R.realmDisplay(b[0], b[1], true)}** (xem \`?thongkedotpha\`)`, inline: false },
+    ];
+  } catch (_) { return []; }
+}
+
 function canhgioi(user, row) {
   const required = R.tuViRequiredFor(row);
   const nxt = R.nextStage(row.realm_index, row.stage_index);
@@ -73,6 +84,7 @@ function canhgioi(user, row) {
       { name: 'Tiến độ', value: `${progressBar(row.tu_vi, required, { kind: 'tuvi' })}\n${exp(row.tu_vi, required)} EXP`, inline: false },
       { name: 'Điều kiện đột phá', value: checklist(row), inline: false },
       statField('dotpha', 'Tỉ lệ ước tính', pct(rate), { inline: true }),
+      ...btFields(row),
     ],
   });
 }

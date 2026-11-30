@@ -51,7 +51,12 @@ const mult = (table, name) => { for (const t of table || []) if (t.name === name
 /** Hệ số thể chất lên chỉ số cộng mỗi tầng (Phàm Thể ×1.0 … Vô Cực Đạo Thể ×1.35). */
 const physiqueStatMult = (row) => mult(K.THE_CHAT, row && row.the_chat);
 
-function stageGain(realmIdx, worldTier = 0, row = null) {
+/**
+ * v22.7: chỉ số cộng cho 1 TIỂU cảnh giới — ủy quyền cho game/breakthrough227.js (bảng hệ số 10 nhóm, % chỉ số hiện có + sàn tuyệt đối,
+ * × thể chất × thế giới). Giữ nguyên chữ ký cũ để mọi nơi gọi stageGain() vẫn chạy. Công thức tuyến tính cũ nằm ở stageGainLegacy (chỉ để đối chiếu/test).
+ */
+function stageGain(realmIdx, worldTier = 0, row = null) { return require('./breakthrough227').minorGain(row, realmIdx, worldTier); }
+function stageGainLegacy(realmIdx, worldTier = 0, row = null) {
   const scale = (worldTier <= 0 ? 1.0 : 0.4) * growthMult(realmIdx) * physiqueStatMult(row);
   const g = (v) => Math.max(1, int(v * scale));
   return { hp: g(B.BASE_GAIN.hp), atk: g(B.BASE_GAIN.atk), def: g(B.BASE_GAIN.def), spd: g(B.BASE_GAIN.spd) };
@@ -129,6 +134,6 @@ function talentTables() {
 
 module.exports = {
   get pets() { return require('./petBalance'); },   // v14.0: cân bằng Linh Thú tập trung tại game/petBalance.js
-  B, growthMult, physiqueStatMult, stageGain, scaledFlat, realmProgress, pvpPowers, pvpStake, warHitFrac,
+  B, growthMult, physiqueStatMult, stageGain, stageGainLegacy, scaledFlat, realmProgress, pvpPowers, pvpStake, warHitFrac,
   paceMinutes, tuluyenBase, dongquanBase, paceFactor, talentMult, talentBase, effectiveTalent, talentTables,
 };

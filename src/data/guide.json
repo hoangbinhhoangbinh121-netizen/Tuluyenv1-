@@ -22,7 +22,11 @@
       ],
       [
         "dotpha",
-        "Đột phá lên cảnh giới kế tiếp khi đã đủ tu vi. Có 29 đại cảnh giới (Phàm Nhân → Siêu Thoát); từ Chân Tiên trở lên mỗi cảnh giới có 4 tiểu cảnh giới Sơ Kỳ · Trung Kỳ · Hậu Kỳ · Viên Mãn. Chỉ đột phá sang đại cảnh giới kế khi đã Viên Mãn; Siêu Thoát Viên Mãn là đỉnh cao nhất hiện tại."
+        "Đột phá lên cảnh giới kế tiếp khi đã đủ tu vi. Có 29 đại cảnh giới (Phàm Nhân → Siêu Thoát); từ Chân Tiên trở lên mỗi cảnh giới có 4 tiểu cảnh giới Sơ Kỳ · Trung Kỳ · Hậu Kỳ · Viên Mãn. Chỉ đột phá sang đại cảnh giới kế khi đã Viên Mãn; Siêu Thoát Viên Mãn là đỉnh cao nhất hiện tại. V22.7: đột phá nay tăng chỉ số THẬT — tiểu cảnh giới cộng % chỉ số hiện có (hệ số riêng mỗi nhóm: Phàm/Tiên/Vương/Tôn/Đế/Tổ/Đạo Tổ/Thiên Đạo/Chí Tôn/Siêu Thoát, nhân thể chất + thế giới); đại cảnh giới (qua Cửu Lôi Kiếp) thưởng thêm nền tảng cảnh giới mới + % Lực Chiến tăng dần theo từng bậc, kèm ảnh/thông báo riêng; cột mốc Tiên Vương, Tiên Tôn, Tiên Đế, Tiên Tổ, Đạo Tổ, Siêu Thoát báo toàn server. Bảng kết quả hiện HP/ATK/DEF/SPD/Lực Chiến trước → sau lấy từ giao dịch thật."
+      ],
+      [
+        "thongkedotpha",
+        "(?thongkedotpha, V22.7) Xem số lần đột phá, cảnh giới cao nhất từng đạt, thành tựu đột phá, lịch sử gần đây và dự kiến chỉ số đột phá kế tiếp."
       ],
       [
         "canngo",
@@ -480,6 +484,10 @@
       [
         "socai",
         "(Admin, !socai) Xem Sổ Cái Linh Thạch/Linh Tinh của 1 người — 15 dòng gần nhất."
+      ],
+      [
+        "capchiso",
+        "(Admin, ?capchiso <ID…> [xem] | all [xem] | auto bat|tat, V22.7) Bù chỉ số gốc cho đủ chuẩn cảnh giới + tầng hiện tại (chỉ nâng, không hạ; thể chất thường, không tính công pháp/trang bị). Thêm xem để xem trước; all = cả server; từ V22.7.2 bot TỰ bù cho mọi người khi khởi động (tắt bằng auto tat). Ghi nhật ký admin."
       ],
       [
         "pvpset",

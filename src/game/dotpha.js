@@ -10,6 +10,8 @@ const TO = require('./talentOps');
 const F = require('./format');
 const { E } = require('./emoji');
 const X17 = require('./fx17');
+const BT = require('./breakthrough227');
+const D = require('../db');
 const { now, int, random, randUniform, fmtNum } = require('../util');
 
 function resolveCuuLoiKiep(userId, row) {
@@ -43,7 +45,8 @@ function resolveCuuLoiKiep(userId, row) {
   return [true, log.join('\n'), phuUsed];
 }
 
-function doDotpha(userId) {
+/** Lõi đột phá: trả chuỗi (không đổi cảnh giới) hoặc { text, report, plan, achs } khi THÀNH CÔNG. */
+function runDotpha(userId) {
   const row = Cu.getCultivator(userId);
   if (Cu.ngusuyActive(row)) {
     const idx = Math.min(row.ngusuy_stage, K.NGUSUY_STAGES.length - 1);
@@ -83,54 +86,58 @@ function doDotpha(userId) {
       Cu.updateCultivator(userId, { tu_vi: row.tu_vi - required, realm_index: K.HOATHAN_REALM_IDX, stage_index: K.HOATHAN_VIENMAN_STAGE });
       return `🌀 ĐỘT PHÁ THÀNH CÔNG nhưng bị **ÁP CHẾ** đè trở lại **${R.realmDisplay(K.HOATHAN_REALM_IDX, K.HOATHAN_VIENMAN_STAGE)}**!\nCảnh giới trên Hóa Thần Viên Mãn chỉ dành cho người đã **Phi Thăng** thật sự — dùng \`/dieukienphithang\` để xem điều kiện rồi \`/phithang\` khi đã đủ.`;
     }
-    // v12.3: mỗi tiểu cảnh giới cộng chỉ số THEO ĐẠI CẢNH GIỚI hiện tại và THỂ CHẤT — xem game/balance.js
-    const G = BAL.stageGain(realmIdx, row.world_tier, row);
-    let hpGain = G.hp; let atkGain = G.atk; let defGain = G.def; let spdGain = G.spd;
-    let majorNote = ''; let kiepLog = '';
-    if (newRealm > realmIdx) {
+    // v22.7: chỉ số cộng khi đột phá do MỘT nơi tính (game/breakthrough227.js): tiểu = % chỉ số hiện có (sàn tuyệt đối) × thể chất × thế giới;
+    // đại cảnh giới = tiểu (đúng 1 lần) + nền tảng đại cảnh giới mới + thưởng Lực Chiến theo nhóm — KHÔNG cộng chồng stageGain.
+    const pl = BT.plan(row, [realmIdx, stageIdx], [newRealm, newStage], 'dotpha');
+    const isMajor = newRealm > realmIdx;
+    let kiepLog = ''; let flatLc = 0; let dropNote = '';
+    if (isMajor) {
       const [passed, log, phuUsed] = resolveCuuLoiKiep(userId, row);
       kiepLog = `\n${E.thienkiep} **CỬU LÔI KIẾP** (${phuUsed}/9 đạo dùng ${R.linhphuLabel(row)}):\n${log}`;
       if (!passed) {
         Cu.updateCultivator(userId, { tu_vi: int(row.tu_vi * keep), last_dotpha_fail: now() - CD.COOLDOWN_DOTPHA_FAIL * fxd.lockCut });
         if (X17.activeBuff(userId, 'ho_mach')) X17.consume(userId, 'ho_mach');
+        try { require('./btstats227').recordFail(userId, true); } catch (_) { /* thống kê không được làm hỏng đột phá */ }
         return `${kiepLog}\n💥 KHÔNG VƯỢT QUA ĐƯỢC CỬU LÔI KIẾP — đột phá **${K.REALMS[newRealm].name}** thất bại, trọng thương phải dưỡng thương **${F.fmtTime(CD.COOLDOWN_DOTPHA_FAIL)}** (dùng ${E.phagioidan} Đan Dược Phá Giới ở nút **Dùng Đan Dược** để bỏ bớt, tối đa 5 phút/viên).`;
       }
-      const cur = Cu.calcLucChien(row);
-      const gainedLc = Math.max(int(cur * K.MAJOR_REALM_BREAKTHROUGH_LUC_CHIEN_MIN_PCT), int(cur * K.MAJOR_REALM_BREAKTHROUGH_LUC_CHIEN_PCT));
-      const extra = int(gainedLc / 7);
-      hpGain += extra; atkGain += extra; defGain += extra; spdGain += extra;
-      majorNote = `\n👑 **ĐỘT PHÁ ĐẠI CẢNH GIỚI!** Bước sang **${K.REALMS[newRealm].name}** — cộng thêm **+${fmtNum(gainedLc)}** Lực Chiến (+${int(K.MAJOR_REALM_BREAKTHROUGH_LUC_CHIEN_PCT * 100)}% Lực Chiến hiện tại, tuỳ chỉ số/công pháp của bạn — atk/def/spd/hp đều +${fmtNum(extra)})!`;
-      if (newRealm === K.DOKIEP_REALM_IDX) {
+    }
+    let achs = [];
+    let report = null;
+    D.transaction(() => {
+      if (isMajor && newRealm === K.DOKIEP_REALM_IDX) {
         Cu.updateCultivator(userId, { ruong_bonus_lucchien: (row.ruong_bonus_lucchien || 0) + K.DOKIEP_BREAKTHROUGH_LUC_CHIEN_BONUS });
-        majorNote += `\n${E.thienkiep} **CHẠM ĐỘ KIẾP — CỘNG THẲNG +${fmtNum(K.DOKIEP_BREAKTHROUGH_LUC_CHIEN_BONUS)} LỰC CHIẾN!** Đây là bàn đạp hướng tới mốc **${fmtNum(K.TIENGIOI_LUC_CHIEN_CAN)}** Lực Chiến cần để Phi Thăng Tiên Giới.`;
+        flatLc = K.DOKIEP_BREAKTHROUGH_LUC_CHIEN_BONUS;
       }
-    }
-    const curHpAfter = newRealm > realmIdx ? true : null;
-    const upd = {
-      tu_vi: row.tu_vi - required, realm_index: newRealm, stage_index: newStage,
-      hp: row.hp + hpGain, atk: row.atk + atkGain, def_: row.def_ + defGain, spd: row.spd + spdGain,
-    };
-    if (curHpAfter !== null) {
-      // _cp_scale(row) * (hp + hp_gain) + ruong_bonus_hp — tính trực tiếp, như bản Python
-      const scale = Cu.hpScale({ ...row, hp: row.hp + hpGain });
-      upd.cur_hp = int((row.hp + hpGain) * scale) + int(row.ruong_bonus_hp || 0);
-      upd.last_hp_regen = now();
-    }
-    Object.assign(upd, TO.progFields(row, { tc: newRealm > realmIdx ? 5 : 1 }));   // v13.6: tiến độ tích lũy Thể Chất (+1 / +5 khi đại cảnh giới)
-    Cu.updateCultivator(userId, upd);
-    if (newRealm > realmIdx) majorNote += TO.rollDrops(userId, 'majorBreak', TO.lootMultOf(row));
-    const heal = curHpAfter !== null ? '\n💚 Vượt qua Cửu Đại Lôi Kiếp — Sinh Mệnh được hồi ĐẦY hoàn toàn!' : '';
-    return `${E.dotpha} ĐỘT PHÁ THÀNH CÔNG! Tiến lên **${R.realmDisplay(newRealm, newStage)}**!${majorNote}${kiepLog}${heal}`;
+      const upd = { tu_vi: row.tu_vi - required, realm_index: newRealm, stage_index: newStage, ...BT.patchFor(row, pl) };
+      if (isMajor) {
+        // _cp_scale(row) * (hp + hp_gain) + ruong_bonus_hp — tính trực tiếp, như bản Python
+        const scale = Cu.hpScale({ ...row, hp: upd.hp });
+        upd.cur_hp = int(upd.hp * scale) + int(row.ruong_bonus_hp || 0);
+        upd.last_hp_regen = now();
+      }
+      Object.assign(upd, TO.progFields(row, { tc: isMajor ? 5 : 1 }));   // v13.6: tiến độ tích lũy Thể Chất (+1 / +5 khi đại cảnh giới)
+      Cu.updateCultivator(userId, upd);
+      if (isMajor) dropNote = TO.rollDrops(userId, 'majorBreak', TO.lootMultOf(row));
+      report = BT.report(row, Cu.getCultivator(userId), pl);     // số liệu THẬT trước/sau (stat21.snapshot)
+      try { achs = require('./btstats227').record(userId, isMajor ? 'major' : 'minor', [realmIdx, stageIdx], [newRealm, newStage], row.world_tier, report, pl.pct); } catch (e) { console.error('⚠️ v22.7: không ghi được thống kê đột phá:', e.message); }
+    });
+    const heal = isMajor ? '\n💚 Vượt qua Cửu Đại Lôi Kiếp — Sinh Mệnh được hồi ĐẦY hoàn toàn!' : '';
+    const text = `${BT.successText(report, { achs, flatLc })}${dropNote}${kiepLog}${heal}`;
+    return { text, report, plan: pl, achs };
   }
   Cu.updateCultivator(userId, { tu_vi: int(row.tu_vi * keep), ngo_tinh: row.ngo_tinh + 1, last_dotpha_fail: lockT });
+  try { require('./btstats227').recordFail(userId, false); } catch (_) { /* thống kê không được làm hỏng đột phá */ }
   if (X17.activeBuff(userId, 'ho_mach')) X17.consume(userId, 'ho_mach');
   return `💢 Đột phá thất bại, tổn thất tu vi nhưng nhận thêm 1 Độ Lĩnh Ngộ (tỉ lệ lần sau tăng).\n⏳ Bị khóa Đột Phá **20 phút** để dưỡng thương — dùng ${E.phagioidan} Đan Dược Phá Giới (nút **Dùng Đan Dược**) để bỏ bớt thời gian chờ, mỗi viên bỏ tối đa 5 phút.`;
 }
 
+/** Tương thích: trả CHUỖI như trước v22.7 (mọi chỗ cũ gọi doDotpha vẫn chạy). */
+function doDotpha(userId) { const r = runDotpha(userId); return typeof r === 'string' ? r : r.text; }
+
 /** Đột phá có cấu trúc: gọi doDotpha rồi so sánh trước/sau để UI v7 chọn đúng mẫu (thành công/thất bại/tẩu hỏa nhập ma...). */
 function dotphaR(userId) {
   const before = Cu.getCultivator(userId);
-  const text = doDotpha(userId);
+  const res = runDotpha(userId); const text = typeof res === 'string' ? res : res.text;
   const after = Cu.getCultivator(userId);
   const changed = after.realm_index !== before.realm_index || after.stage_index !== before.stage_index;
   let kind;
@@ -139,7 +146,7 @@ function dotphaR(userId) {
   else if (/ÁP CHẾ/.test(text)) kind = 'suppressed';
   else if (/THẤT BẠI|KHÔNG VƯỢT QUA|^💢/.test(text)) kind = 'fail';
   else kind = 'blocked';
-  return { kind, text, before, after, major: after.realm_index > before.realm_index, kiepFail: kind === 'fail' && /CỬU LÔI KIẾP/.test(text) };
+  return { kind, text, before, after, report: typeof res === 'string' ? null : res.report, plan: typeof res === 'string' ? null : res.plan, achs: typeof res === 'string' ? [] : res.achs, major: after.realm_index > before.realm_index, kiepFail: kind === 'fail' && /CỬU LÔI KIẾP/.test(text) };
 }
 
 module.exports = { doDotpha, dotphaR, resolveCuuLoiKiep };

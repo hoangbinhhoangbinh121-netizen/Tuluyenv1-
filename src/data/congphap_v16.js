@@ -231,7 +231,7 @@ const EXCL_REF = { 1031: 800000, 1032: 1000000, 1033: 90, 1034: 100, 1035: 110, 
 const GROUP_SCALE = {
   nhan: { stat: 2.2, tu: 2.8, route: 1.5, pvp: 2.2 },
   linh: { stat: 2.0, tu: 3.2, route: 1.5, pvp: 2.2 },
-  tien: { stat: 1.9, tu: 2.9, route: 1.4, pvp: 2.6 },
+  tien: { stat: 2.5, tu: 3.3, route: 1.6, pvp: 3.0 },   // v22.7: 1,9/2,9/1,4/2,6 → 2,5/3,3/1,6/3,0 (Tiên Giới còn yếu hơn Tầng 201)
   doc: { stat: 2.0, tu: 2.6, route: 1.4, pvp: 2.6 },
   de: { stat: 3.0, tu: 3.0, route: 1.5, pvp: 2.8 },   // v19.0
 };
@@ -267,10 +267,13 @@ function buffFx(fx, cat, group, pham) {
 // stat = sàn cho MỖI chỉ số mà quyển có cộng · tu = sàn tu vi (quyển Tu Luyện đã cao hơn nên không bị ảnh hưởng) · buff/debuff = sàn Đấu Pháp · sk = cộng thêm sức mạnh chiêu.
 const FLOORS = {
   linh: { stat: () => 0.54, tu: () => 0, buff: () => 0, debuff: () => 0, sk: 0 },
-  tien: { stat: (i) => 0.66 + 0.035 * i, tu: (i) => 0.60 + 0.12 * i, buff: (i) => 0.36 + 0.01 * i, debuff: (i) => 0.26 + 0.01 * i, sk: 0.05 },
+  // v22.7: Tiên Giới trước đây sàn 0,66–0,98 (có quyển ≤ Tầng 201 = 0,80), tu vi 0,6–1,7 (< 2,0 của Tầng 201), buff/debuff Đấu Pháp 0,36/0,26 (< 0,55/0,42 của công pháp cũ).
+  //        Nay: chỉ số sàn 1,00–1,36 (≥ 1,25× Tầng 201), tu vi sàn 2,2–3,1 (> 2,0), buff 0,58–0,67 / debuff 0,45–0,54 (> trần cũ), vẫn dưới nhóm Độc Quyền.
+  tien: { stat: (i) => 1.00 + 0.04 * i, tu: (i) => 2.2 + 0.1 * i, buff: (i) => 0.58 + 0.01 * i, debuff: (i) => 0.45 + 0.01 * i, sk: 0.10 },
   doc: { stat: (i, ph) => 0.88 + 0.05 * ph + 0.03 * i, tu: (i, ph) => 2.15 + 0.1 * ph + 0.05 * i, buff: (i, ph) => 0.60 + 0.02 * ph, debuff: (i, ph) => 0.45 + 0.02 * ph, sk: 0.12 },
   // v19.0: nhóm Đế Cảnh — sàn tăng dần theo thứ tự (i = 0..14): sàn 0,9 → 2,3 (quyển độc quyền V16 tối đa ≈ 1,6 ở sàn) nhưng vẫn dưới FX_CAP
-  de: { stat: (i) => 0.9 + 0.1 * i, tu: (i) => 3.0 + 0.2 * i, buff: (i) => 0.62 + 0.012 * i, debuff: (i) => 0.46 + 0.01 * i, sk: 0.14 },
+  // v22.7: nâng sàn khởi điểm 0,9 → 1,4 để Đế Cảnh vẫn luôn mạnh hơn Tiên Giới sau khi Tiên Giới được buff (sàn Tiên Giới tối đa 1,36)
+  de: { stat: (i) => 1.4 + 0.09 * i, tu: (i) => 3.0 + 0.2 * i, buff: (i) => 0.70 + 0.012 * i, debuff: (i) => 0.55 + 0.01 * i, sk: 0.14 },
 };
 const idxInGroup = {};
 const BOOKS = RAW.map((r) => {

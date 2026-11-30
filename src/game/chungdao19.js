@@ -13,6 +13,7 @@ const D = require('../db');
 const K = require('./constants');
 const R = require('./realm');
 const BAL = require('./balance');
+const BT = require('./breakthrough227');
 const Cu = require('./cultivator');
 const T = require('./talent');
 const TO = require('./talentOps');
@@ -217,19 +218,22 @@ function finish(userId, k, win, why = '') {
   const u = String(userId); const row = Cu.getCultivator(u);
   if (win) {
     const [nr, ns] = [TIEN_DE, 0];
-    const G = BAL.stageGain(GATE_REALM, row.world_tier, row);
-    const cur = Cu.calcLucChien(row);
-    const gained = Math.max(int(cur * K.MAJOR_REALM_BREAKTHROUGH_LUC_CHIEN_MIN_PCT), int(cur * K.MAJOR_REALM_BREAKTHROUGH_LUC_CHIEN_PCT));
-    const extra = int(gained / 7); const need = Math.min(row.tu_vi, k.tuNeed);
-    const upd = { tu_vi: row.tu_vi - need, realm_index: nr, stage_index: ns, hp: row.hp + G.hp + extra, atk: row.atk + G.atk + extra, def_: row.def_ + G.def + extra, spd: row.spd + G.spd + extra };
+    // v22.7: thưởng Chứng Đạo RIÊNG (BT.plan kind='chungdao'): tiểu cảnh giới đúng 1 lần + nền tảng ×CHUNGDAO.baseMult + thưởng Lực Chiến CHUNGDAO.lcPct.
+    // KHÔNG còn cộng riêng BAL.stageGain() rồi cộng thêm % Lực Chiến (tránh cộng trùng) — mọi thứ đi qua plan() một lần.
+    const pl = BT.plan(row, [GATE_REALM, GATE_STAGE], [nr, ns], 'chungdao');
+    const need = Math.min(row.tu_vi, k.tuNeed);
+    const upd = { tu_vi: row.tu_vi - need, realm_index: nr, stage_index: ns, ...BT.patchFor(row, pl) };
     const scale = Cu.hpScale({ ...row, hp: upd.hp }); upd.cur_hp = int(upd.hp * scale) + int(row.ruong_bonus_hp || 0); upd.last_hp_regen = now();
     Object.assign(upd, TO.progFields(row, { tc: 5 }));
     Cu.updateCultivator(u, upd);
     Inv.add(u, 'tdc19_de_an', 1, { why: 'chung dao 19' });
     D.run('UPDATE de19_state SET kiep = NULL, passed_at = ?, injured_until = 0, fail_until = 0 WHERE user_id = ?', now(), u); FX.invalidate(u);
-    hist(u, 'win', { luc: gained, turns: 12 });
+    const rep = BT.report(row, Cu.getCultivator(u), pl);          // số liệu THẬT trước/sau (stat21.snapshot) — chỉ số thực tế đã cập nhật ngay
+    let achs = []; try { achs = require('./btstats227').record(u, 'chungdao', [GATE_REALM, GATE_STAGE], [nr, ns], row.world_tier, rep, pl.pct); } catch (e) { console.error('⚠️ v22.7: không ghi được thống kê Chứng Đạo:', e.message); }
+    const gained = pl.gainedLc;
+    hist(u, 'win', { luc: gained, turns: 12, hp: rep.gain.hp, atk: rep.gain.atk, def: rep.gain.def, spd: rep.gain.spd, lcGain: rep.gain.lc });
     const emp = require('./emperor226').record(u, k.gid || '');   // v22.6: sổ Đế Giả (idempotent) — trong cùng transaction thắng Đế Kiếp
-    return { win: true, emperor: emp, lucGain: gained, before: row, after: Cu.getCultivator(u), text: `👑 **CHỨNG ĐẠO THÀNH ĐẾ!** Bạn vượt qua cả 12 đạo Đế Kiếp, bước lên **${R.realmDisplay(nr, ns, true)}** (+${fmt(gained)} Lực Chiến).` };
+    return { win: true, emperor: emp, lucGain: gained, report: rep, plan: pl, achs, before: row, after: Cu.getCultivator(u), text: `${BT.successText(rep, { achs })}\n\n👑 **CHỨNG ĐẠO THÀNH ĐẾ!** Bạn vượt qua cả 12 đạo Đế Kiếp, bước lên **${R.realmDisplay(nr, ns, true)}**.` };
   }
   const lose = randUniform(0.10, 0.20); const lost = int(row.tu_vi * lose);
   const refund = {}; for (const [id, n] of Object.entries(k.spent || REQ)) if (id !== 'tdc19_de_dao_chung_nhan') { const r = Math.floor(n * REFUND); if (r > 0) refund[id] = r; }

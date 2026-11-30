@@ -52,9 +52,14 @@ defineCommand({
   name: 'dotpha', description: 'Đột phá cảnh giới', needsCultivator: true,
   async run(ctx) {
     const d = require('../game/dotpha').dotphaR(ctx.user.id);
-    await ctx.send({ embeds: [BT.result(d)] });
+    await ctx.send(BT.payload(d));   // v22.7: kèm ảnh banner theo nhóm khi đại cảnh giới
     if (d.kind === 'success' && d.major && ctx.guild) require('../ui/worldAnnounce').announceBreakthrough((ctx.interaction || ctx.message).client, ctx.guild.id, ctx.user, d).catch(() => {});
   },
+});
+// v22.7: thống kê đột phá (số lần · cảnh giới cao nhất · thành tựu · lịch sử) — chỉ gõ bằng tiền tố vì Discord giới hạn 100 lệnh slash.
+defineCommand({
+  name: 'thongkedotpha', description: 'Xem thống kê đột phá, cảnh giới cao nhất và thành tựu', needsCultivator: true, prefixOnly: true,
+  run: (ctx) => ctx.send({ embeds: [require('../ui/btViews227').statsEmbed(ctx.user, require('../game/cultivator').getCultivator(ctx.user.id))] }),
 });
 defineCommand({ name: 'canngo', description: 'Cảm ngộ đạo pháp', needsCultivator: true, run: (ctx) => ctx.send({ embeds: [CULT.simple(A.doCanngo(ctx.user.id), 'CẢM NGỘ')] }) });
 defineCommand({ name: 'linhmach', description: 'Hấp thụ linh khí từ linh mạch', needsCultivator: true, run: (ctx) => ctx.send({ embeds: [CULT.simple(A.doLinhmach(ctx.user.id), 'LINH MẠCH')] }) });

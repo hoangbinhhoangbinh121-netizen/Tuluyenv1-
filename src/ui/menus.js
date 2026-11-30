@@ -178,11 +178,11 @@ registerStatic('tg', async (i, parts) => {
   if (action === 'dotpha') {
     const tab = parts[1] || 'tongquan';
     const d = require('../game/dotpha').dotphaR(uid);
-    const result = require('./templates/breakthrough').result(d);
+    const BTT = require('./templates/breakthrough'); const result = BTT.result(d); const resultFiles = BTT.payload(d).files;   // v22.7: ảnh banner theo nhóm
     if (isOwner) {
       await i.update({ embeds: [CHAR.build(i.user, Cu.getCultivator(uid), tab)], components: mainComponents(tab) });
-      await i.followUp({ embeds: [result], flags: EPHEMERAL });
-    } else await i.reply({ embeds: [result], flags: EPHEMERAL });
+      await i.followUp({ embeds: [result], ...(resultFiles ? { files: resultFiles } : {}), flags: EPHEMERAL });
+    } else await i.reply({ embeds: [result], ...(resultFiles ? { files: resultFiles } : {}), flags: EPHEMERAL });
     if (d.kind === 'success' && d.major) require('./worldAnnounce').announceBreakthrough(i.client, i.guildId, i.user, d).catch(() => {});
     return null;
   }

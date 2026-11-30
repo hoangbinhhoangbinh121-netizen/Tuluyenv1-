@@ -338,3 +338,39 @@ defineCommand({
     return ctx.send(`❌ Hành động không hợp lệ.\n${help()}`);
   },
 });
+
+// v22.7: [Admin] bù chỉ số theo chuẩn cảnh giới — gõ ID (có thể nhiều ID), chỉ NÂNG chỉ số đang thấp hơn chuẩn của cảnh giới + tầng hiện tại.
+defineCommand({
+  name: 'capchiso', description: '[Admin] Bù chỉ số gốc cho đủ chuẩn cảnh giới: ?capchiso <ID…> [xem] | all [xem] | auto bat|tat', admin: true, prefixOnly: true,
+  options: [{ name: 'id', type: 'string', required: true, description: 'ID Discord (nhiều ID cách nhau bằng dấu cách); thêm "xem" để chỉ xem trước' }],
+  async run(ctx) {
+    const BT = require('../game/breakthrough227'); const { fmtNum } = require('../util'); const R = require('../game/realm');
+    const rawText = ctx.message ? ctx.message.content.split(/\s+/).slice(1).join(' ') : String(ctx.args.id || '');
+    const dry = /(^|\s)(xem|preview|thu)(\s|$)/i.test(rawText);
+    const AC = require('../game/autocap227');
+    if (/(^|\s)auto(\s|$)/i.test(rawText)) {   // v22.7.2: bật/tắt tự bù khi khởi động
+      const S = require('../game/settings'); const off = /(^|\s)(tat|off)(\s|$)/i.test(rawText); const on = /(^|\s)(bat|on)(\s|$)/i.test(rawText);
+      if (off) S.set('autocapchiso', 'off'); else if (on) S.set('autocapchiso', 'on');
+      return ctx.send(`⚖️ Tự động bù chỉ số khi khởi động: **${AC.enabled() ? 'BẬT' : 'TẮT'}**. Đổi: \`?capchiso auto bat|tat\`.`);
+    }
+    if (/(^|\s)(all|tatca)(\s|$)/i.test(rawText)) {   // v22.7.2: quét toàn bộ người chơi
+      const r = AC.sweep({ dry, adminId: ctx.user.id });
+      if (r.aborted) return ctx.send(r.error);
+      return ctx.send(`🛠️ **Bù chỉ số toàn server**${dry ? ' _(chỉ xem trước — chưa ghi)_' : ''}\n${dry ? '🔎' : '✅'} ${r.total} người chơi · ${dry ? 'cần bù' : 'đã bù'}: **${dry ? r.need : r.fixed}**${r.backup ? `\n💾 Sao lưu: \`${r.backup}\`` : ''}\n_Chỉ nâng, không hạ. Chạy lại không cộng trùng._`);
+    }
+    const ids = [...new Set((rawText.match(/\d{15,}/g) || []))].slice(0, 10);
+    if (!ids.length) return ctx.send('❌ Cú pháp: `?capchiso <ID> [ID…] [xem]` · `?capchiso all [xem]` (toàn server) · `?capchiso auto bat|tat` — ID Discord ≥ 15 chữ số (tối đa 10 người/lần). Thêm `xem` để chỉ xem trước, không ghi.');
+    const adminId = ctx.user.id; const out = [`🛠️ **Bù chỉ số theo chuẩn cảnh giới**${dry ? ' _(chỉ xem trước — chưa ghi)_' : ''}`];
+    for (const id of ids) {
+      const r = BT.catchUp(id, adminId, dry);
+      if (!r.ok) { out.push(`❌ \`${id}\`: ${r.msg}`); continue; }
+      const realm = R.realmDisplay(r.row.realm_index, r.row.stage_index, true);
+      if (!r.plan.any) { out.push(`✅ <@${id}> (${realm}): đã đủ chuẩn — không đổi gì.`); continue; }
+      const n = r.plan.need; const b = r.before; const a = r.after;
+      out.push(`${dry ? '🔎' : '✅'} <@${id}> · **${realm}** — chỉ số gốc ${dry ? 'sẽ cộng' : 'đã cộng'}: ❤️ +${fmtNum(n.hp)} · ⚔️ +${fmtNum(n.atk)} · 🛡️ +${fmtNum(n.def)} · ⚡ +${fmtNum(n.spd)}${r.plan.flatNeed ? ` · 🔥 thưởng Độ Kiếp +${fmtNum(r.plan.flatNeed)}` : ''}`);
+      if (!dry) out.push(`   ↳ Chỉ số thực: ❤️ ${fmtNum(b.maxHp)} → **${fmtNum(a.maxHp)}** · ⚔️ ${fmtNum(b.atk)} → **${fmtNum(a.atk)}** · 🛡️ ${fmtNum(b.def)} → **${fmtNum(a.def)}** · ⚡ ${fmtNum(b.spd)} → **${fmtNum(a.spd)}** · 🔥 Lực Chiến ${fmtNum(b.lucChien)} → **${fmtNum(a.lucChien)}**`);
+    }
+    out.push('_Chỉ nâng chỉ số đang thấp hơn chuẩn (thể chất thường, không công pháp/trang bị); người đã cao hơn chuẩn giữ nguyên. Ghi vào nhật ký admin._');
+    return ctx.send(out.join('\n').slice(0, 1990));
+  },
+});
