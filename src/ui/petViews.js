@@ -12,7 +12,7 @@ const Inv17 = require('../game/invsvc');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = DJS;
 
 /**
- * v14.3 — EmbedBuilder "an toàn giới hạn". Emoji tùy chỉnh <:tên:id> dài ~45 ký tự nên một dòng thú có thể >150 ký tự;
+ * EmbedBuilder "an toàn giới hạn". Emoji tùy chỉnh <:tên:id> dài ~45 ký tự nên một dòng thú có thể >150 ký tự;
  * 8 dòng như vậy vượt 1024 của một ô → Discord/discord.js ném lỗi (mã 65dd). Mọi ô/mô tả đều được cắt theo ranh giới DÒNG
  * (không cắt giữa emoji <:..:..>), thêm "…", và không bao giờ để trống.
  */
@@ -64,7 +64,7 @@ const TABS = [
   ['xc', 'Xuất Chiến', '⚔️', 'Chọn thú ra trận PvP / trợ chiến'],
 ];
 const TAB_NAME = Object.fromEntries(TABS.map((t) => [t[0], t[1]]));
-const CONTRACT_ICON = {   // v14.0: emoji pixel (tự rơi về Unicode)
+const CONTRACT_ICON = {   // emoji pixel (tự rơi về Unicode)
   get binh_dang() { return E.pet_khe_binhdang || '🤝'; }, get chu_to() { return E.pet_khe_chuto || '⛓️'; }, get ban_menh() { return E.pet_khe_banmenh || '🔮'; },
 };
 const COLORS = { 1: 0x95a5a6, 2: 0x2ecc71, 3: 0x3498db, 4: 0xa0522d, 5: 0x9b59b6, 6: 0xf1c40f, 7: 0xe67e22, 8: 0xe74c3c, 9: 0x2c3e50 };

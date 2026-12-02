@@ -21,7 +21,7 @@ function snapshot(row, kind, adminId) {
   const prev = {}; for (const c of k.cols) prev[c] = eff[c];
   D.run('INSERT INTO admin_grants (user_id, kind, prev_tier, prev_json, by_admin, created_at) VALUES (?, ?, ?, ?, ?, ?)', String(row.user_id), kind, row[k.col], JSON.stringify(prev), String(adminId), now());
 }
-/** v22.5: phần phụ (tuỳ chọn) khi tặng — Biến Dị Thể Chất (1 mục) hoặc Đạo Căn Linh Căn (≤ DAO_MAX, không xung đột). Trả { fields } hoặc { err }. */
+/** phần phụ (tuỳ chọn) khi tặng — Biến Dị Thể Chất (1 mục) hoặc Đạo Căn Linh Căn (≤ DAO_MAX, không xung đột). Trả { fields } hoặc { err }. */
 function extraFields(kind, extra) {
   const q = String(extra || '').trim(); if (!q) return { fields: {} };
   const norm = (x) => x.trim().toLowerCase();

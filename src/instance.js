@@ -1,5 +1,5 @@
 'use strict';
-/** v21.6.3: danh tính của TIẾN TRÌNH bot đang chạy — để phát hiện 2 bản bot cùng token chạy song song (mỗi bản trả lời ngẫu nhiên, menu của bản này "hết hạn" ở bản kia). */
+/** danh tính của TIẾN TRÌNH bot đang chạy — để phát hiện 2 bản bot cùng token chạy song song (mỗi bản trả lời ngẫu nhiên, menu của bản này "hết hạn" ở bản kia). */
 const crypto = require('node:crypto'); const os = require('node:os');
 const VERSION = require('../package.json').version;
 const ID = crypto.randomBytes(2).toString('hex');

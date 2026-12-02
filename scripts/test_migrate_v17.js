@@ -1,5 +1,5 @@
 'use strict';
-// V17 — migration: dữ liệu V16 nguyên vẹn (đối chiếu trước/sau), chạy 1 lần, backup tạo ra, rollback.
+// migration: dữ liệu V16 nguyên vẹn (đối chiếu trước/sau), chạy 1 lần, backup tạo ra, rollback.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_mig_${Date.now()}.db`);
 const fs = require('node:fs'); const assert = require('node:assert');
 const D = require('../src/db'); D.initDb(); const Cu = require('../src/game/cultivator'); const M = require('../src/game/migrateV17'); const Inv = require('../src/game/invsvc');

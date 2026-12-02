@@ -1,5 +1,5 @@
 'use strict';
-// V19.5 — EXP đột phá từ Chân Tiên trở lên nhân thêm (×3 Chân Tiên→Đại La, ×4 Tiên cao) + tốc độ tu luyện ở cảnh giới Tiên ×3; chỉnh được bằng /quantri.
+// EXP đột phá từ Chân Tiên trở lên nhân thêm (×3 Chân Tiên→Đại La, ×4 Tiên cao) + tốc độ tu luyện ở cảnh giới Tiên ×3; chỉnh được bằng /quantri.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_tien195_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

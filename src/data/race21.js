@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.5 — DỮ LIỆU CHỦNG TỘC (một nguồn duy nhất, versioned). Mọi con số cân bằng nằm ở đây — logic không chứa số.
+ * DỮ LIỆU CHỦNG TỘC (một nguồn duy nhất, versioned). Mọi con số cân bằng nằm ở đây — logic không chứa số.
  * Khoá hiệu ứng DÙNG CHUNG với talent.CAPS (tu absorb ngo atk def hp regen crit critMult dodge bt failKeep kiepDmg kiepDodge loot dr pierce lifesteal proc thach)
  * → chủng tộc cộng vào đúng "gói hiệu ứng" talent.bundle và chịu chung trần CAPS với Thể Chất/Linh Căn/Công Pháp; không có đường tính chỉ số thứ hai.
  *

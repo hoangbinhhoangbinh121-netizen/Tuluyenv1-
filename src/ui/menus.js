@@ -178,7 +178,7 @@ registerStatic('tg', async (i, parts) => {
   if (action === 'dotpha') {
     const tab = parts[1] || 'tongquan';
     const d = require('../game/dotpha').dotphaR(uid);
-    const BTT = require('./templates/breakthrough'); const result = BTT.result(d); const resultFiles = BTT.payload(d).files;   // v22.7: ảnh banner theo nhóm
+    const BTT = require('./templates/breakthrough'); const result = BTT.result(d); const resultFiles = BTT.payload(d).files;   // ảnh banner theo nhóm
     if (isOwner) {
       await i.update({ embeds: [CHAR.build(i.user, Cu.getCultivator(uid), tab)], components: mainComponents(tab) });
       await i.followUp({ embeds: [result], ...(resultFiles ? { files: resultFiles } : {}), flags: EPHEMERAL });

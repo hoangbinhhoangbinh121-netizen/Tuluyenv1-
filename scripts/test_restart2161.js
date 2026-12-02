@@ -1,5 +1,5 @@
 'use strict';
-// V21.6.1 — "biểu mẫu/menu hết hạn": form /quantri tĩnh (sống sót qua restart), thông báo nói rõ lý do, đăng nhập thử lại khi lỗi mạng (không thoát).
+// "biểu mẫu/menu hết hạn": form /quantri tĩnh (sống sót qua restart), thông báo nói rõ lý do, đăng nhập thử lại khi lỗi mạng (không thoát).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_rs2161_${Date.now()}.db`);
 const assert = require('node:assert'); let n = 0; const ok = (c, m) => { assert.ok(c, m); n += 1; };
 const D = require('../src/db'); D.initDb();

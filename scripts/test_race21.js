@@ -1,5 +1,5 @@
 'use strict';
-// V21.5 — CHỦNG TỘC: DB/migration, chọn/đổi tộc, thức tỉnh, huyết mạch, tiến hóa, atomic + rollback, double-click, tương thích người chơi cũ (V21.4), stat snapshot, UI (nút thật, strict).
+// CHỦNG TỘC: DB/migration, chọn/đổi tộc, thức tỉnh, huyết mạch, tiến hóa, atomic + rollback, double-click, tương thích người chơi cũ (V21.4), stat snapshot, UI (nút thật, strict).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_race215_${Date.now()}.db`);
 process.env.TG_STRICT_UI = '1';
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');

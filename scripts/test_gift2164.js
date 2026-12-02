@@ -1,5 +1,5 @@
 'use strict';
-// v21.6.4 — Tặng & EXP (admin) + bán trang bị hàng loạt. Thật SQLite, discord.js mô phỏng.
+// Tặng & EXP (admin) + bán trang bị hàng loạt. Thật SQLite, discord.js mô phỏng.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_gift_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();

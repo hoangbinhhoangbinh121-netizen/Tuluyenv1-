@@ -27,7 +27,7 @@ const hpOr = (row) => (row.cur_hp === null || row.cur_hp === undefined ? Cu.effe
 
 function doVuotthienkiep(userId) {
   let row = Cu.getCultivator(userId);
-  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;   // v22.4.3
+  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;
   const [gr, gs] = gateFor(row.world_tier);
   const isTG = row.world_tier >= 1;
   const label = isTG ? 'Thiên Kiếp Tiên Giới' : 'Phi Thăng Thiên Kiếp';
@@ -48,14 +48,14 @@ function doVuotthienkiep(userId) {
     rate = K.THIENKIEP_RATE_KHONG_DU_LUC_CHIEN;
     note = `⚠️ Lực Chiến **${fmtNum(lc)}/${fmtNum(minLc)}** — CHƯA ĐỦ mốc tối thiểu, tỉ lệ thành công bị ép cứng về **${int(rate * 100)}%** (còn lại ${100 - int(rate * 100)}% = thất bại).`;
   } else {
-    const fx17 = require('./fx17').get(row);   // v17: Đan Độ Kiếp (tk) · Ngưng Thần Đan (ngo) · trang bị
-    rate = Math.max(0.05, Math.min(0.9, 0.45 + (row.ngo_tinh + fx17.ngo) * 0.02 + (row.linh_luc / 100) * 0.15 + T.bundle(row).bt + fx17.tk));   // v13.6: + Thể Chất/Linh Căn (tối đa +8%)
+    const fx17 = require('./fx17').get(row);   // Đan Độ Kiếp (tk) · Ngưng Thần Đan (ngo) · trang bị
+    rate = Math.max(0.05, Math.min(0.9, 0.45 + (row.ngo_tinh + fx17.ngo) * 0.02 + (row.linh_luc / 100) * 0.15 + T.bundle(row).bt + fx17.tk));   // + Thể Chất/Linh Căn (tối đa +8%)
     note = `✅ Lực Chiến **${fmtNum(lc)}/${fmtNum(minLc)}** đủ mốc tối thiểu, tỉ lệ thành công **${int(rate * 100)}%**.`;
   }
   if (!Cu.updateCultivator(userId, { linh_thach: new Delta(-cost), last_thienkiep: t }, { linh_thach: cost })) return Cu.MSG_BALANCE_CHANGED;
   if (require('./fx17').activeBuff(userId, 'do_kiep')) require('./fx17').consume(userId, 'do_kiep');
   if (random() < rate) {
-    Cu.updateCultivator(userId, { vuot_thienkiep: 1, ...TO.progFields(row, { tc: 10 }) });   // v13.6: +10 tiến độ Thể Chất
+    Cu.updateCultivator(userId, { vuot_thienkiep: 1, ...TO.progFields(row, { tc: 10 }) });   // +10 tiến độ Thể Chất
     return `${E.thienkiep} VƯỢT ${label.toUpperCase()} THÀNH CÔNG! Thân thể được tôi luyện, sẵn sàng cho một bước phi thăng.\n${note}${TO.rollDrops(userId, 'thienkiep')}`;
   }
   const r2 = Cu.getCultivator(userId);
@@ -65,7 +65,7 @@ function doVuotthienkiep(userId) {
 
 function doDanhPhithangSugia(userId) {
   let row = Cu.getCultivator(userId);
-  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;   // v22.4.3
+  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;
   const [gr, gs] = gateFor(row.world_tier);
   const isTG = row.world_tier >= 1;
   const label = isTG ? 'Tiên Giới Sứ Giả' : 'Phi Thăng Sứ Giả';
@@ -128,14 +128,14 @@ function tiengioiChecklist(row) {
   ];
 }
 
-/** v19.7: MỌI thứ của Tiên Giới (đột phá từ Chân Tiên trở lên, Bí Cảnh Tiên Giới, Chứng Đạo, sự kiện Tiên Giới…) BẮT BUỘC đã vượt Thiên Nhân Ngũ Suy VÀ Phi Thăng Tiên Giới. */
+/** MỌI thứ của Tiên Giới (đột phá từ Chân Tiên trở lên, Bí Cảnh Tiên Giới, Chứng Đạo, sự kiện Tiên Giới…) BẮT BUỘC đã vượt Thiên Nhân Ngũ Suy VÀ Phi Thăng Tiên Giới. */
 const tienUnlocked = (row) => !!(row && row.world_tier >= 2 && row.thiennhanngusuy_passed);
 function tienGateMsg(row, what = 'Chức năng Tiên Giới') {
   const ns = row.thiennhanngusuy_passed ? '✅' : `❌ (hiện ${Math.min(row.ngusuy_stage || 0, 5)}/5 giai đoạn)`;
   const pt = row.world_tier >= 2 ? '✅' : (row.world_tier >= 1 ? '❌ chưa Phi Thăng Tiên Giới' : '❌ chưa Phi Thăng Linh Giới → Tiên Giới');
   return `🔒 **${what}** yêu cầu hoàn thành **Thiên Nhân Ngũ Suy** VÀ **Phi Thăng Tiên Giới**.\n• Thiên Nhân Ngũ Suy: ${ns}\n• Phi Thăng Tiên Giới: ${pt}\nXem còn thiếu gì bằng \`/dieukienphithang\`.`;
 }
-/** v19.7: chế độ Phi Thăng âm thầm — bật thì kết quả Phi Thăng (Linh Giới/Tiên Giới) chỉ người chơi thấy, không đăng công khai trong kênh. */
+/** chế độ Phi Thăng âm thầm — bật thì kết quả Phi Thăng (Linh Giới/Tiên Giới) chỉ người chơi thấy, không đăng công khai trong kênh. */
 const isQuiet = (userOrRow) => { const r = userOrRow && typeof userOrRow === 'object' ? userOrRow : Cu.getCultivator(userOrRow); return !!(r && r.phithang_quiet); };
 function toggleQuiet(userId, want = null) {
   const r = Cu.getCultivator(userId); if (!r) return null;
@@ -144,7 +144,7 @@ function toggleQuiet(userId, want = null) {
   return on;
 }
 const quietText = (on) => (on ? '🤫 **Phi Thăng âm thầm: BẬT** — khi bạn Phi Thăng (Linh Giới / Tiên Giới), kết quả và hiệu ứng chỉ mình bạn thấy, không đăng công khai trong kênh.' : '📢 **Phi Thăng âm thầm: TẮT** — Phi Thăng sẽ hiện công khai trong kênh như thường.');
-/** v19.6: ghi nhận TOÀN THẮNG Thiên Nhân Ngũ Suy (dùng chung cho thắng thật và lệnh admin): cộng % thuộc tính vĩnh viễn + danh hiệu. */
+/** ghi nhận TOÀN THẮNG Thiên Nhân Ngũ Suy (dùng chung cho thắng thật và lệnh admin): cộng % thuộc tính vĩnh viễn + danh hiệu. */
 function grantNgusuyPass(userId) {
   const r2 = Cu.getCultivator(userId); const p = K.NGUSUY_PASS_BONUS_STAT_PCT;
   const bh = Math.max(1, int(r2.hp * p)); const ba = Math.max(1, int(r2.atk * p)); const bd = Math.max(1, int(r2.def_ * p)); const bs = Math.max(1, int(r2.spd * p));
@@ -164,7 +164,7 @@ function doVuotThiennhanngusuy(userId) {
   if (remain > 0) return `⏳ Đang chịu suy, tích tụ thêm ý chí — thử lại giai đoạn tiếp theo sau ${F.fmtTime(remain)}.`;
   const idx = Math.min(row.ngusuy_stage, K.NGUSUY_STAGES.length - 1);
   const st = K.NGUSUY_STAGES[idx];
-  const rate = K.NGUSUY_SUCCESS_RATE;   // v20.4: cố định 99% mỗi giai đoạn (trước đây base_rate 25–55% + Lực Chiến + Ngộ Tính)
+  const rate = K.NGUSUY_SUCCESS_RATE;   // cố định 99% mỗi giai đoạn (trước đây base_rate 25–55% + Lực Chiến + Ngộ Tính)
   const up = { last_thiennhanngusuy: t };
   if (!row.ngusuy_started) up.ngusuy_started = 1;
   Cu.updateCultivator(userId, up);
@@ -187,7 +187,7 @@ function doVuotThiennhanngusuy(userId) {
 }
 
 function phithangFailMessage(row) {
-  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;   // v22.4.3
+  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;
   const [gr, gs] = gateFor(row.world_tier);
   if (!isAtAscensionGate(row)) return `❌ Cần đạt ${R.realmDisplay(gr, gs)} mới có thể phi thăng.`;
   if (row.world_tier >= K.WORLD_TIERS.length - 1) return `♾️ Bạn đã ở ${R.worldTierName(row.world_tier)}, cảnh giới tối cao của vũ trụ này.`;
@@ -208,7 +208,7 @@ function phithangFailMessage(row) {
 /** Lõi phi thăng: trả chuỗi (thất bại) hoặc đối tượng { ok, tier, from, rank, title, text } (thành công). */
 function phithangCore(userId, guildId = 0) {
   const row = Cu.getCultivator(userId);
-  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;   // v22.4.3: Thần Giới chưa mở
+  if (row.world_tier >= R.maxWorldTier()) return R.THAN_GIOI_MSG;   // Thần Giới chưa mở
   const [gr, gs] = gateFor(row.world_tier);
   if (!isAtAscensionGate(row)) return `❌ Cần đạt ${R.realmDisplay(gr, gs)} mới có thể phi thăng.`;
   if (row.world_tier >= K.WORLD_TIERS.length - 1) return `♾️ Bạn đã ở ${R.worldTierName(row.world_tier)}, cảnh giới tối cao của vũ trụ này.`;
@@ -261,7 +261,7 @@ function phithangCore(userId, guildId = 0) {
   return { ok: true, tier: newTier, from: row.world_tier, rank: myRank, title, text };
 }
 
-/** v17.2: kết quả có cấu trúc để giao diện chiếu hiệu ứng (ui/ascendFx). Thất bại → { ok:false, text }. */
+/** kết quả có cấu trúc để giao diện chiếu hiệu ứng (ui/ascendFx). Thất bại → { ok:false, text }. */
 function doPhithangEx(userId, guildId = 0) {
   const r = phithangCore(userId, guildId);
   return typeof r === 'string' ? { ok: false, tier: 0, text: r } : r;

@@ -1,5 +1,5 @@
 'use strict';
-// V19.11 — Bản hướng dẫn lụm vật phẩm Chứng Đạo + vá lỗ hổng Bất Hủ Đế Cốt (bc8 Boss cuối).
+// Bản hướng dẫn lụm vật phẩm Chứng Đạo + vá lỗ hổng Bất Hủ Đế Cốt (bc8 Boss cuối).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_guide1911_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();
@@ -15,7 +15,7 @@ function check(p, tag) {
   for (const r of comps) { ok(r.components.length >= 1 && r.components.length <= 5, `${tag}: hàng 1–5 thành phần`); for (const c of r.components) ok(!c.custom_id || c.custom_id.length <= 100, `${tag}: customId ≤100`); }
   for (const e of p.embeds || []) { const j = e.toJSON ? e.toJSON() : e; let total = (j.title || '').length + (j.description || '').length + (j.footer ? j.footer.text.length : 0); ok((j.title || '').length <= 256 && (j.description || '').length <= 4096, `${tag}: title/desc`); ok((j.fields || []).length <= 25, `${tag}: ≤25 field`); for (const f of j.fields || []) { ok(f.name.length > 0 && f.name.length <= 256 && f.value.length > 0 && f.value.length <= 1024, `${tag}: field "${f.name.slice(0, 30)}" ${f.value.length}`); total += f.name.length + f.value.length; } ok(total <= 6000, `${tag}: tổng embed ≤6000 (${total})`); }
 }
-/** v19.3: mọi attachment://x trong embed phải có file cùng tên đính kèm (và file phải tồn tại, ≤10 file). */
+/** mọi attachment://x trong embed phải có file cùng tên đính kèm (và file phải tồn tại, ≤10 file). */
 function checkFiles(p, tag) {
   const refs = []; for (const e of p.embeds || []) { const j = e.toJSON ? e.toJSON() : e; for (const u of [j.image && j.image.url, j.thumbnail && j.thumbnail.url]) if (u && /^attachment:\/\//.test(u)) refs.push(u.slice(13)); }
   const names = (p.files || []).map((f) => f.name); ok(names.length <= 10, `${tag}: ≤10 file`);

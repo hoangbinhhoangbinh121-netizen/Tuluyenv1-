@@ -13,7 +13,7 @@ const { Delta } = Cu;
 const bal = (uid, ...c) => F.balanceLine(Cu.getCultivator(uid), ...c);
 
 /**
- * V22.4.5: cơ chế luyện đan CŨ (mua Đan Phương → bỏ nguyên liệu → chờ lò) đã gỡ; luyện đan do **Đan Sư** (nghề V17/V20) đảm nhiệm.
+ * cơ chế luyện đan CŨ (mua Đan Phương → bỏ nguyên liệu → chờ lò) đã gỡ; luyện đan do **Đan Sư** (nghề V17/V20) đảm nhiệm.
  * Hàm này chỉ còn lo mẻ đan CŨ đang dở (luyendan_start > 0): xoá trạng thái lò cũ và HOÀN LẠI nguyên liệu đã bỏ vào — không mất gì.
  */
 function doLuyendan(userId) {
@@ -34,7 +34,7 @@ function doSudungdan(userId) {
 }
 
 function doLuyenkhi(userId) {
-  if (!process.env.V17_LEGACY_BREW) return '⚒️ Từ V17, rèn pháp khí do **Luyện Khí Sư** đảm nhiệm (trang bị 7 ô, không còn cộng chỉ số vĩnh viễn) — dùng `/nghenghiep` → **Luyện Khí Sư**. Chỉ số Luyện Khí cũ của bạn vẫn được giữ nguyên.';
+  if (!process.env.V17_LEGACY_BREW) return '⚒️ Rèn pháp khí do **Luyện Khí Sư** đảm nhiệm (trang bị 7 ô, không còn cộng chỉ số vĩnh viễn) — dùng `/nghenghiep` → **Luyện Khí Sư**. Chỉ số Luyện Khí cũ của bạn vẫn được giữ nguyên.';
   const row = Cu.getCultivator(userId);
   const t = now();
   const remain = CD.COOLDOWN_LUYENKHI - (t - row.last_luyenkhi);
@@ -85,7 +85,7 @@ function doTaytuyReroll(userId) {
   if (!hasFree && (row.linh_tinh || 0) < K.TAYTUY_LINH_TINH_COST) return `❌ Cần **${fmtNum(K.TAYTUY_LINH_TINH_COST)}** ${E.linhtinh} Linh Tinh (hoặc 1 viên ${E.taytuydan} Đan Tẩy Tủy Trọng Sinh có sẵn trong Kho Đồ) để luyện — hiện có ${fmtNum(row.linh_tinh || 0)}.`;
   const oldLc = row.linh_can; const oldTc = row.the_chat;
   const newLc = R.rollWeighted(K.LINH_CAN); const newTc = R.rollWeighted(K.THE_CHAT);
-  const updates = { linh_can: newLc.name, the_chat: newTc.name, ...T.tcFields(newTc.name), ...T.lcFields(newLc.name) };   // v13.6: hồ sơ thức tỉnh/tiến hóa đặt lại theo phẩm cấp mới
+  const updates = { linh_can: newLc.name, the_chat: newTc.name, ...T.tcFields(newTc.name), ...T.lcFields(newLc.name) };   // hồ sơ thức tỉnh/tiến hóa đặt lại theo phẩm cấp mới
   let costLine;
   if (hasFree) { updates.dan_taytuy_trongsinh = row.dan_taytuy_trongsinh - 1; costLine = `Đã dùng **1** ${E.taytuydan} Đan Tẩy Tủy Trọng Sinh có sẵn (miễn phí, còn lại ${updates.dan_taytuy_trongsinh}).`; }
   else { updates.linh_tinh = new Delta(-K.TAYTUY_LINH_TINH_COST); costLine = `-${fmtNum(K.TAYTUY_LINH_TINH_COST)} ${E.linhtinh} Linh Tinh.`; }

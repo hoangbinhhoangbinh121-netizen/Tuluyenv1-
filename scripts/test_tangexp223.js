@@ -1,5 +1,5 @@
 'use strict';
-// V22.3 — !tangexp: hệ số tu vi riêng cho 1 người / toàn server.
+// !tangexp: hệ số tu vi riêng cho 1 người / toàn server.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_te23_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();
@@ -35,7 +35,7 @@ ok(PB.set(P, 0.5, 0).ok && PB.mult(P) === 0.5, 'cho phép <1 (làm chậm)');
 ok(PB.clear(P, 'adm').ok && PB.mult(P) === 1 && !PB.clear(P).ok, 'xoá; xoá lần 2 báo không có');
 ok(D.all("SELECT * FROM admin_log17 WHERE action LIKE 'tangexp_%'").length >= 3, 'ghi nhật ký admin');
 
-// ---- v22.4: hạ yêu cầu đột phá riêng
+// ---- hạ yêu cầu đột phá riêng
 const R = require('../src/game/realm'); const DP = require('../src/game/dotpha');
 const reqBase = R.tuViRequired(row(P).realm_index, row(P).stage_index, row(P).world_tier);
 ok(R.tuViRequiredFor(row(P)) === reqBase && R.tuViRequiredFor(row(Q)) === reqBase, 'mặc định yêu cầu = tuViRequired');

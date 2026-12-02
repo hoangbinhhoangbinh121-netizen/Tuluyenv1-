@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.0 — COMBAT KERNEL: lớp "trong trận" dùng chung cho Boss Thế Giới, Bí Cảnh, Chứng Đạo và Tông Chiến.
+ * COMBAT KERNEL: lớp "trong trận" dùng chung cho Boss Thế Giới, Bí Cảnh, Chứng Đạo và Tông Chiến.
  *
  * KHÔNG viết lại công thức sát thương của từng hệ thống (mỗi nơi giữ nguyên số liệu & chỉ số bền vững của mình — vốn đã đọc `talent.bundle`,
  * `Cu.effective*`, `fx17`). Kernel chỉ thêm những gì PvP (V21.6/21.7) đã có mà PvE chưa có:
@@ -27,7 +27,7 @@ const SYSTEMS = Object.freeze(['boss', 'bicanh', 'chungdao', 'tongchien']);
 const SYS_NAME = Object.freeze({ boss: 'Boss Thế Giới', bicanh: 'Bí Cảnh', chungdao: 'Chứng Đạo', tongchien: 'Tông Chiến' });
 
 /** 'kernel' | 'legacy' cho 1 hệ thống. */
-const DEFAULT_MODE = Object.freeze({ boss: 'kernel', chungdao: 'kernel', bicanh: 'legacy', tongchien: 'legacy' });   // v22.1
+const DEFAULT_MODE = Object.freeze({ boss: 'kernel', chungdao: 'kernel', bicanh: 'legacy', tongchien: 'legacy' });
 function mode(sys) {
   if (!SYSTEMS.includes(sys)) return 'legacy';
   if (String(ST.get('kernel_all', 'on')) === 'off') return 'legacy';
@@ -111,7 +111,7 @@ function raceCheck(L, { selfOnly = false } = {}) {
 }
 function race(L, curHp, maxHp, { selfOnly = false, request = false } = {}) {
   if (!L.race) return request ? { kind: 'none', lines: ['🧬 Bạn chưa có kỹ năng chủng tộc (cần chọn và thức tỉnh Chủng Tộc).'] } : null;
-  if (!request && String(ST.get('kernel_race_auto', 'off')) !== 'on') return null;   // v22.1: mặc định do người chơi bấm nút
+  if (!request && String(ST.get('kernel_race_auto', 'off')) !== 'on') return null;   // mặc định do người chơi bấm nút
   if (selfOnly && L.race.def.kind !== 'self') return request ? { kind: 'none', lines: [`🧬 **${L.race.action}** là kỹ năng tấn công — không dùng được ở đây.`] } : null;   // vd Chứng Đạo
   if (L.cd.race > 0) return request ? { kind: 'none', lines: [`⏳ **${L.race.action}** còn hồi chiêu **${L.cd.race}** lượt.`] } : null;
   const { b, pool, u } = pseudo(L, curHp, maxHp); const def = L.race.def; L.cd.race = L.race.cd * cdMult(L.sys);

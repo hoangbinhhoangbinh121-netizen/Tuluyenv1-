@@ -1,5 +1,5 @@
 'use strict';
-// V19.3 — hiệu ứng Chứng Đạo Thành Đế: tài nguyên đủ/nhẹ, đủ 30 file gốc được dùng, chuỗi cảnh, dự phòng khi lỗi/thiếu file.
+// hiệu ứng Chứng Đạo Thành Đế: tài nguyên đủ/nhẹ, đủ 30 file gốc được dùng, chuỗi cảnh, dự phòng khi lỗi/thiếu file.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_cdfx_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();

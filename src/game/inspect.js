@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v16.7 — Tra cứu hồ sơ người chơi cho ADMIN (`/xemnguoichoi`): tổng quan, bảng chỉ số kèm TỪNG NGUỒN cộng,
+ * Tra cứu hồ sơ người chơi cho ADMIN (`/xemnguoichoi`): tổng quan, bảng chỉ số kèm TỪNG NGUỒN cộng,
  * tài nguyên, công pháp, căn cốt, xã hội/hoạt động, thời gian + file đầy đủ mọi cột trong DB.
  * Chỉ ĐỌC — không ghi gì vào DB (không gọi syncHpRegen).
  */
@@ -18,7 +18,7 @@ const { fmtNum } = require('../util');
 
 const TABS = [
   ['tq', 'Tổng quan', '📋'], ['cs', 'Chỉ số & nguồn cộng', '📊'], ['tn', 'Tài nguyên & vật phẩm', '💰'],
-  ['cp', 'Công pháp', '📜'], ['cc', 'Linh căn & Thể chất', '🧬'], ['xh', 'Xã hội & hoạt động', '🏯'], ['tg', 'Thời gian / cooldown', '⏱️'], ['ng', 'Nghề nghiệp, trang bị & hiệu ứng (V17)', '⚒️'],
+  ['cp', 'Công pháp', '📜'], ['cc', 'Linh căn & Thể chất', '🧬'], ['xh', 'Xã hội & hoạt động', '🏯'], ['tg', 'Thời gian / cooldown', '⏱️'], ['ng', 'Nghề nghiệp, trang bị & hiệu ứng', '⚒️'],
 ];
 const RES = {
   linh_thach: 'Linh Thạch', linh_tinh: 'Linh Tinh', linh_luc: 'Linh Lực', linh_gioi_lenh: 'Linh Giới Lệnh', linh_phu: 'Linh Phù', tien_lenh: 'Tiên Lệnh', tien_phu: 'Tiên Phù',
@@ -68,7 +68,7 @@ function statBreakdown(row, stat) {
   const tal = stat === 'spd' ? 1 : safe(() => T.statMult(row, stat), 1);
   const flat = n0(row[`ruong_bonus_${stat}`]);
   const eff = { atk: Cu.effectiveAtk, def: Cu.effectiveDef, spd: Cu.effectiveSpd, hp: Cu.effectiveMaxHp }[stat](row);
-  return `**${fmtNum(eff)}** ← gốc ${fmtNum(base)} × (1 + cổ điển ${pc(oldCp)} + pháp bảo ${pc(pb)} + đặc biệt ${pc(sp)} + công pháp mới ${pc(nw)} + trang bị/trận/đan V17 ${pc(safe(() => require('./fx17').stat(row, stat), 0))}) × thể/linh căn ${tal.toFixed(3)} (×ngũ suy)${flat ? ` + rương ${fmtNum(flat)}` : ''}`;
+  return `**${fmtNum(eff)}** ← gốc ${fmtNum(base)} × (1 + cổ điển ${pc(oldCp)} + pháp bảo ${pc(pb)} + đặc biệt ${pc(sp)} + công pháp mới ${pc(nw)} + trang bị/trận/đan ${pc(safe(() => require('./fx17').stat(row, stat), 0))}) × thể/linh căn ${tal.toFixed(3)} (×ngũ suy)${flat ? ` + rương ${fmtNum(flat)}` : ''}`;
 }
 function tabChiSo(row) {
   const agg = CPX.aggregate(row); const bun = safe(() => T.bundle(row), {});
@@ -78,8 +78,8 @@ function tabChiSo(row) {
     fields: [
       { name: `⚔️ Công kích`, value: statBreakdown(row, 'atk'), inline: false }, { name: '🛡️ Phòng ngự', value: statBreakdown(row, 'def'), inline: false },
       { name: '💨 Thân pháp', value: statBreakdown(row, 'spd'), inline: false }, { name: '❤️ Sinh mệnh tối đa', value: statBreakdown(row, 'hp'), inline: false },
-      { name: 'Công pháp MỚI đang trang bị (V16)', value: agg.n ? [`Số quyển: ${agg.n}`, `Chỉ số: Công ${pc(agg.stat.atk)} · Thủ ${pc(agg.stat.def)} · HP ${pc(agg.stat.hp)} · Tốc ${pc(agg.stat.spd)}`, `Tu vi nhận ×${(1 + agg.tu).toFixed(2)} (+${pc(agg.tu)}) · Lực chiến +${pc(agg.luc)} · Boss +${pc(agg.boss)}`, `Buff Đấu Pháp +${pc(row.cong_phap_pvp_buff)} · Debuff −${pc(row.cong_phap_pvp_debuff)}`, `Hiệu ứng khác: ${Object.entries(agg.route).map(([k, v]) => `${D16.FX_LABEL[k] || k} ${pc(v)}`).join(' · ') || '—'}`].join('\n') : '(không trang bị quyển mới)', inline: false },
-      { name: 'Đối chiếu Stat Snapshot (v21.3)', value: safe(() => { const sn = require('./stat21').snapshot(row); return sn.check.ok ? '✅ Snapshot khớp công thức đang chạy (không lệch / không đếm đôi).' : `⚠️ LỆCH: ${JSON.stringify(sn.check.diffs).slice(0, 300)}`; }, 'không đọc được snapshot'), inline: false },
+      { name: 'Công pháp MỚI đang trang bị', value: agg.n ? [`Số quyển: ${agg.n}`, `Chỉ số: Công ${pc(agg.stat.atk)} · Thủ ${pc(agg.stat.def)} · HP ${pc(agg.stat.hp)} · Tốc ${pc(agg.stat.spd)}`, `Tu vi nhận ×${(1 + agg.tu).toFixed(2)} (+${pc(agg.tu)}) · Lực chiến +${pc(agg.luc)} · Boss +${pc(agg.boss)}`, `Buff Đấu Pháp +${pc(row.cong_phap_pvp_buff)} · Debuff −${pc(row.cong_phap_pvp_debuff)}`, `Hiệu ứng khác: ${Object.entries(agg.route).map(([k, v]) => `${D16.FX_LABEL[k] || k} ${pc(v)}`).join(' · ') || '—'}`].join('\n') : '(không trang bị quyển mới)', inline: false },
+      { name: 'Đối chiếu Stat Snapshot', value: safe(() => { const sn = require('./stat21').snapshot(row); return sn.check.ok ? '✅ Snapshot khớp công thức đang chạy (không lệch / không đếm đôi).' : `⚠️ LỆCH: ${JSON.stringify(sn.check.diffs).slice(0, 300)}`; }, 'không đọc được snapshot'), inline: false },
       { name: 'Tu vi nhận được từ công pháp', value: `×${safe(() => Cu.cpTuMult(row), 1).toFixed(2)} (cổ điển + mới)`, inline: true },
       { name: 'Công pháp cổ điển (cong_phap_bonus)', value: `${pc(row.cong_phap_bonus)} → hiệu lực ${pc(Cu.effectiveCongPhapBonus(row))}`, inline: true },
       { name: 'Hiệu ứng Thể Chất + Linh Căn + Công Pháp (gộp, đã chặn trần)', value: fit(bl, 1000), inline: false },
@@ -107,7 +107,7 @@ function tabCongPhap(row) {
   const frl = D16.FRAGMENTS.map((f) => `${f.name}: ${fr[f.id] || 0}/${f.need}`);
   const newOwned = own.filter((t) => C16.isNew(t)).length;
   return {
-    title: '📜 Công pháp', description: `Sở hữu **${own.length}** quyển (${newOwned} quyển V16, ${own.length - newOwned} cổ điển) · đang trang bị **${eq.length}/3**\nSlots: \`${row.cong_phap_slots || ''}\` · Levels: \`${String(row.cong_phap_levels || '').slice(0, 200)}\``,
+    title: '📜 Công pháp', description: `Sở hữu **${own.length}** quyển (${newOwned} quyển mới, ${own.length - newOwned} cổ điển) · đang trang bị **${eq.length}/3**\nSlots: \`${row.cong_phap_slots || ''}\` · Levels: \`${String(row.cong_phap_levels || '').slice(0, 200)}\``,
     fields: [
       { name: 'Danh sách', value: fit(lines, 1000), inline: false },
       { name: 'Mảnh bí tịch', value: fit(frl), inline: false },
@@ -162,13 +162,13 @@ function tabNghe(row) {
   fields.push({ name: 'Nghề nghiệp', value: fit(C.PROF_ORDER.map((p) => { const st = X.state(u, p); const j = X.jobsOf(u, p); return `**${C.PROFS[p].name}**: ${X.levelName(st.level)} (Lv.${st.level}) · EXP ${fmtNum(st.exp)} · chế ${fmtNum(st.crafts)} (✅${fmtNum(st.successes)}/💥${fmtNum(st.fails)})${j.length ? ` · lò ${j.length}` : ''}`; }), 1000), inline: false });
   const eq = G.equippedOf(u);
   fields.push({ name: `Trang bị đang mặc (${eq.length}/7) · tổng ${G.listOf(u).length} món`, value: fit(eq.map((g) => `${G.name(g)} (${I.qName(g.q)}) bền ${Math.ceil(g.dura)}/${g.dura_max}${g.locked ? ' 🔒' : ''} → ${G.fmtStats(G.statsOf(g))}`), 1000), inline: false });
-  const fx = FX.get(row); fields.push({ name: 'Hiệu ứng tổng V17 (đã chặn trần)', value: fit(Object.entries(fx).filter(([, v]) => v).map(([k, v]) => `${k} ${k === 'ngo' ? v : pc(v)} / trần ${k === 'ngo' ? FX.CAP[k] : pc(FX.CAP[k])}`), 1000), inline: false });
+  const fx = FX.get(row); fields.push({ name: 'Hiệu ứng tổng (đã chặn trần)', value: fit(Object.entries(fx).filter(([, v]) => v).map(([k, v]) => `${k} ${k === 'ngo' ? v : pc(v)} / trần ${k === 'ngo' ? FX.CAP[k] : pc(FX.CAP[k])}`), 1000), inline: false });
   const act = Tr.active(u); fields.push({ name: 'Trận pháp & buff đang chạy', value: fit([...act.personal.map((b) => `🧿 ${b.id} (${I.qName(b.q)}) còn ${fmtT(b.left)}${b.charges ? ` · ${b.charges} lượt` : ''}`), ...(act.sect ? [`🏯 Hộ Tông ${act.sect.id} còn ${fmtT(act.sect.left)}`] : []), ...Dan.activeList(u).map((b) => `💊 ${b.key} còn ${fmtT(b.left)}`)], 1000), inline: false });
   const cnt = {}; for (const x of Inv.list(u)) cnt[x.item.cat] = (cnt[x.item.cat] || 0) + x.qty;
   fields.push({ name: 'Kho vật phẩm theo danh mục (tổng số lượng)', value: fit(Object.entries(cnt).map(([c, n]) => `${I.CATEGORIES[c]?.label || c}: ${fmtNum(n)}`), 1000), inline: false });
   const ld = safe(() => require('./field17').status(u), null);
   fields.push({ name: 'Linh Điền', value: ld && ld.f ? `Cấp ${ld.f.level} · ${ld.plots.length}/${ld.max} ô đang trồng · ${ld.plots.filter((p) => p.ready).length} ô chín` : 'Chưa mở.', inline: false });
-  return { title: '⚒️ Nghề nghiệp, trang bị & hiệu ứng (V17)', description: 'Chỉ đọc — số liệu lấy thẳng từ Inventory Service / fx17.', fields };
+  return { title: '⚒️ Nghề nghiệp, trang bị & hiệu ứng', description: 'Chỉ đọc — số liệu lấy thẳng từ Inventory Service / fx17.', fields };
 }
 const BUILDERS = { ng: tabNghe, tq: tabTongQuan, cs: tabChiSo, tn: tabTaiNguyen, cp: tabCongPhap, cc: tabCanCot, xh: tabXaHoi, tg: tabThoiGian };
 function page(userId, tab = 'tq') {
@@ -189,9 +189,9 @@ function fullText(userId) {
   L.push(`Công/Thủ/Tốc/HP hiệu dụng: ${Cu.effectiveAtk(row)} / ${Cu.effectiveDef(row)} / ${Cu.effectiveSpd(row)} / ${Cu.effectiveMaxHp(row)}`);
   L.push(`Lực chiến: ${Cu.calcLucChien(row)}`);
   L.push(`Hệ số tu vi công pháp: ×${Cu.cpTuMult(row).toFixed(3)}`);
-  try { const t = tabNghe(row); for (const f of t.fields) L.push(`[V17] ${f.name}: ${String(f.value).replace(/\n/g, ' | ')}`); } catch (e) { L.push(`[V17] lỗi: ${e.message}`); }
+  try { const t = tabNghe(row); for (const f of t.fields) L.push(`[Nghề] ${f.name}: ${String(f.value).replace(/\n/g, ' | ')}`); } catch (e) { L.push(`[Nghề] lỗi: ${e.message}`); }
   for (const s of ['atk', 'def', 'spd', 'hp']) L.push(`Nguồn ${s}: ${statBreakdown(row, s).replace(/\*\*/g, '')}`);
-  L.push(`Công pháp V16 (aggregate): ${JSON.stringify(CPX.aggregate(row), (k, v) => (k === 'book' ? { tier: v.tier, name: v.name } : v))}`);
+  L.push(`Công pháp (aggregate): ${JSON.stringify(CPX.aggregate(row), (k, v) => (k === 'book' ? { tier: v.tier, name: v.name } : v))}`);
   L.push(`Talent bundle: ${JSON.stringify(safe(() => T.bundle(row), {}))}`);
   L.push(`Công pháp sở hữu: ${[...Cu.ownedCongphapTiers(row)].sort((a, b) => a - b).map(nameOfTier).join(' | ')}`);
   L.push(`Mảnh bí tịch: ${JSON.stringify(safe(() => C16.allFragCounts(userId), {}))}`);

@@ -1,5 +1,5 @@
 'use strict';
-// V21.6 — benchmark ảnh hưởng cân bằng: (1) F-1/F-2: chế độ cũ (log + Sát Chiêu không hồi) vs mới (hiệu ứng thật + hồi 3); (2) kỹ năng tộc: mỗi tộc vs 5 tộc còn lại (cùng chỉ số, cùng thức tỉnh).
+// benchmark ảnh hưởng cân bằng: (1) F-1/F-2: chế độ cũ (log + Sát Chiêu không hồi) vs mới (hiệu ứng thật + hồi 3); (2) kỹ năng tộc: mỗi tộc vs 5 tộc còn lại (cùng chỉ số, cùng thức tỉnh).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_bfx216_${Date.now()}.db`);
 const D = require('../src/db'); D.initDb();
 const Cu = require('../src/game/cultivator'); const ST = require('../src/game/settings'); const C21 = require('../src/game/combat21'); const RC = require('../src/game/race21');

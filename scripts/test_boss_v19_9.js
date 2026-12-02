@@ -1,5 +1,5 @@
 'use strict';
-// V19.9 — Boss mạnh hơn 10–20 lần (Bí Cảnh Tiên Giới + Boss Thế Giới), thang tăng dần, chỉnh sống trong /quantri, emoji pixel a19_* gắn vào nút/nhật ký.
+// Boss mạnh hơn 10–20 lần (Bí Cảnh Tiên Giới + Boss Thế Giới), thang tăng dần, chỉnh sống trong /quantri, emoji pixel a19_* gắn vào nút/nhật ký.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_boss199_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();

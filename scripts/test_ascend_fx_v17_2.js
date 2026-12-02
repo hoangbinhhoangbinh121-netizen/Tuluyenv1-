@@ -1,5 +1,5 @@
 'use strict';
-// v17.2 — hiệu ứng Phi Thăng Tiên Giới: giao dịch commit đúng, chuỗi cảnh chạy đủ, lỗi gửi ảnh không mất kết quả, đủ file GIF.
+// hiệu ứng Phi Thăng Tiên Giới: giao dịch commit đúng, chuỗi cảnh chạy đủ, lỗi gửi ảnh không mất kết quả, đủ file GIF.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_asc_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();

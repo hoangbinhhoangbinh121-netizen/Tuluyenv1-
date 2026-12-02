@@ -1,5 +1,5 @@
 'use strict';
-/** V20.0 — gắn GIF minh hoạ (túi trữ vật ở Kho Đồ, sách ở Công Pháp) làm ảnh nhỏ của embed đầu tiên. Thiếu file / lỗi → trả nguyên payload (chỉ là phần trình diễn). */
+/** gắn GIF minh hoạ (túi trữ vật ở Kho Đồ, sách ở Công Pháp) làm ảnh nhỏ của embed đầu tiên. Thiếu file / lỗi → trả nguyên payload (chỉ là phần trình diễn). */
 const fs = require('node:fs');
 const path = require('node:path');
 const { AttachmentBuilder } = require('discord.js');

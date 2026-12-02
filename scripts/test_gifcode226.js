@@ -1,5 +1,5 @@
 'use strict';
-// V22.6 — GIFCODE (Admin tự tạo) · Chứng Đạo thành Đế (sổ + thông báo chống trùng) · Rương Tự Chọn Chứng Đạo · mã DEDAO2026 + mã riêng THIENAN2026. Logic thật (SQLite thật; discord.js giả).
+// GIFCODE (Admin tự tạo) · Chứng Đạo thành Đế (sổ + thông báo chống trùng) · Rương Tự Chọn Chứng Đạo · mã DEDAO2026 + mã riêng THIENAN2026. Logic thật (SQLite thật; discord.js giả).
 const os = require('node:os'); const path = require('node:path'); const fs = require('node:fs');
 const tmp = path.join(os.tmpdir(), `tg_t226_${Date.now()}`); fs.mkdirSync(tmp, { recursive: true });
 process.env.TULUYEN_DB_PATH = path.join(tmp, 'tutien.db');

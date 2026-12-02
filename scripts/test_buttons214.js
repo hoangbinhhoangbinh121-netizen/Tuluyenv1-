@@ -1,5 +1,5 @@
 'use strict';
-// V21.4 — STRICT BUTTON TEST (mock): 14 tình huống router (kế hoạch §3.1) + từng nút PvP (§3.3) đi qua kit.routeComponent bằng customId THẬT.
+// STRICT BUTTON TEST (mock): 14 tình huống router (kế hoạch §3.1) + từng nút PvP (§3.3) đi qua kit.routeComponent bằng customId THẬT.
 // Chỉ chứng minh logic của bot với discord.js giả lập — KHÔNG thay thế thử trên Discord thật (§3.4: NOT TESTED).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_btn214_${Date.now()}.db`);
 process.env.TG_STRICT_UI = '1';

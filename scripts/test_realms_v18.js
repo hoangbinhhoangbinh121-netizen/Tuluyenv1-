@@ -1,5 +1,5 @@
 'use strict';
-// V18 — 29 cảnh giới: dữ liệu, tiểu cảnh giới, đột phá liên tiếp, chặn ở Siêu Thoát Viên Mãn, công thức không tràn, emoji + fallback.
+// 29 cảnh giới: dữ liệu, tiểu cảnh giới, đột phá liên tiếp, chặn ở Siêu Thoát Viên Mãn, công thức không tràn, emoji + fallback.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_realm18_${Date.now()}.db`);
 const fs = require('node:fs'); const path = require('node:path'); const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();
@@ -63,7 +63,7 @@ try {
     if (nx === null) break;
     Cu.updateCultivator(901, { tu_vi: R.tuViRequired(row.realm_index, row.stage_index, row.world_tier), cur_hp: 1e12, last_dotpha_fail: 0 });
     const out = DP.doDotpha(901); let after = Cu.getCultivator(901);
-    if (row.realm_index === 18 && row.stage_index === 3) {   // v19.0: Chuẩn Tiên Đế Viên Mãn phải Chứng Đạo (/chungdao) — đột phá thường bị chặn
+    if (row.realm_index === 18 && row.stage_index === 3) {   // Chuẩn Tiên Đế Viên Mãn phải Chứng Đạo (/chungdao) — đột phá thường bị chặn
       ok(/chungdao/.test(String(out)) && after.realm_index === 18 && after.stage_index === 3, 'v19: đột phá thường bị chặn ở Chuẩn Tiên Đế Viên Mãn, chỉ đường /chungdao');
       D.run('UPDATE cultivators SET realm_index = 19, stage_index = 0 WHERE user_id = 901'); after = Cu.getCultivator(901);   // mô phỏng Chứng Đạo thành công
     }
@@ -92,7 +92,7 @@ ok(EM.realmEmoji(99) === EM.realmEmoji(28) && EM.realmEmoji(-3) === EM.realmEmoj
 for (const k of ['so_ky', 'trung_ky', 'hau_ky', 'vien_man']) { ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'emoji', `${k}.png`)) && EM.FALLBACK[k], `emoji ${k}`); }
 ok(EM.stageEmoji(19, 0) && EM.stageEmoji(19, 0) !== EM.stageEmoji(19, 3) && EM.stageEmoji(1, 5) === '' && EM.stageEmoji(0, 0) === '', 'stageEmoji');
 ok(EM.remoteName('canhgioi_14') === 'tg7_canhgioi_14_v18' && EM.remoteName('canhgioi_13') === 'tg7_canhgioi_13' && EM.remoteName('canhgioi_14').length <= 32, 'tên emoji trên Discord');
-// v18.1: emoji 14–28 là tranh người dùng tự vẽ (cắt từ sheet) — phải có nền trong suốt (alpha) và không rỗng
+// emoji 14–28 là tranh người dùng tự vẽ (cắt từ sheet) — phải có nền trong suốt (alpha) và không rỗng
 for (let i = 14; i <= 28; i++) { const png = fs.readFileSync(path.join(__dirname, '..', 'assets', 'emoji', `canhgioi_${i}.png`)); ok(png[25] === 6, `canhgioi_${i}.png phải là RGBA`); ok(png.length > 3000, `canhgioi_${i}.png quá nhỏ`); }
 ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'source', 'canhgioi_sheet_v18_1.png')), 'thiếu sheet gốc canhgioi_sheet_v18_1.png');
 // cố định: realm cấp thấp (0–13) giữ nguyên ảnh? đã có trong git; kiểm tra tên file còn đủ

@@ -94,7 +94,7 @@ function realm(admin, userText, realmText, stageText) {
   if (ri < 0 || ri >= K.REALMS.length || (/^\d+$/.test(f) && ri < 0)) return `❌ Cảnh giới không hợp lệ (0–${K.REALMS.length - 1} hoặc tên). Có: ${K.REALMS.map((r, i) => `${i}=${r.name}`).join(', ')}.`;
   const cnt = K.totalStageCount(ri); let si = int(stageText) - 1; if (!(si >= 0)) si = 0; si = Math.min(si, cnt - 1);
   const want = ri > K.DOKIEP_REALM_IDX ? 2 : ri > K.HOATHAN_REALM_IDX ? 1 : 0; const wt = Math.max(u.row.world_tier, want);
-  const fix = wt >= 2 && !u.row.thiennhanngusuy_passed ? { thiennhanngusuy_passed: 1, ngusuy_stage: 5, ngusuy_started: 1 } : {};   // v19.7: Tiên Giới bắt buộc qua Ngũ Suy → admin đặt Tiên thì coi như đã qua (không cộng thưởng)
+  const fix = wt >= 2 && !u.row.thiennhanngusuy_passed ? { thiennhanngusuy_passed: 1, ngusuy_stage: 5, ngusuy_started: 1 } : {};   // Tiên Giới bắt buộc qua Ngũ Suy → admin đặt Tiên thì coi như đã qua (không cộng thưởng)
   Cu.updateCultivator(u.id, { realm_index: ri, stage_index: si, world_tier: wt, ...fix });
   log(admin, 'dat_canh_gioi', u.id, `${K.REALMS[ri].name} tầng ${si + 1} (thế giới ${wt})`);
   return `🏔️ <@${u.id}> nay ở **${K.REALMS[ri].name}${K.REALMS[ri].stages ? ` · ${K.REALMS[ri].stages[si]}` : ''}**${wt !== u.row.world_tier ? ` — tự nâng thế giới lên bậc ${wt} cho khớp cảnh giới` : ''}. Tu vi hiện có giữ nguyên.`;
@@ -114,7 +114,7 @@ function currency(admin, userText, col, text) {
   log(admin, `dat_${col}`, u.id, `${u.row[col] || 0} → ${nv}`);
   return `💰 ${CUR[col]} của <@${u.id}>: ${fmtNum(u.row[col] || 0)} → **${fmtNum(nv)}**.`;
 }
-/** v19.6: miễn Thiên Nhân Ngũ Suy — cho người chơi vượt cả 5 giai đoạn ngay (đúng như thắng thật: cộng % thuộc tính vĩnh viễn + danh hiệu). Đã vượt rồi thì không cộng lần 2. */
+/** miễn Thiên Nhân Ngũ Suy — cho người chơi vượt cả 5 giai đoạn ngay (đúng như thắng thật: cộng % thuộc tính vĩnh viễn + danh hiệu). Đã vượt rồi thì không cộng lần 2. */
 function ngusuy(admin, userText) {
   const u = resolveUser(userText); if (u.err) return u.err;
   if (u.row.thiennhanngusuy_passed) return `ℹ️ <@${u.id}> đã vượt Thiên Nhân Ngũ Suy rồi — không có gì thay đổi (không cộng thuộc tính lần hai).`;

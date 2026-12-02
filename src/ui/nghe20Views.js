@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — Giao diện tab mới của bảng Nghề Nghiệp: ⛏️ Khai Thác · 🔥 Dị Hỏa · 📋 Đơn Hàng · 📒 Sổ Tay.
+ * Giao diện tab mới của bảng Nghề Nghiệp: ⛏️ Khai Thác · 🔥 Dị Hỏa · 📋 Đơn Hàng · 📒 Sổ Tay.
  * Được ngheViews.render()/handler gọi (nhận bộ dựng chung `H` để không import vòng). Mọi nút là nút TĨNH `ng|uid|act|a|b` (sống sót khởi động lại bot).
  */
 const { E } = require('../game/emoji');
@@ -120,7 +120,7 @@ function viewSt(uid, a, H) {
   return { e, rows };
 }
 
-// ---------------------------------------------------------------- V20.3: Khảm & Thức Tỉnh trang bị
+// ---------------------------------------------------------------- Khảm & Thức Tỉnh trang bị
 function viewGx(uid, a, H) {
   const { E0, cid, btn, rowOf, StringSelectMenuBuilder, optEmoji, ButtonStyle, fit } = H;
   const gs = Gear.listOf(uid).slice(0, 25); const sel = gs.find((g) => String(g.gear_id) === String(a)) || gs[0];
@@ -138,7 +138,7 @@ function viewGx(uid, a, H) {
   return { e, rows };
 }
 
-// ---------------------------------------------------------------- V20.3: Trận — Nâng Phẩm / Thu Hồi / Gia Cố
+// ---------------------------------------------------------------- Trận — Nâng Phẩm / Thu Hồi / Gia Cố
 function viewTr(uid, a, H) {
   const { E0, cid, btn, rowOf, StringSelectMenuBuilder, optEmoji, ButtonStyle, fit } = H;
   const owned = []; for (const id of Object.keys(C.TRANS)) for (let q = 1; q <= 5; q += 1) { const n = Inv.qty(uid, id, q); if (n > 0) owned.push({ id, q, n }); }
@@ -153,7 +153,7 @@ function viewTr(uid, a, H) {
   return { e, rows };
 }
 
-// ---------------------------------------------------------------- V20.3: Linh Điền mở rộng
+// ---------------------------------------------------------------- Linh Điền mở rộng
 function viewFd(uid, a, H) {
   const { E0, cid, btn, rowOf, StringSelectMenuBuilder, optEmoji, ButtonStyle, fit } = H;
   const n = Math.min(10, Math.max(1, Number(a) || 1)); const S = V.stage(n); const L = F20.soil(uid);

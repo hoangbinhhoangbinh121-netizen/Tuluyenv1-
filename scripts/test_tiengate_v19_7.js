@@ -1,5 +1,5 @@
 'use strict';
-// V19.7 — (1) Tiên Giới bắt buộc Thiên Nhân Ngũ Suy + Phi Thăng Tiên Giới (đột phá từ Chân Tiên, Bí Cảnh, Chứng Đạo, sự kiện); (2) Phi Thăng âm thầm.
+// (1) Tiên Giới bắt buộc Thiên Nhân Ngũ Suy + Phi Thăng Tiên Giới (đột phá từ Chân Tiên, Bí Cảnh, Chứng Đạo, sự kiện); (2) Phi Thăng âm thầm.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_gate197_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

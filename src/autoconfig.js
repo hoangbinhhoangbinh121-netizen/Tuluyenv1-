@@ -92,7 +92,7 @@ async function loginCascade({ build, steps, login, isIntentError, warn = console
 }
 
 /**
- * v21.6.1: chạy `attemptFn()` và thử lại khi gặp lỗi MẠNG (isNetwork) — chờ 5·n giây (tối đa 60), tối đa `max` lần; lỗi khác hoặc hết lần ⇒ ném lại.
+ * chạy `attemptFn()` và thử lại khi gặp lỗi MẠNG (isNetwork) — chờ 5·n giây (tối đa 60), tối đa `max` lần; lỗi khác hoặc hết lần ⇒ ném lại.
  * Dùng cho đăng nhập Discord: trước đây lỗi DNS thoáng qua (EAI_AGAIN) làm bot thoát → host khởi động lại → mọi menu/biểu mẫu đang mở báo "hết hạn".
  */
 async function retryOnNetwork(attemptFn, { isNetwork, max = 60, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), warn = console.warn } = {}) {

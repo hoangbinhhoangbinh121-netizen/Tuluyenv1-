@@ -37,13 +37,13 @@ const LEGACY_ALIAS = {
 };
 
 /**
- * v18.0: tên emoji TRÊN DISCORD khác tên file khi tranh của key đã ĐỔI NỘI DUNG (Application Emoji không thay được ảnh, chỉ xoá+tạo lại).
+ * tên emoji TRÊN DISCORD khác tên file khi tranh của key đã ĐỔI NỘI DUNG (Application Emoji không thay được ảnh, chỉ xoá+tạo lại).
  * `tg7_canhgioi_14` cũ trên Discord là vương miện Tiên Đế cũ (nay là canhgioi_19). Cảnh giới 14 mới (Chuẩn Tiên Vương) được tải lên dưới tên
  * `tg7_canhgioi_14_v18` → không bao giờ hiện nhầm tranh cũ, không phải xoá gì trên Discord, chạy lặp vẫn an toàn.
  */
 const REMOTE_REVISION = { canhgioi_14: 'v18' };
 /**
- * v21.6: người chơi/admin vẽ lại 1 emoji (giữ nguyên tên file) ⇒ thêm vào `assets/emoji_revisions.json` dạng {"race_nhan": "b"} (hậu tố 1–6 ký tự a-z0-9).
+ * người chơi/admin vẽ lại 1 emoji (giữ nguyên tên file) ⇒ thêm vào `assets/emoji_revisions.json` dạng {"race_nhan": "b"} (hậu tố 1–6 ký tự a-z0-9).
  * Bot sẽ tải ảnh mới lên với tên `tg7_<key>_<hậu tố>` (không phải xoá gì trên Discord). Đổi hậu tố mỗi lần vẽ lại tiếp (b → c → d…). File hỏng/thiếu = bỏ qua.
  */
 try {
@@ -125,7 +125,7 @@ async function syncPixelEmoji({ budgetMs = 90000 } = {}) {
   } catch (ex) {
     console.warn(`⚠️ Emoji pixel: không đồng bộ được (${ex.message}) — thử bộ nhớ đệm / emoji Unicode dự phòng.`);
     const cache = readCache();
-    for (const k of wanted) if (typeof cache[k] === 'string' && isPixel(cache[k]) && cache[k].includes(`:${remoteName(k)}:`)) resolved[k] = cache[k];   // v18.0: bỏ ID cũ của key đã đổi tranh (canhgioi_14)
+    for (const k of wanted) if (typeof cache[k] === 'string' && isPixel(cache[k]) && cache[k].includes(`:${remoteName(k)}:`)) resolved[k] = cache[k];   // bỏ ID cũ của key đã đổi tranh (canhgioi_14)
     _pending = wanted.filter((k) => !resolved[k]);
   }
   for (const [k, tag] of Object.entries(resolved)) setResolved(k, tag);

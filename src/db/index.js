@@ -155,7 +155,7 @@ const run = (sql, ...p) => withRescue(() => db().prepare(sql).run(...p));
 /** Chạy fn trong 1 transaction (BEGIN IMMEDIATE ... COMMIT / ROLLBACK khi lỗi). */
 let _txDepth = 0;
 function transaction(fn) {
-  // v17: cho phép LỒNG (Inventory Service được gọi từ bên trong transaction của Boss/PvP...): lớp trong chỉ chạy fn, lỗi → lớp ngoài ROLLBACK.
+  // cho phép LỒNG (Inventory Service được gọi từ bên trong transaction của Boss/PvP...): lớp trong chỉ chạy fn, lỗi → lớp ngoài ROLLBACK.
   if (_txDepth > 0) return fn();
   const d = db();
   d.exec('BEGIN IMMEDIATE');
@@ -170,7 +170,7 @@ function transaction(fn) {
   } finally { _txDepth = 0; }
 }
 
-/** v22.5: trước lần đầu thêm cột Đạo Căn vào DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (ALTER ADD COLUMN không phá dữ liệu). */
+/** trước lần đầu thêm cột Đạo Căn vào DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (ALTER ADD COLUMN không phá dữ liệu). */
 function preMigrateBackup(d) {
   try {
     const cols = d.prepare('PRAGMA table_info(cultivators)').all().map((r) => r.name);
@@ -181,10 +181,10 @@ function preMigrateBackup(d) {
     const dest = path.join(dir, `tutien_PRE_V22_5_0_${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}.db`);
     if (fs.existsSync(dest)) fs.unlinkSync(dest);
     d.exec(`VACUUM INTO '${dest.replace(/'/g, "''")}'`);
-    console.log(`🗄️ v22.5: đã sao lưu DB trước khi thêm cột Đạo Căn → ${dest}`);
-  } catch (e) { console.error('⚠️ v22.5: không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm cột, không đổi dữ liệu):', e.message); }
+    console.log(`🗄️ đã sao lưu DB trước khi thêm cột Đạo Căn → ${dest}`);
+  } catch (e) { console.error('⚠️ không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm cột, không đổi dữ liệu):', e.message); }
 }
-/** v22.6: trước lần đầu tạo các bảng V22.6 trên DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (V22.6 chỉ THÊM bảng). */
+/** trước lần đầu tạo các bảng V22.6 trên DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (V22.6 chỉ THÊM bảng). */
 function preMigrateBackup226(d) {
   try {
     if (d.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='gifcodes'").get()) return;
@@ -194,11 +194,11 @@ function preMigrateBackup226(d) {
     const dest = path.join(dir, `tutien_PRE_V22_6_0_${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}.db`);
     if (fs.existsSync(dest)) fs.unlinkSync(dest);
     d.exec(`VACUUM INTO '${dest.replace(/'/g, "''")}'`);
-    console.log(`🗄️ v22.6: đã sao lưu DB trước khi thêm bảng GIFCODE / Đế Giả → ${dest}`);
-  } catch (e) { console.error('⚠️ v22.6: không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm bảng, không đổi dữ liệu):', e.message); }
+    console.log(`🗄️ đã sao lưu DB trước khi thêm bảng GIFCODE / Đế Giả → ${dest}`);
+  } catch (e) { console.error('⚠️ không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm bảng, không đổi dữ liệu):', e.message); }
 }
 
-/** v22.7: trước lần đầu tạo bảng thống kê đột phá trên DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (V22.7 chỉ THÊM bảng). */
+/** trước lần đầu tạo bảng thống kê đột phá trên DB đã có người chơi → sao lưu nhất quán (VACUUM INTO). Lỗi sao lưu chỉ cảnh báo (V22.7 chỉ THÊM bảng). */
 function preMigrateBackup227(d) {
   try {
     if (d.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bt227_log'").get()) return;
@@ -208,8 +208,8 @@ function preMigrateBackup227(d) {
     const dest = path.join(dir, `tutien_PRE_V22_7_0_${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}.db`);
     if (fs.existsSync(dest)) fs.unlinkSync(dest);
     d.exec(`VACUUM INTO '${dest.replace(/'/g, "''")}'`);
-    console.log(`🗄️ v22.7: đã sao lưu DB trước khi thêm bảng thống kê đột phá → ${dest}`);
-  } catch (e) { console.error('⚠️ v22.7: không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm bảng, không đổi dữ liệu):', e.message); }
+    console.log(`🗄️ đã sao lưu DB trước khi thêm bảng thống kê đột phá → ${dest}`);
+  } catch (e) { console.error('⚠️ không sao lưu được trước migration (vẫn tiếp tục — chỉ thêm bảng, không đổi dữ liệu):', e.message); }
 }
 
 /** Tạo bảng thiếu + thêm cột thiếu (an toàn chạy lại nhiều lần). */
@@ -218,7 +218,7 @@ function migrate() {
   for (const sql of CREATE_TABLES) d.exec(sql);
   for (const sql of CREATE_V7) d.exec(sql);
   for (const sql of CREATE_V17) d.exec(sql);
-  for (const sql of CREATE_V19) d.exec(sql);   // v19.0
+  for (const sql of CREATE_V19) d.exec(sql);
   for (const sql of CREATE_V20) d.exec(sql);   // v20.0 (chỉ thêm bảng mới)
   for (const sql of CREATE_V213) d.exec(sql);   // v21.3 (nhật ký trận PvP)
   for (const sql of CREATE_V217) d.exec(sql);   // v21.7 (v217_battle_state, ledger_entries — chỉ thêm bảng)
@@ -226,9 +226,9 @@ function migrate() {
   for (const sql of CREATE_V215) d.exec(sql);   // v21.5 (Chủng Tộc: race_state, race_history — chỉ thêm bảng)
   for (const sql of CREATE_V21) d.exec(sql);   // v21.0 (Cửa Hàng Nguyên Bảo + đơn nạp; chỉ thêm bảng mới)
   for (const sql of CREATE_V225) d.exec(sql);   // v22.5 (talent225_seen — chỉ thêm bảng)
-  preMigrateBackup226(d);                       // v22.6: sao lưu nhất quán TRƯỚC khi tạo bảng GIFCODE / Đế Giả (chỉ khi DB đã có người chơi)
+  preMigrateBackup226(d);                       // sao lưu nhất quán TRƯỚC khi tạo bảng GIFCODE / Đế Giả (chỉ khi DB đã có người chơi)
   for (const sql of CREATE_V226) d.exec(sql);   // v22.6 (gifcodes, gifcode_claims, de226_emperors, chest226_log — chỉ thêm bảng)
-  preMigrateBackup227(d);                       // v22.7: sao lưu nhất quán TRƯỚC khi tạo bảng thống kê đột phá (chỉ khi DB đã có người chơi)
+  preMigrateBackup227(d);                       // sao lưu nhất quán TRƯỚC khi tạo bảng thống kê đột phá (chỉ khi DB đã có người chơi)
   for (const sql of CREATE_V227) d.exec(sql);   // v22.7 (bt227_log, bt227_stats, bt227_ach — chỉ thêm bảng)
   preMigrateBackup(d);
   const ALLCOLS = {};

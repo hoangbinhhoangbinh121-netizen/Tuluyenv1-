@@ -43,7 +43,7 @@ const DACBIET_GROUPS = {
 const rr = (r) => randInt(r[0], r[1]);
 const cpName = (CP, tier) => CP.currentName(tier);
 
-/** v22.4.2: kiểm tra điều kiện vào Bí Cảnh thường (dùng chung cho khám phá tức thì và lớp chiến đấu game/bcFight.js). null = hợp lệ. */
+/** kiểm tra điều kiện vào Bí Cảnh thường (dùng chung cho khám phá tức thì và lớp chiến đấu game/bcFight.js). null = hợp lệ. */
 function checkBicanh(row, tierIdx, { skipCd = false } = {}) {
   const tier = K.BICANH_TIERS[tierIdx]; if (!tier) return '❌ Bí Cảnh không tồn tại.';
   if (row.realm_index < tier.require_realm) return `🔒 **${tier.name}** yêu cầu đạt ${K.REALMS[tier.require_realm].name} trở lên (bí cảnh giới hạn theo tu vi/cảnh giới).`;
@@ -64,7 +64,7 @@ function doBicanh(userId, tierIdx = 0, opts = {}) {
   const realmIdx = row.realm_index;
   const cpBonus = Cu.cpTuMult(row);
   const PF = BAL.paceFactor(row);
-  const lootM = TO.lootMultOf(row);           // v13.6: Thể Chất/Linh Căn tăng thu hoạch tu vi Bí Cảnh (tối đa +30%) — Linh Thạch giữ nguyên
+  const lootM = TO.lootMultOf(row);           // Thể Chất/Linh Căn tăng thu hoạch tu vi Bí Cảnh (tối đa +30%) — Linh Thạch giữ nguyên
   const tuViBase = int(rr(tier.tu_vi_range) * (1 + realmIdx * 0.25) * cpBonus * PF);
   const tuViGain = int(tuViBase * lootM);
   const nlGain = rr(tier.nl_range);
@@ -86,7 +86,7 @@ function doBicanh(userId, tierIdx = 0, opts = {}) {
     const g = randInt(1, 3); const nm = row.manh_ghep_phithang + g; up.manh_ghep_phithang = nm;
     msg += `\n🧩 Nhặt được **${g}** mảnh ghép Phi Thăng Lệnh (${nm}/${K.MANHGHEP_PHITHANG_CAN}, đủ ${K.MANHGHEP_PHITHANG_CAN} thì \`/chephithanglenh\` để chế thành 1 ${E.linhgioilenh}).`;
   }
-  const isHTVM = realmIdx === K.HOATHAN_REALM_IDX && row.stage_index >= K.HOATHAN_VIENMAN_STAGE;   // v13.9: sửa lỗi cũ — Viên Mãn Hóa Thần là tầng 20 (index 19), không phải index 3
+  const isHTVM = realmIdx === K.HOATHAN_REALM_IDX && row.stage_index >= K.HOATHAN_VIENMAN_STAGE;   // sửa lỗi cũ — Viên Mãn Hóa Thần là tầng 20 (index 19), không phải index 3
   const canPhu = isHTVM || row.world_tier > 0; const pc = R.phuCol(row.world_tier);
   if (canPhu && row[pc] < K.PHITHANG_LINH_PHU_CAN && random() < LINHPHU_RATE.thuong) {
     up[pc] = row[pc] + 1;
@@ -114,14 +114,14 @@ function doBicanh(userId, tierIdx = 0, opts = {}) {
       }
     }
   }
-  try { msg += CP16.rollBicanhThuong(userId, row, up, tierIdx); } catch (e) { console.error('⚠️ rơi công pháp Bí Cảnh:', e.message); }   // v16: công pháp Nhân Giới
+  try { msg += CP16.rollBicanhThuong(userId, row, up, tierIdx); } catch (e) { console.error('⚠️ rơi công pháp Bí Cảnh:', e.message); }   // công pháp Nhân Giới
   Cu.updateCultivator(userId, up);
   let mat17 = '';
-  try { const DR = require('./drops17'); mat17 = DR.text(userId, DR.bicanhSource(tierIdx), { extra: lootM - 1 }); if (isBoss) mat17 += DR.text(userId, 'vlc_boss', { extra: lootM - 1 }); } catch (e) { console.error('⚠️ rơi nguyên liệu Bí Cảnh v17:', e.message); }   // v17
-  return msg + mat17 + TO.rollDrops(userId, 'bicanh', lootM) + Pets.onBicanh(userId, PB.SOURCE_IDX.thuong(tierIdx));   // v14.0: Linh Thú — trứng/thú hoang/vật phẩm/EXP
+  try { const DR = require('./drops17'); mat17 = DR.text(userId, DR.bicanhSource(tierIdx), { extra: lootM - 1 }); if (isBoss) mat17 += DR.text(userId, 'vlc_boss', { extra: lootM - 1 }); } catch (e) { console.error('⚠️ rơi nguyên liệu Bí Cảnh:', e.message); }
+  return msg + mat17 + TO.rollDrops(userId, 'bicanh', lootM) + Pets.onBicanh(userId, PB.SOURCE_IDX.thuong(tierIdx));   // Linh Thú — trứng/thú hoang/vật phẩm/EXP
 }
 
-/** v22.4.2: kiểm tra điều kiện (không trừ Vé). null = hợp lệ. */
+/** kiểm tra điều kiện (không trừ Vé). null = hợp lệ. */
 function checkDacBiet(row, userId, group) {
   const g = DACBIET_GROUPS[group]; if (!g) return '❌ Loại Bí Cảnh Đặc Biệt không hợp lệ.';
   const ve = row.ve_bicanh_dac_biet || 0;
@@ -137,7 +137,7 @@ function doBicanhDacBiet(userId, group, opts = {}) {
   const g = DACBIET_GROUPS[group];
   if (!g) return '❌ Loại Bí Cảnh Đặc Biệt không hợp lệ.';
   const ve = row.ve_bicanh_dac_biet || 0;
-  const hasTele = ve <= 0 && require('./tran17').chargesLeft(userId, 'tp_khong_gian') > 0;   // v17: Không Gian Trận Bàn thay vé
+  const hasTele = ve <= 0 && require('./tran17').chargesLeft(userId, 'tp_khong_gian') > 0;   // Không Gian Trận Bàn thay vé
   if (!opts.paid && ve <= 0 && !hasTele) return `❌ Bạn không có ${E.vebicanhdacbiet} Vé Bí Cảnh Đặc Biệt nào — hạ gục Boss Thế Giới (ra đòn kết liễu) để có 10% cơ hội rơi ra.`;
   const ri = row.realm_index;
   if (!(g.min_realm <= ri && ri <= g.max_realm)) return `🔒 **${g.label}** chỉ dành cho người tu luyện từ ${K.REALMS[g.min_realm].name} đến ${K.REALMS[g.max_realm].name}.`;
@@ -159,10 +159,10 @@ function doBicanhDacBiet(userId, group, opts = {}) {
       msg += `\n📜✨ Trong Bí Cảnh Đặc Biệt, bạn cảm ngộ được **[Tầng ${won.tier}] ${cpName(CP, won.tier)}** — đã tự động thêm vào kho công pháp sở hữu, vào menu **Công Pháp** để trang bị miễn phí!`;
     }
   }
-  try { msg += CP16.rollBicanhDacBiet(userId, row, up); } catch (e) { console.error('⚠️ rơi công pháp Bí Cảnh Đặc Biệt:', e.message); }   // v16
+  try { msg += CP16.rollBicanhDacBiet(userId, row, up); } catch (e) { console.error('⚠️ rơi công pháp Bí Cảnh Đặc Biệt:', e.message); }
   Cu.updateCultivator(userId, up);
   let mat17 = '';
-  try { mat17 = require('./drops17').text(userId, group === 'linh_gioi' ? 'bc_linh' : 'bc_nhan', { extra: TO.lootMultOf(row) - 1 }); } catch (e) { console.error('⚠️ rơi nguyên liệu Bí Cảnh ĐB v17:', e.message); }
+  try { mat17 = require('./drops17').text(userId, group === 'linh_gioi' ? 'bc_linh' : 'bc_nhan', { extra: TO.lootMultOf(row) - 1 }); } catch (e) { console.error('⚠️ rơi nguyên liệu Bí Cảnh ĐB:', e.message); }
   return msg + mat17 + TO.rollDrops(userId, 'bicanh', TO.lootMultOf(row) * 2) + Pets.onBicanh(userId, PB.SOURCE_IDX.dacbiet());   // Bí Cảnh Đặc Biệt: cơ duyên gấp đôi
 }
 
@@ -194,7 +194,7 @@ function loadLinhgioiProgress(row) {
   return out;
 }
 
-/** v22.4.2: kiểm tra điều kiện vào Bí Cảnh Linh Giới. null = hợp lệ. */
+/** kiểm tra điều kiện vào Bí Cảnh Linh Giới. null = hợp lệ. */
 function checkLinhgioi(row, subKey, { skipCd = false } = {}) {
   if (row.world_tier < 1) return '🔒 Hệ Thống Bí Cảnh Linh Giới chỉ mở sau khi **Phi Thăng Linh Giới**. Hãy hoàn thành Phi Thăng trước.';
   const entry = allLinhgioiSubtiers().find((e) => e.sub_key === subKey);
@@ -274,9 +274,9 @@ function doBicanhLinhgioi(userId, subKey, opts = {}) {
     tc = `\n${E.bicanh} Bí Cảnh Thượng Cổ: đã hoàn thành **${n}/${BICANH_THUONGCO_CAN}** lần (điều kiện Phi Thăng Tiên Giới).`;
   }
   let cpDrop = '';
-  try { cpDrop = CP16.rollBicanhLinhgioi(userId, row, up, chain.key); } catch (e) { console.error('⚠️ rơi công pháp Bí Cảnh Linh Giới:', e.message); }   // v16
+  try { cpDrop = CP16.rollBicanhLinhgioi(userId, row, up, chain.key); } catch (e) { console.error('⚠️ rơi công pháp Bí Cảnh Linh Giới:', e.message); }
   let mat17 = '';
-  try { const DR = require('./drops17'); mat17 = DR.text(userId, `chain_${chain.key}`, { extra: require('./talentOps').lootMultOf(row) - 1 }); if (bossNote) mat17 += DR.text(userId, 'chain_dokiep_boss'); } catch (e) { console.error('⚠️ rơi nguyên liệu Bí Cảnh Linh Giới v17:', e.message); }
+  try { const DR = require('./drops17'); mat17 = DR.text(userId, `chain_${chain.key}`, { extra: require('./talentOps').lootMultOf(row) - 1 }); if (bossNote) mat17 += DR.text(userId, 'chain_dokiep_boss'); } catch (e) { console.error('⚠️ rơi nguyên liệu Bí Cảnh Linh Giới:', e.message); }
   Cu.updateCultivator(userId, up);
   return `${E.bicanhlinhgioi} ${opts.paid ? '🏆 Chiến thắng! ' : ''}Khám phá **${subName}** (${chain.name}): nhận ${loot.join(', ')}.${bossNote}${ach}${tc}${cpDrop}${mat17}${allDone}${Pets.onBicanh(userId, PB.SOURCE_IDX.linhgioi[chain.key] || 6)}`;
 }

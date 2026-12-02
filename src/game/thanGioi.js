@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.4.3 — Thần Giới CHƯA xây xong: tự hạ mọi người đang ở bậc thế giới > mức đang mở (mặc định Tiên Giới = 2) xuống Tiên Giới.
+ * Thần Giới CHƯA xây xong: tự hạ mọi người đang ở bậc thế giới > mức đang mở (mặc định Tiên Giới = 2) xuống Tiên Giới.
  *  - Chỉ đổi `world_tier` (và gỡ danh hiệu có chữ "Thần Giới"). Cảnh giới, tu vi, vật phẩm, công pháp… giữ nguyên 100%.
  *  - Sao lưu nhất quán (VACUUM INTO) trước khi sửa; danh sách người bị hạ lưu trong bot_flags `v2243_thangioi_demoted` để khôi phục khi Thần Giới mở.
  *  - Chạy mỗi lần khởi động (idempotent: không còn ai ở Thần Giới thì không làm gì, không sao lưu).

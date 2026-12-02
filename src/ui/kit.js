@@ -75,7 +75,7 @@ class View {
     s.addOptions(options.slice(0, 25).map((o) => {
       const opt = { label: String(o.label).slice(0, 100), value: String(o.value) };
       if (o.description) opt.description = String(o.description).slice(0, 100);
-      const em0 = toComponentEmoji(o.emoji); const em = typeof em0 === 'string' ? { name: em0 } : em0; if (em) opt.emoji = em;   // select option: emoji PHẢI là object (v16.7)
+      const em0 = toComponentEmoji(o.emoji); const em = typeof em0 === 'string' ? { name: em0 } : em0; if (em) opt.emoji = em;   // select option: emoji PHẢI là object
       if (o.default) opt.default = true;
       return opt;
     }));
@@ -96,7 +96,7 @@ class View {
       rows.get(it.row).push(it.builder);
     }
     const out = [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, arr]) => new ActionRowBuilder().addComponents(...arr));
-    require('./validate').check({ components: out }, `View ${this.id}`);   // v21.4: custom_id trùng / quá hàng / quá nút → báo ngay (strict trong test)
+    require('./validate').check({ components: out }, `View ${this.id}`);   // custom_id trùng / quá hàng / quá nút → báo ngay (strict trong test)
     return out;
   }
   disableAll() { for (const it of this.items) it.builder.setDisabled(true); }
@@ -124,7 +124,7 @@ async function routeComponent(interaction) {
     return true;
   }
   const item = view.find(cid.slice(idx + 1));
-  if (!item) { await safeReply(interaction, { content: '⌛ Nút này không còn hiệu lực — hãy mở lại menu.', flags: EPHEMERAL }); return true; }   // v21.4: trước đây im lặng → Discord hiện "ứng dụng không phản hồi"
+  if (!item) { await safeReply(interaction, { content: '⌛ Nút này không còn hiệu lực — hãy mở lại menu.', flags: EPHEMERAL }); return true; }   // trước đây im lặng → Discord hiện "ứng dụng không phản hồi"
   if (view.checkOwner && view.ownerId !== null && String(interaction.user.id) !== view.ownerId) {
     await safeReply(interaction, { content: '❌ Đây không phải menu của bạn — hãy gõ `/tutien` để mở menu riêng của mình.', flags: EPHEMERAL });
     return true;
@@ -153,7 +153,7 @@ async function safeReply(interaction, payload) {
   } catch (e) { return null; }
 }
 
-/** v21.6.1: mốc khởi động của tiến trình bot + câu giải thích vì sao menu/biểu mẫu cũ "hết hạn" (menu nằm trong bộ nhớ ⇒ khởi động lại là mất). */
+/** mốc khởi động của tiến trình bot + câu giải thích vì sao menu/biểu mẫu cũ "hết hạn" (menu nằm trong bộ nhớ ⇒ khởi động lại là mất). */
 const BOOT_AT = require('../instance').BOOT_AT;
 const restartedRecently = () => process.uptime() < 3 * 3600;
 const whyGone = () => (restartedRecently() ? `bot vừa khởi động lại <t:${BOOT_AT}:R>` : 'menu quá cũ (tối đa 15 phút không bấm) hoặc bot đã khởi động lại');
@@ -168,7 +168,7 @@ function showModal(interaction, { title, fields, onSubmit }) {
       .setStyle(f.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
       .setRequired(f.required !== false).setMaxLength(f.maxLength || 400);
     if (f.placeholder) ti.setPlaceholder(String(f.placeholder).slice(0, 100)); // placeholder rỗng bị Discord từ chối
-    if (f.value) ti.setValue(String(f.value).slice(0, f.maxLength || 400));   // v22.6: điền sẵn (form sửa GIFCODE)
+    if (f.value) ti.setValue(String(f.value).slice(0, f.maxLength || 400));   // điền sẵn (form sửa GIFCODE)
     m.addComponents(new ActionRowBuilder().addComponents(ti));
   }
   modals.set(id, { handler: onSubmit, owner: String(interaction.user.id), exp: Date.now() + 15 * 60 * 1000 });
@@ -184,7 +184,7 @@ function buildModal(customId, title, fields) {
       .setStyle(f.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
       .setRequired(f.required !== false).setMaxLength(f.maxLength || 400);
     if (f.placeholder) ti.setPlaceholder(String(f.placeholder).slice(0, 100));
-    if (f.value) ti.setValue(String(f.value).slice(0, f.maxLength || 400));   // v22.6: điền sẵn (form sửa GIFCODE)
+    if (f.value) ti.setValue(String(f.value).slice(0, f.maxLength || 400));   // điền sẵn (form sửa GIFCODE)
     m.addComponents(new ActionRowBuilder().addComponents(ti));
   }
   return m;

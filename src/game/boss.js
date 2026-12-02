@@ -31,7 +31,7 @@ const BOSS_TIERS = [
   { name: 'Thôn Thiên Mãng', realm: 'Hợp Thể' }, { name: 'Hỗn Độn Hung Thú', realm: 'Đại Thừa' },
   { name: 'Thiên Cổ Chân Long', realm: 'Độ Kiếp' }, { name: 'Hư Không Cự Thú', realm: 'Chân Tiên' },
   { name: 'Thái Cổ Ma Thần', realm: 'Kim Tiên' },
-  // v19.0 — Sự kiện thế giới: 10 = Đế Cảnh Xuất Thế (Boss Đế Cấp, toàn server từ Chân Tiên, tối đa 60 người); 11 = Siêu Thoát Chi Môn (từ Đại Đạo Chí Tôn, tối đa 25 người, có bảng thành tích riêng)
+  // Sự kiện thế giới: 10 = Đế Cảnh Xuất Thế (Boss Đế Cấp, toàn server từ Chân Tiên, tối đa 60 người); 11 = Siêu Thoát Chi Môn (từ Đại Đạo Chí Tôn, tối đa 25 người, có bảng thành tích riêng)
   { name: 'Đế Cảnh Hỗn Độn Thần Ma', realm: 'Tiên Đế', minRealm: 10, cap: 60, ev: 'dicanh' },
   { name: 'Hư Vô Siêu Thoát Chủ', realm: 'Siêu Thoát', minRealm: 26, cap: 25, ev: 'sieuthoat' },
 ];
@@ -44,9 +44,9 @@ const getAliveBoss = (guildId) => D.get("SELECT * FROM wb7_boss WHERE guild_id =
 function suggestedHp(capdo) {
   const rows = D.all('SELECT * FROM cultivators ORDER BY atk DESC LIMIT 10');
   const avg = rows.length ? rows.reduce((s, r) => s + Cu.effectiveAtk(r), 0) / rows.length : 100;
-  const exp = Math.min(capdo, 9) - 1; const over = Math.max(0, capdo - 9);   // v19: cấp Đế Cảnh / Siêu Thoát không tăng theo lũy thừa nữa, chỉ +60% mỗi cấp
-  const tierBoost = 1 + 0.5 * Math.max(0, capdo - 7);   // v19.9: Boss cấp Tiên (cấp 8+) tăng thêm +50% mỗi cấp → cấp cao luôn trâu hơn cấp thấp
-  return Math.max(20000, int(avg * 150 * (1.8 ** exp) * (1 + 0.6 * over) * tierBoost * (K.WB_HP_MULT || 1)));   // v19.9: ×WB_HP_MULT (mặc định 15)
+  const exp = Math.min(capdo, 9) - 1; const over = Math.max(0, capdo - 9);   // cấp Đế Cảnh / Siêu Thoát không tăng theo lũy thừa nữa, chỉ +60% mỗi cấp
+  const tierBoost = 1 + 0.5 * Math.max(0, capdo - 7);   // Boss cấp Tiên (cấp 8+) tăng thêm +50% mỗi cấp → cấp cao luôn trâu hơn cấp thấp
+  return Math.max(20000, int(avg * 150 * (1.8 ** exp) * (1 + 0.6 * over) * tierBoost * (K.WB_HP_MULT || 1)));   // ×WB_HP_MULT (mặc định 15)
 }
 
 function summon({ guildId, channelId, by, capdo = 1, hp = null, minutes = DEFAULT_MINUTES }) {
@@ -97,7 +97,7 @@ function attack(guildId, userId, action = 'atk') {
       const heal = int(maxHp * 0.06); const mpGain = 10;
       curHp = Math.min(maxHp, curHp + heal);
       let kernelLines = [];
-      if (KN.on('boss')) { const L0 = KN.memGet(`boss:${boss.boss_id}:${userId}`, () => KN.open('boss', row, { name: boss.name, ctrlImmune: true })); const bk0 = KN.begin(L0, maxHp); curHp = Math.max(1, curHp - bk0.dotA); kernelLines = bk0.lines; KN.end(L0); }   // v22.0: hiệu ứng theo thời gian vẫn chạy khi điều tức
+      if (KN.on('boss')) { const L0 = KN.memGet(`boss:${boss.boss_id}:${userId}`, () => KN.open('boss', row, { name: boss.name, ctrlImmune: true })); const bk0 = KN.begin(L0, maxHp); curHp = Math.max(1, curHp - bk0.dotA); kernelLines = bk0.lines; KN.end(L0); }   // hiệu ứng theo thời gian vẫn chạy khi điều tức
       const mp = Math.min(100, mp0 + mpGain);
       Cu.updateCultivator(userId, { cur_hp: curHp, linh_luc: mp, last_hp_regen: now() });
       D.run('INSERT INTO wb7_damage (boss_id, user_id, damage, hits, last_hit) VALUES (?,?,0,0,?) ON CONFLICT(boss_id, user_id) DO UPDATE SET last_hit = excluded.last_hit', boss.boss_id, userId, t);
@@ -113,7 +113,7 @@ function attack(guildId, userId, action = 'atk') {
       if (mp < SKILL_COST) return { ok: false, code: 'E009', error: `Không đủ Linh Lực để thi triển Thần Thông (cần ${SKILL_COST}%, hiện có ${mp}%).`, boss };
       mp -= SKILL_COST; mult = 2; crit = random() < 0.15; if (crit) mult *= 1.5;
     }
-    let dmg = Math.max(1, int((Cu.effectiveAtk(row) * randUniform(0.8, 1.3) + row.realm_index * 5) * mult * T.bossElemMult(row, boss.tier) * (1 + require('./cpfx').bossBonus(row))));   // v16: công pháp mới tăng sát thương lên Boss   // v13.6: tương khắc hành linh căn ↔ nguyên tố Boss (±5%)
+    let dmg = Math.max(1, int((Cu.effectiveAtk(row) * randUniform(0.8, 1.3) + row.realm_index * 5) * mult * T.bossElemMult(row, boss.tier) * (1 + require('./cpfx').bossBonus(row))));   // công pháp mới tăng sát thương lên Boss   // v13.6: tương khắc hành linh căn ↔ nguyên tố Boss (±5%)
     // ---- v22.0 Combat Kernel (chỉ khi `kernel_boss = kernel`): hiệu ứng theo hiệp + kỹ năng tộc tự phát. Mặc định legacy = không chạm gì.
     let L = null; let kernelLines = []; let kDot = 0; let kDodged = false;
     if (KN.on('boss')) {
@@ -141,16 +141,16 @@ function attack(guildId, userId, action = 'atk') {
     // Phản đòn (không có khi vừa kết liễu)
     let counter = 0; let v17cut = 0;
     if (!killed) {
-      counter = int(maxHp * randUniform(0.04, 0.09) * (1 + 0.15 * (boss.tier - 1)) * (K.WB_ATK_MULT || 1));   // v19.9: ×WB_ATK_MULT (mặc định 2,5); đòn phản vẫn không bao giờ giết hẳn (còn tối thiểu 1 HP)
-      // v17: giảm phản đòn — giảm sát thương (dr) + giảm đòn Boss (bossDr: Phong Ấn / Trấn Hồn Linh) + kháng nguyên tố của Boss (Đan Hàn Ngọc/Liệt Dương). Tổng tối đa 60%.
+      counter = int(maxHp * randUniform(0.04, 0.09) * (1 + 0.15 * (boss.tier - 1)) * (K.WB_ATK_MULT || 1));   // ×WB_ATK_MULT (mặc định 2,5); đòn phản vẫn không bao giờ giết hẳn (còn tối thiểu 1 HP)
+      // giảm phản đòn — giảm sát thương (dr) + giảm đòn Boss (bossDr: Phong Ấn / Trấn Hồn Linh) + kháng nguyên tố của Boss (Đan Hàn Ngọc/Liệt Dương). Tổng tối đa 60%.
       try {
         const FXb = require('./fx17'); const fx = FXb.get(row0); const el = T.bossElement(boss.tier);
         const res = el === 'Hỏa' ? fx.res_hoa : (el === 'Băng' || el === 'Thủy') ? fx.res_han : 0;
         const cut = Math.min(0.60, fx.dr + fx.bossDr + res);
         if (cut > 0) { counter = Math.max(1, int(counter * (1 - cut))); v17cut = cut; }
         if (FXb.activeBuff(userId, 'tran:tp_phong_an')) require('./tran17').consumeSeal(userId);
-      } catch (e) { console.warn('⚠️ hook v17 Boss:', e.message); }
-      if (L) {                                                             // v22.0: Hộ Thể / Suy Nhược lên Boss / Linh Thân (né) — chỉ phần trong trận
+      } catch (e) { console.warn('⚠️ hook Boss:', e.message); }
+      if (L) {                                                             // Hộ Thể / Suy Nhược lên Boss / Linh Thân (né) — chỉ phần trong trận
         counter = Math.max(0, int(counter * KN.takeMult(L) * KN.foeOutMult(L)));
         if (counter > 0 && random() < KN.dodgeChance(L)) { counter = 0; kDodged = true; kernelLines.push(`🌬️ Bạn né được đòn phản công của ${boss.name}.`); }
       }
@@ -165,7 +165,7 @@ function attack(guildId, userId, action = 'atk') {
 
 /** Chốt boss: chia thưởng + đóng sổ. reason: 'killed' | 'escaped' | 'cancelled'. */
 function finish(bossId, reason, killerId = null) {
-  KN.memDrop(`boss:${bossId}:`);      // v22.0: bỏ trạng thái hiệu ứng trong bộ nhớ
+  KN.memDrop(`boss:${bossId}:`);      // bỏ trạng thái hiệu ứng trong bộ nhớ
   return D.transaction(() => {
     const boss = getBossById(bossId);
     if (!boss || boss.status !== 'alive') return null;
@@ -186,15 +186,15 @@ function finish(bossId, reason, killerId = null) {
       const thach = int(required * 0.2 * tierMult * weight);
       if (idx === 0 && reason === 'killed') tuVi = int(tuVi * 1.1); // MVP sát thương cao nhất
       Cu.updateCultivator(c.user_id, { tu_vi: crow.tu_vi + tuVi, linh_thach: crow.linh_thach + thach });
-      LG.noteOnce(c.user_id, thach, { reason: reason === 'killed' ? 'thưởng Boss' : 'thưởng Boss (thoát)', ref: `boss ${bossId}`, key: `boss:${bossId}:${c.user_id}` });   // v22.1
+      LG.noteOnce(c.user_id, thach, { reason: reason === 'killed' ? 'thưởng Boss' : 'thưởng Boss (thoát)', ref: `boss ${bossId}`, key: `boss:${bossId}:${c.user_id}` });
       out.contributors.push({ user_id: c.user_id, damage: c.damage, hits: c.hits, share, tuVi, linhThach: thach, rank: idx + 1 });
-      // v13.6: Thiên Bảo / Truyền Thừa rơi cho người có đóng góp từ 2% sát thương trở lên khi Boss bị hạ
+      // Thiên Bảo / Truyền Thừa rơi cho người có đóng góp từ 2% sát thương trở lên khi Boss bị hạ
       if (reason === 'killed' && share >= 0.02) {
         const dr = TO.rollDropItems(c.user_id, 'boss', TO.lootMultOf(crow));
         if (dr.text) out.drops.push({ user_id: c.user_id, kind: 'talent', text: `nhận ${dr.text} từ xác Boss!` });
         TO.addProg(c.user_id, { lc: 5, tc: 2 });
-        try { const dr17 = require('./drops17').roll(c.user_id, require('./drops17').bossSource(boss.tier), { extra: TO.lootMultOf(crow) - 1 }); if (dr17.text) out.drops.push({ user_id: c.user_id, kind: 'mat17', text: dr17.text.replace(/^\n🎁 Thu được: /, 'thu được ').replace(/\.$/, ' từ xác Boss!') }); } catch (e) { console.error('⚠️ rơi nguyên liệu Boss v17:', e.message); }
-        try { for (const text of require('./congphapV16').rollBossContrib(c.user_id, crow, boss.tier)) out.drops.push({ user_id: c.user_id, kind: 'frag', text }); } catch (e) { console.error('⚠️ rơi mảnh bí tịch Boss:', e.message); }   // v16
+        try { const dr17 = require('./drops17').roll(c.user_id, require('./drops17').bossSource(boss.tier), { extra: TO.lootMultOf(crow) - 1 }); if (dr17.text) out.drops.push({ user_id: c.user_id, kind: 'mat17', text: dr17.text.replace(/^\n🎁 Thu được: /, 'thu được ').replace(/\.$/, ' từ xác Boss!') }); } catch (e) { console.error('⚠️ rơi nguyên liệu Boss:', e.message); }
+        try { for (const text of require('./congphapV16').rollBossContrib(c.user_id, crow, boss.tier)) out.drops.push({ user_id: c.user_id, kind: 'frag', text }); } catch (e) { console.error('⚠️ rơi mảnh bí tịch Boss:', e.message); }
       }
     }
     // Phần thưởng đặc biệt cho người kết liễu (giữ nguyên luật cũ: công pháp độc quyền 0,5% + thưởng đặc biệt 10%)
@@ -207,7 +207,7 @@ function finish(bossId, reason, killerId = null) {
           Cu.updateCultivator(killerId, { cong_phap_owned: [...owned].sort((a, b) => a - b).join(',') });
           out.drops.push({ user_id: killerId, kind: 'congphap', text: `cảm ngộ **[Tầng ${K.BOSS_CONGPHAP_DROP_TIER}] ${CP.currentName(K.BOSS_CONGPHAP_DROP_TIER)}** — công pháp độc quyền của Boss Thế Giới!` });
         }
-        try {   // v16: công pháp độc quyền mới của Boss Thế Giới (tỉ lệ riêng, cấp cao hơn mới rơi quyển cao cấp)
+        try {   // công pháp độc quyền mới của Boss Thế Giới (tỉ lệ riêng, cấp cao hơn mới rơi quyển cao cấp)
           const k0 = Cu.getCultivator(killerId); const upk = {};
           const got = require('./congphapV16').rollBossKiller(killerId, k0, upk, boss.tier);
           if (upk.cong_phap_owned !== undefined) { Cu.updateCultivator(killerId, upk); for (const text of got) out.drops.push({ user_id: killerId, kind: 'congphap', text }); }
@@ -224,7 +224,7 @@ function finish(bossId, reason, killerId = null) {
         }
       }
     }
-    try { require('./event19').bossRewards(boss, out, reason, killerId); } catch (e) { console.error('⚠️ thưởng Boss sự kiện V19:', e.message); }
+    try { require('./event19').bossRewards(boss, out, reason, killerId); } catch (e) { console.error('⚠️ thưởng Boss sự kiện:', e.message); }
     return out;
   });
 }

@@ -11,7 +11,7 @@ const t0 = () => Math.floor(Date.now() / 1000);
 
 (async () => {
   // ---- cấu hình ----
-  assert.strictEqual(BAL.B.TREO_MAX_HOURS, 0, 'không còn giới hạn 4h'); assert.strictEqual(BAL.B.TREO_EFFICIENCY, 0.10);   // v15: 10% tay, KHÔNG nhân đôi
+  assert.strictEqual(BAL.B.TREO_MAX_HOURS, 0, 'không còn giới hạn 4h'); assert.strictEqual(BAL.B.TREO_EFFICIENCY, 0.10);   // 10% tay, KHÔNG nhân đôi
   assert.ok(F.registry.has('treoquan') && F.registry.has('xuatquan') && F.registry.has('baotri'));
   assert.ok(!(F.registry.get('treoquan').options || []).length, '/treoquan không còn đối số xuất quan');
   assert.ok(F.registry.get('baotri').anyAdmin && F.registry.get('baotri').maintenanceExempt);

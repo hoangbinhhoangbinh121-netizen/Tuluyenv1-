@@ -1,5 +1,5 @@
 'use strict';
-// V22.4.2 — hướng dẫn: mọi lệnh đã đăng ký đều có trong /huongdan; embed từng nhóm không vượt giới hạn Discord.
+// hướng dẫn: mọi lệnh đã đăng ký đều có trong /huongdan; embed từng nhóm không vượt giới hạn Discord.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_gd_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 require('../src/db').initDb(); let n = 0; const ok = (c, m) => { assert.ok(c, m); n += 1; };

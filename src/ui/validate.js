@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.4 — Kiểm tra payload Discord TRƯỚC khi gửi (giới hạn thật của Discord API), để lỗi kiểu "custom_id trùng" không còn lọt lên Discord rồi
+ * Kiểm tra payload Discord TRƯỚC khi gửi (giới hạn thật của Discord API), để lỗi kiểu "custom_id trùng" không còn lọt lên Discord rồi
  * làm cả tin nhắn bị từ chối (50035) — nguyên nhân thật của lỗi "Bí Cảnh không lập được đội" (nút Rời Đội & Hủy Phòng trùng custom_id).
  *   • Runtime: skin.normalizePayload gọi validatePayload → ghi log lỗi rõ ràng (không chặn gửi).
  *   • Test: đặt TG_STRICT_UI=1 → ném lỗi ngay, nên MỌI test hiện có đều thành test kiểm tra component.

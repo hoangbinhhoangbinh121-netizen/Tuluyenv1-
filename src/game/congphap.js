@@ -53,7 +53,7 @@ function pvpActionListFor(row) {
   const tier = Cu.equippedCongphapTier(row);
   if (tier <= 0) return [ATTACK_NORMAL];
   const nb = D16.BY_TIER.get(tier);
-  if (nb) return [ATTACK_NORMAL, ...nb.skills.map((s) => s.name)];      // v16: 4 chiêu CỐ ĐỊNH của công pháp mới (có hiệu ứng thật — xem game/cpfx.js)
+  if (nb) return [ATTACK_NORMAL, ...nb.skills.map((s) => s.name)];      // 4 chiêu CỐ ĐỊNH của công pháp mới (có hiệu ứng thật — xem game/cpfx.js)
   let skills = getLockedSkills(tier);
   if (!skills) skills = K._SKILL_NAME_PREFIX.slice(0, 4).map((p, i) => `${p} ${K._SKILL_NAME_SUFFIX[i]}`);
   return [ATTACK_NORMAL, ...skills];
@@ -135,7 +135,7 @@ function recomputeEquippedCongphap(userId) {
   let tb = 0; let buff = 0; let debuff = 0; const names = [];
   for (const tier of tiers) {
     const nb = D16.BY_TIER.get(tier);
-    if (nb) {          // v16: công pháp mới KHÔNG cộng vào cong_phap_bonus (hiệu ứng tính riêng ở cpfx.js) — chỉ buff/debuff đấu pháp dùng chung cột cũ
+    if (nb) {          // công pháp mới KHÔNG cộng vào cong_phap_bonus (hiệu ứng tính riêng ở cpfx.js) — chỉ buff/debuff đấu pháp dùng chung cột cũ
       const lvl = Math.min(D16.MAX_LEVEL, levels[tier] || 0);
       buff += CPX.pvpBuffAt(nb, lvl); debuff += CPX.pvpDebuffAt(nb, lvl);
       names.push(`[${tier}] ${nb.name}${lvl ? ` (Cấp ${lvl})` : ''}`);

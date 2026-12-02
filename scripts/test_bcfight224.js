@@ -1,5 +1,5 @@
 'use strict';
-// V22.4.2 — Bí Cảnh Nhân/Linh Giới = trận chiến thật trên lõi Tiên Giới + AI quái/Boss chung (combatAI).
+// Bí Cảnh Nhân/Linh Giới = trận chiến thật trên lõi Tiên Giới + AI quái/Boss chung (combatAI).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_bcf224_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path'); const cp = require('node:child_process');
 const D = require('../src/db'); D.initDb();

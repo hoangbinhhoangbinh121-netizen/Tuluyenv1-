@@ -7,7 +7,7 @@ const D = require('./db');
 const AUTO_BACKUP_HOURS = Number(process.env.AUTO_BACKUP_HOURS || 6);   // 0 = tắt
 
 function startBackground(client) {
-  // v14.5: giám sát độ trễ vòng lặp sự kiện. Nếu bị chặn >1 giây (VACUUM backup, truy vấn nặng, host quá tải) → cảnh báo kèm số liệu,
+  // giám sát độ trễ vòng lặp sự kiện. Nếu bị chặn >1 giây (VACUUM backup, truy vấn nặng, host quá tải) → cảnh báo kèm số liệu,
   // giúp biết vì sao lượt bấm hết hạn (lỗi 10062). Chỉ cảnh báo tối đa 1 lần / 30 giây.
   { let last = Date.now(); let lastWarn = 0;
     setInterval(() => { const now = Date.now(); const lag = now - last - 500; last = now;
@@ -16,7 +16,7 @@ function startBackground(client) {
 
   // Một Ngày Đại Phú: kiểm tra mở/khoá event + cập nhật giá theo chu kỳ.
   const DP = require('./game/daiphu');
-  const MT = require('./game/maintenance');   // v14.2: bảo trì toàn bot → các vòng nền làm đổi dữ liệu game tạm dừng
+  const MT = require('./game/maintenance');   // bảo trì toàn bot → các vòng nền làm đổi dữ liệu game tạm dừng
   const guard = (name, fn) => () => { if (MT.isOn()) return; try { fn(); } catch (e) { console.error(`⚠️ ${name} lỗi:`, e.message); } };
   setInterval(guard('daiphu_state', DP.stateTick), DP.STATE_CHECK * 1000).unref();
   setInterval(guard('daiphu_market', DP.marketTick), DP.MARKET_CYCLE * 1000).unref();
@@ -24,7 +24,7 @@ function startBackground(client) {
   const TQ = require('./game/treoquan');
   setInterval(guard('treo_sweep', () => TQ.sweepExpired()), 60 * 1000).unref();
   guard('treo_sweep', () => TQ.sweepExpired())();
-  // v22.4.3: tự nhận thành phẩm nghề (đan/khí/trận…) khi lò xong — kho + EXP được cộng ngay, không cần bấm "Nhận".
+  // tự nhận thành phẩm nghề (đan/khí/trận…) khi lò xong — kho + EXP được cộng ngay, không cần bấm "Nhận".
   { const X = require('./game/craft17'); setInterval(guard('craft_autoclaim', () => X.autoClaimReady()), 20 * 1000).unref(); }
   // Vòng chấm điểm Tông Môn Chiến — mỗi 10 giây cho mọi trận đang active.
   const W = require('./game/sectwar'); const SV = require('./ui/sectWarViews');
@@ -36,7 +36,7 @@ function startBackground(client) {
   // Boss Thế Giới v7: hết hạn → trốn thoát + làm mới bảng đếm lùi.
   const BV = require('./ui/bossViews');
   setInterval(() => { if (MT.isOn()) return; BV.tick(client).catch((e) => console.error('⚠️ boss_tick lỗi:', e.message)); }, 15000).unref();
-  // v19.0: sự kiện thế giới (Dị Biến / Truyền Thừa / Đế Cảnh / Siêu Thoát) + dọn Bí Cảnh Tiên Giới treo — mỗi 60 giây.
+  // sự kiện thế giới (Dị Biến / Truyền Thừa / Đế Cảnh / Siêu Thoát) + dọn Bí Cảnh Tiên Giới treo — mỗi 60 giây.
   const EVV = require('./ui/event19Views');
   setInterval(() => { if (MT.isOn()) return; EVV.tick(client).catch((e) => console.error('⚠️ ev19_tick lỗi:', e.message)); }, 60000).unref();
   // Xoay vòng tên/mô tả Công Pháp + Đan Dược mỗi 5 phút (Gemini, có fallback local).

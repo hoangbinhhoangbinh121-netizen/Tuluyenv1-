@@ -21,7 +21,7 @@ function formatOffer(offer) {
   const w = sideParts(offer.want_linh_thach, offer.want_dan_duoc, parseJ(offer.items_want));
   return `🎁 Gửi đi: ${g.length ? g.join(' + ') : '(không có gì)'}\n🙏 Muốn nhận: ${w.length ? w.join(' + ') : '(không có gì)'}`;
 }
-/** v16.7: đã LOẠI BỎ việc đổi Linh Căn / Thể Chất giữa người chơi (chỉ còn Linh Thạch + Đan Dược). */
+/** đã LOẠI BỎ việc đổi Linh Căn / Thể Chất giữa người chơi (chỉ còn Linh Thạch + Đan Dược). */
 const MSG_NO_TALENT_TRADE = '🚫 Đã **loại bỏ** việc giao dịch / đổi **Linh Căn** và **Thể Chất** giữa người chơi. Giao Dịch chỉ còn Linh Thạch và Đan Dược.';
 
 /** → 'ok' hoặc chuỗi lỗi */

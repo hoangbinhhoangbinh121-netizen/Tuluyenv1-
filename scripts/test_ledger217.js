@@ -1,5 +1,5 @@
 'use strict';
-// V21.7 — Sổ cái Linh Thạch: idempotent, trừ quá số dư, nối vào đổi tộc / NPC / bán trang bị / giao dịch / admin, chống bấm đôi + đồng thời.
+// Sổ cái Linh Thạch: idempotent, trừ quá số dư, nối vào đổi tộc / NPC / bán trang bị / giao dịch / admin, chống bấm đôi + đồng thời.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_led217_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

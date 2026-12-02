@@ -91,13 +91,13 @@ function run({ force = false } = {}) {
   const at = Math.floor(Date.now() / 1000);
   const before = snapshot();
   if (!force && looksMigrated()) {
-    const info = { at, assumed: true, backup: null, moved: 0, movedIds: [], ok: true, note: 'Dữ liệu đã ở dạng v18 (mất cờ) — chỉ đặt lại cờ, không đổi dữ liệu.' };
+    const info = { at, assumed: true, backup: null, moved: 0, movedIds: [], ok: true, note: 'Dữ liệu đã ở dạng cảnh giới mới (mất cờ) — chỉ đặt lại cờ, không đổi dữ liệu.' };
     D.run('INSERT OR REPLACE INTO bot_flags (key, value) VALUES (?, ?)', FLAG, JSON.stringify(info));
     return { skipped: false, ...info };
   }
   const bk = backup(before.players);
   if (!bk.path) {
-    const msg = `🚨 MIGRATION V18 BỊ HUỶ: không sao lưu/kiểm tra được bản sao → KHÔNG đổi dữ liệu. Lỗi: ${bk.errs.join(' | ')}`;
+    const msg = `🚨 MIGRATION CẢNH GIỚI BỊ HUỶ: không sao lưu/kiểm tra được bản sao → KHÔNG đổi dữ liệu. Lỗi: ${bk.errs.join(' | ')}`;
     console.error(msg);
     return { skipped: false, aborted: true, ok: false, backup: null, error: msg, moved: 0 };
   }
@@ -110,7 +110,7 @@ function run({ force = false } = {}) {
       if (bad.length) throw new Error(`đối chiếu lệch: ${bad.slice(0, 8).join(' | ')}`);
     });
   } catch (e) {
-    const msg = `🚨 MIGRATION V18 THẤT BẠI & ĐÃ ROLLBACK (dữ liệu giữ nguyên như cũ, chưa đặt cờ): ${e.message}. Bản sao lưu: ${bk.path}`;
+    const msg = `🚨 MIGRATION CẢNH GIỚI THẤT BẠI & ĐÃ ROLLBACK (dữ liệu giữ nguyên như cũ, chưa đặt cờ): ${e.message}. Bản sao lưu: ${bk.path}`;
     console.error(msg);
     return { skipped: false, aborted: true, ok: false, backup: bk.path, error: msg, moved: 0 };
   }
@@ -137,6 +137,6 @@ function rollback() {
 }
 function reportText() {
   const st = status();
-  return st ? `MIGRATION V18: ${st.assumed ? 'dữ liệu đã ở dạng v18' : `đã chạy ${new Date(st.at * 1000).toISOString()} · chuyển ${st.moved} người Tiên Đế cũ (14) → Tiên Đế (19) Viên Mãn`} · ${st.ok ? 'đối chiếu KHỚP' : 'LỖI'} · sao lưu ${st.backup || '—'}` : 'MIGRATION V18: CHƯA chạy';
+  return st ? `MIGRATION CẢNH GIỚI: ${st.assumed ? 'dữ liệu đã ở dạng cảnh giới mới' : `đã chạy ${new Date(st.at * 1000).toISOString()} · chuyển ${st.moved} người Tiên Đế cũ (14) → Tiên Đế (19) Viên Mãn`} · ${st.ok ? 'đối chiếu KHỚP' : 'LỖI'} · sao lưu ${st.backup || '—'}` : 'MIGRATION CẢNH GIỚI: CHƯA chạy';
 }
 module.exports = { run, rollback, status, snapshot, diff, backup, reportText, FLAG, OLD_IDX, NEW_IDX, NEW_STAGE };

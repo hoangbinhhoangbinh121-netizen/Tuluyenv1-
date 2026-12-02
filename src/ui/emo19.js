@@ -18,7 +18,7 @@ const ev = (kind, uni = '🌠') => k(EV_KEY[kind] || 'sukien19', uni);
 const MOB_KEY = { normal: 'mob_thuong', elite: 'mob_tinhanh', mini: 'mob_mini', guard: 'mob_canh', final: 'boss19' };
 const mob = (kind, uni = '👾') => k(MOB_KEY[kind] || 'mob_thuong', uni);
 
-// v19.9: emoji pixel cho nút / nhật ký chiến đấu (a19_*) — thay emoji hệ thống xấu. Chưa tải lên được thì rơi về Unicode dự phòng.
+// emoji pixel cho nút / nhật ký chiến đấu (a19_*) — thay emoji hệ thống xấu. Chưa tải lên được thì rơi về Unicode dự phòng.
 const a = (key, uni = '') => k(`a19_${key}`, uni);
 const aComp = (key, uni = '') => comp(`a19_${key}`, uni);
 // Nhật ký chiến đấu lưu sẵn trong DB với emoji Unicode → đổi sang pixel LÚC HIỂN THỊ (log cũ cũng đẹp, không phải sửa dữ liệu).

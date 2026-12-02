@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — BẢNG DỮ LIỆU THUẦN (không phụ thuộc module khác): 10 giai đoạn sản xuất, tên nguyên liệu, đặc tả đan dược / trận pháp / trang bị.
+ * BẢNG DỮ LIỆU THUẦN (không phụ thuộc module khác): 10 giai đoạn sản xuất, tên nguyên liệu, đặc tả đan dược / trận pháp / trang bị.
  * Dùng chung cho data/items_v20.js (định nghĩa vật phẩm) và data/craft_v20.js (công thức, bảng rơi, khai thác...).
  * Ba khái niệm GIỮ RIÊNG: phẩm cấp nguyên liệu (rarity 1–7) · phẩm chất thành phẩm (1–5) · giai đoạn sản xuất (1–10, file này).
  */

@@ -15,7 +15,7 @@
  *  người chơi cũ chạy ngay không cần migration, và không bao giờ đổi lung tung giữa các lần chạy.
  */
 const K = require('./constants');
-const D225 = require('../data/talent225');   // v22.5: 20 Thể Chất Biến Dị + 20 Đạo Căn + 10 Cộng Hưởng mới
+const D225 = require('../data/talent225');   // 20 Thể Chất Biến Dị + 20 Đạo Căn + 10 Cộng Hưởng mới
 
 // ------------------------------------------------------------------ danh mục
 const NGU_HANH = ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ'];
@@ -76,7 +76,7 @@ const VARIANTS = [
   { name: 'Không Gian Đạo Thể', minIdx: 5, desc: 'Xuyên toa không gian: né tránh tốt, thu hoạch Bí Cảnh nhiều hơn.', fx: { dodge: 0.05, loot: 0.08, dr: 0.01 } },
   { name: 'Thời Gian Thần Thể', minIdx: 6, desc: 'Thời gian chậm lại với ta: tu luyện nhanh hơn, hấp thu tốt hơn.', fx: { tu: 0.08, absorb: 0.10, proc: 0.01 } },
 ].map((v, i) => ({ id: `cu${i + 1}`, role: 'Cổ điển', rarity: 'co', weight: 10, cond: { tcMin: v.minIdx }, legacy: true, ...v }));
-// v22.5: 20 Thể Chất Biến Dị mới nối vào CÙNG ô `the_chat_bien_di` (mỗi người một biến dị — Tẩy Tủy xoá như cũ)
+// 20 Thể Chất Biến Dị mới nối vào CÙNG ô `the_chat_bien_di` (mỗi người một biến dị — Tẩy Tủy xoá như cũ)
 VARIANTS.push(...D225.THECHAT_NEW);
 const variantByName = (n) => VARIANTS.find((v) => v.name === n) || null;
 const variantById = (id) => VARIANTS.find((v) => v.id === id) || null;
@@ -135,7 +135,7 @@ const RESONANCES = [
     test: (p) => p.tc.idx === 0 && p.lc.idx === 4 && p.tc.stage >= 2 && p.lc.awaken >= 1, fx: { tu: 0.03, bt: 0.01 } },
 ];
 
-// v22.5: 10 cộng hưởng mới — chỉ kích hoạt khi ĐỦ TẤT CẢ thành phần (Thể Chất Biến Dị / Đạo Căn / hành / thức tỉnh). Hiệu ứng KHÔNG lưu DB: luôn tính lại từ trạng thái nên không thể cộng dồn khi tải lại hồ sơ.
+// 10 cộng hưởng mới — chỉ kích hoạt khi ĐỦ TẤT CẢ thành phần (Thể Chất Biến Dị / Đạo Căn / hành / thức tỉnh). Hiệu ứng KHÔNG lưu DB: luôn tính lại từ trạng thái nên không thể cộng dồn khi tải lại hồ sơ.
 const resoPartsOk = (parts, p) => !resoMissingParts(parts, p).length;
 function resoMissingParts(parts, p) {
   const miss = [];
@@ -153,7 +153,7 @@ function resonanceStatus(row) {
 }
 const activeResonances = (row) => resonanceStatus(row).filter((x) => x.active).map((x) => x.r);
 
-// ------------------------------------------------------------------ v22.5: kiểm điều kiện Thể Chất Biến Dị & Đạo Căn (thuần — không đụng DB)
+// ------------------------------------------------------------------ kiểm điều kiện Thể Chất Biến Dị & Đạo Căn (thuần — không đụng DB)
 const realmName = (i) => K.REALMS[Math.min(Math.max(0, i), K.REALMS.length - 1)].name;
 /** Trả { ok, lines:[{ok,text}] } — text đã định dạng để hiển thị. `o` = cond của Biến Dị / Đạo Căn. */
 function checkCond(row, o) {
@@ -295,7 +295,7 @@ function bundle(row) {
   const hit = cache.get(row); if (hit && hit.bundle) return hit.bundle;
   const p = profile(row);
   const out = {}; const sources = [];
-  const cpx = require('./cpfx').routeFx(row);      // v16: hiệu ứng công pháp mới (absorb/ngo/regen/loot/bt/dodge/dr/pierce/crit/critMult/lifesteal) — dùng chung trần với Thể Chất/Linh Căn
+  const cpx = require('./cpfx').routeFx(row);      // hiệu ứng công pháp mới (absorb/ngo/regen/loot/bt/dodge/dr/pierce/crit/critMult/lifesteal) — dùng chung trần với Thể Chất/Linh Căn
   if (!p) {
     const z = { sources, raw: {}, ...Object.fromEntries(Object.keys(CAPS).map((k) => [k, 0])) };
     for (const [k, v] of Object.entries(cpx)) if (k in CAPS) z[k] = Math.min(CAPS[k], v);
@@ -307,7 +307,7 @@ function bundle(row) {
   if (talent) { const fx = talent.fx(S, { realm: p.realm }); add(out, null, fx); sources.push({ kind: 'Thiên phú', name: talent.name, fx }); }
   // 2) biến dị thể chất
   if (p.tc.variant) { const v = VARIANTS.find((x) => x.name === p.tc.variant); if (v) { add(out, null, v.fx); sources.push({ kind: 'Biến dị', name: v.name, fx: v.fx }); } }
-  // 2b) v22.5: Đạo Căn (nhánh tiến hóa Linh Căn) — nhân độ tinh khiết như Tiến hóa; tính ĐÚNG 1 lần/đạo căn
+  // 2b) Đạo Căn (nhánh tiến hóa Linh Căn) — nhân độ tinh khiết như Tiến hóa; tính ĐÚNG 1 lần/đạo căn
   for (const id of p.lc.dao) { const d = DAO_BY_ID[id]; const fx = {}; for (const [k, v] of Object.entries(d.fx)) fx[k] = v * pS; add(out, null, fx); sources.push({ kind: 'Đạo Căn', name: d.name, fx }); }
   // 3) thuộc tính linh căn (ưu thế + hạn chế) — chỉ hành chủ đạo, loãng theo số hành, nhân độ tinh khiết & thức tỉnh
   const tr = ELEMENT_TRAITS[p.lc.primary];
@@ -317,9 +317,9 @@ function bundle(row) {
   if (ev) { const fx = {}; for (const [k, v] of Object.entries(ev[1].fx)) fx[k] = v * pS; add(out, null, fx); sources.push({ kind: 'Tiến hóa', name: ev[1].name, fx }); }
   // 5) cộng hưởng
   for (const r of RESONANCES) if (r.test(p)) { add(out, null, r.fx); sources.push({ kind: 'Cộng hưởng', name: r.name, fx: r.fx }); }
-  // 5b) v16: công pháp mới đang trang bị
-  if (Object.keys(cpx).length) { add(out, null, cpx); sources.push({ kind: 'Công Pháp', name: 'Công Pháp V16 đang trang bị', fx: { ...cpx } }); }
-  // 5c) v21.5: Chủng Tộc (race_state) — cùng gói + cùng trần CAPS; chưa chọn tộc = không cộng gì (giữ nguyên V21.4)
+  // 5b) công pháp mới đang trang bị
+  if (Object.keys(cpx).length) { add(out, null, cpx); sources.push({ kind: 'Công Pháp', name: 'Công Pháp đang trang bị', fx: { ...cpx } }); }
+  // 5c) Chủng Tộc (race_state) — cùng gói + cùng trần CAPS; chưa chọn tộc = không cộng gì (giữ nguyên V21.4)
   try { const rf = require('./race21').fxOf(row); if (rf) { add(out, null, rf.fx); sources.push({ kind: 'Chủng Tộc', name: rf.label, fx: rf.fx }); } } catch (e) { /* bảng chưa có / DB tạm: bỏ qua, không làm hỏng chỉ số */ }
   // 6) độ tinh khiết: dùng trực tiếp ở tuluyenFactor / absorb — không cộng vào mọi chỉ số.
   const b = { sources, raw: { ...out } };
@@ -347,10 +347,10 @@ function elementAdv(rowX, rowY) {
 /** Thành phần chiến đấu cho Đấu Pháp / Chiến Tông Môn (roundAction). */
 function combatMods(row) {
   const b = bundle(row);
-  const x = require('./fx17').get(row);   // v17: trang bị / đan / trận pháp (đã chặn trần)
+  const x = require('./fx17').get(row);   // trang bị / đan / trận pháp (đã chặn trần)
   return { crit: b.crit + x.crit, critMult: b.critMult, dodge: b.dodge + x.dodge, dr: b.dr + x.dr, pierce: b.pierce + x.pierce, lifesteal: b.lifesteal + x.lifesteal };
 }
-// v16: công pháp mới (tier ≥ 1001) có hành CỐ ĐỊNH theo loại (data/congphap_v16.js); công pháp cũ giữ công thức cũ.
+// công pháp mới (tier ≥ 1001) có hành CỐ ĐỊNH theo loại (data/congphap_v16.js); công pháp cũ giữ công thức cũ.
 const congphapElement = (tier) => {
   const nb = require('../data/congphap_v16').BY_TIER.get(Number(tier));
   if (nb) return nb.element;
@@ -366,7 +366,7 @@ function cpAffinity(row, tiers) {
       const e = congphapElement(t); let best = -0.5;
       for (const r of p.lc.roots) {
         let sc = 0;
-        if (e === 'Ngũ Hành') sc = 0.7; else if (e === 'Hỗn Nguyên') sc = 0.3;     // v16: quyển Ngũ Hành hợp mọi linh căn, quyển Toàn diện hợp vừa phải
+        if (e === 'Ngũ Hành') sc = 0.7; else if (e === 'Hỗn Nguyên') sc = 0.3;     // quyển Ngũ Hành hợp mọi linh căn, quyển Toàn diện hợp vừa phải
         else if (r === e) sc = 1; else if (SINH[r] === e || SINH[e] === r) sc = 0.5; else if (KHAC[e] === r) sc = -0.5;
         else if (r === 'Hỗn Độn') sc = 0.3;
         if (sc > best) best = sc;

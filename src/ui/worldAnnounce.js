@@ -12,12 +12,12 @@ async function announceBreakthrough(client, guildId, user, d) {
   const oldRealm = R.realmDisplay(d.before.realm_index, d.before.stage_index, true); const newRealm = R.realmDisplay(d.after.realm_index, d.after.stage_index, true);
   const sect = d.after.sect_id ? getSectName(d.after.sect_id) : 'Tán tu';
   const pl = d.plan;
-  if (pl && pl.milestone) return announceMilestone(client, guildId, { player, oldRealm, newRealm, sect, pl, rep: d.report });   // v22.7: cột mốc có thông báo nổi bật riêng
+  if (pl && pl.milestone) return announceMilestone(client, guildId, { player, oldRealm, newRealm, sect, pl, rep: d.report });   // cột mốc có thông báo nổi bật riêng
   const emb = W.breakthrough({ player, oldRealm, newRealm, sect, location: 'Thiên Địa' });
   return announceWorld(client, guildId, emb);
 }
 
-/** v22.7: Tiên Vương · Tiên Tôn · Tiên Đế · Tiên Tổ · Đạo Tổ · Siêu Thoát — thông báo toàn server nổi bật (màu/ảnh theo nhóm, nêu chỉ số thật). */
+/** Tiên Vương · Tiên Tôn · Tiên Đế · Tiên Tổ · Đạo Tổ · Siêu Thoát — thông báo toàn server nổi bật (màu/ảnh theo nhóm, nêu chỉ số thật). */
 async function announceMilestone(client, guildId, { player, oldRealm, newRealm, sect, pl, rep }) {
   const { createEmbed } = require('./components/baseEmbed');
   const { AttachmentBuilder } = require('discord.js');

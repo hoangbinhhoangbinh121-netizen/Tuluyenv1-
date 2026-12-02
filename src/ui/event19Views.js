@@ -1,5 +1,5 @@
 'use strict';
-const E9 = require('./emo19');   // v19.1: emoji pixel riêng của V19
+const E9 = require('./emo19');   // emoji pixel riêng của V19
 /**
  * Giao diện + vòng nền Sự Kiện Thế Giới V19 (spec §8).
  *  • Nút tĩnh `ev19|join|<id>` — tranh đoạt Vạn Cổ Truyền Thừa.
@@ -41,7 +41,7 @@ async function postEvent(client, ev, channel = null) {
   const ch = channel || await channelFor(client, ev.guild_id, ev.channel_id); if (!ch) return null;
   const payload = ev.kind === 'truyenthua' ? { embeds: [contestEmbed(ev)], components: [joinRow(ev)] } : { embeds: [dibienEmbed(ev)] };
   try { const m = await ch.send(payload); D.run('UPDATE ev19 SET channel_id = ?, message_id = ? WHERE id = ?', String(ch.id), String(m.id), ev.id); return m; }
-  catch (e) { console.warn('⚠️ Không đăng được sự kiện V19:', e.message); return null; }
+  catch (e) { console.warn('⚠️ Không đăng được sự kiện:', e.message); return null; }
 }
 async function editMsg(client, ev, payload) {
   if (!ev.channel_id || !ev.message_id) return;

@@ -21,10 +21,10 @@ const LEGACY_SRC = {
   tdc_diem_linh_ngo: ['chain_hopthe', 'chain_daithua', 'chain_dokiep'],
   dan_tu_khi: [], dan_pha_gioi: ['shop_dan'], dan_tay_tuy_ts: ['code'], dan_tay_tuy_nua: ['code'], vp_ruong_than_bi: ['event', 'code'], vp_ve_bicanh_db: ['boss_kill'],
 };
-// v19.0: nguồn/công dụng của vật phẩm Bí Cảnh Tiên Giới
+// nguồn/công dụng của vật phẩm Bí Cảnh Tiên Giới
 const I19 = require('../data/items_v19');
 Object.assign(LEGACY_SRC, I19.SRC);
-const I226 = require('../data/items_v226');   // v22.6: Rương Tự Chọn Chứng Đạo
+const I226 = require('../data/items_v226');   // Rương Tự Chọn Chứng Đạo
 Object.assign(LEGACY_SRC, I226.SRC);
 // Nơi TIÊU THỤ / SỬ DỤNG ngoài công thức
 const EXTRA_USES = {
@@ -42,11 +42,11 @@ const EXTRA_USES = {
 };
 Object.assign(EXTRA_USES, I19.USES);
 Object.assign(EXTRA_USES, I226.USES);
-// v20.0: công dụng/nguồn của vật phẩm nghề nghiệp mới
+// công dụng/nguồn của vật phẩm nghề nghiệp mới
 const V20 = require('../data/v20_data');
 for (let n = 1; n <= 10; n += 1) (EXTRA_USES[V20.ID.hoachung(n)] = EXTRA_USES[V20.ID.hoachung(n)] || []).push('dihoa');
 const addUse = (id, u) => { (EXTRA_USES[id] = EXTRA_USES[id] || []).push(u); };
-for (let n = 1; n <= 10; n += 1) {   // v20.3: khảm / thức tỉnh / Linh Thổ / ghép giống / lai tạo
+for (let n = 1; n <= 10; n += 1) {   // khảm / thức tỉnh / Linh Thổ / ghép giống / lai tạo
   addUse(V20.ID.beast(n), 'gem_socket'); addUse(V20.ID.kl(n), 'gear_socket'); addUse(V20.ID.seed(n, 'a'), 'fuse'); addUse(V20.ID.seed(n, 'a'), 'breed'); addUse(V20.ID.seed(n, 'b'), 'breed'); addUse(V20.ID.herb(n, 'b'), 'breed');
   if (n <= 5) { addUse(V20.ID.herb(n, 'a'), 'soil_up'); addUse(V20.ID.herb(n, 'b'), 'soil_up'); }
   if (n >= 6) { addUse(V20.ID.bv(n), 'awaken'); addUse(V20.ID.kl(n), 'awaken'); }
@@ -66,7 +66,7 @@ for (const [seed, s] of Object.entries(C.SEEDS)) {
 for (const id of SHOP_IDS) (EXTRA_SRC[id] = EXTRA_SRC[id] || []).push('npc_shop');
 // phân giải trang bị trả về
 const DISMANTLE = { pk_tho: 0.6, pk_trung: 0.6, pk_cao: 0.6, pk_tien: 0.5, tdc_khi_linh_hach: 0.25, tdc_manh_ban_ve: 0.1 };
-for (let n = 6; n <= 10; n += 1) DISMANTLE[`v20_pk_${n}`] = 0.5;   // v20.0: phân giải trang bị Tiên Cấp+ trả lại phôi
+for (let n = 6; n <= 10; n += 1) DISMANTLE[`v20_pk_${n}`] = 0.5;   // phân giải trang bị Tiên Cấp+ trả lại phôi
 for (const id of Object.keys(DISMANTLE)) (EXTRA_SRC[id] = EXTRA_SRC[id] || []).push('dismantle');
 EXTRA_SRC.nl_tap = [...(EXTRA_SRC.nl_tap || [])];
 EXTRA_SRC.dan_tu_khi = [];

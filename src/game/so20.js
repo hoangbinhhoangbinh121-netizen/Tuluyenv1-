@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — Bộ đếm trọn đời + Danh hiệu nghề nghiệp + dữ liệu Sổ Tay (nguyên liệu / đan phương / bản vẽ / trận đồ / linh thực).
+ * Bộ đếm trọn đời + Danh hiệu nghề nghiệp + dữ liệu Sổ Tay (nguyên liệu / đan phương / bản vẽ / trận đồ / linh thực).
  * Chỉ ĐỌC danh mục v17 (nguồn, công dụng); không lưu bản sao dữ liệu — Sổ Tay luôn khớp với catalog17.
  */
 const D = require('../db');

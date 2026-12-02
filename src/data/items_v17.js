@@ -147,7 +147,7 @@ raw('lt_thuc_sinh_dich', 'Thúc Sinh Dịch', 'LINH_THUC', 'phan', 3, 'Dịch th
 raw('lt_duong_mach_dich', 'Dưỡng Mạch Dịch', 'LINH_THUC', 'phan', 4, 'Dịch dưỡng mạch: tăng phẩm chất thu hoạch và tỉ lệ biến dị của 1 ô.', { price_mode: 'recipe' });
 
 // ===================================================================== NGUYÊN LIỆU TRUNG GIAN
-raw('nl_tap', 'Nguyên Liệu Tạp', 'NGUYEN_LIEU_TRUNG_GIAN', 'tap', 1, 'Nguyên liệu tạp từ Bí Cảnh (cột "Nguyên Liệu" của V16): làm chất đốt/phụ liệu, và thức ăn cơ bản của Linh Thú.',
+raw('nl_tap', 'Nguyên Liệu Tạp', 'NGUYEN_LIEU_TRUNG_GIAN', 'tap', 1, 'Nguyên liệu tạp từ Bí Cảnh (cột "Nguyên Liệu" cũ): làm chất đốt/phụ liệu, và thức ăn cơ bản của Linh Thú.',
   { store: 'col', legacy_col: 'nguyen_lieu' });
 raw('nl_manh_phap_bao', 'Mảnh Pháp Bảo', 'NGUYEN_LIEU_TRUNG_GIAN', 'manh', 3, 'Mảnh pháp bảo vỡ từ Vạn Linh Cốc — chất xúc tác Cường Hoá / Tinh Luyện trang bị.', { store: 'col', legacy_col: 'manh_phap_bao' });
 for (const [id, n, r] of [['so', 'Sơ Cấp', 2], ['trung', 'Trung Cấp', 3], ['cao', 'Cao Cấp', 4], ['tien', 'Tiên', 6]]) {
@@ -165,7 +165,7 @@ for (const [id, n, r] of [['so', 'Trận Văn Sơ Cấp', 2], ['trung', 'Trận 
 
 // ===================================================================== SẢN PHẨM: ĐAN DƯỢC (có phẩm chất 1..5)
 const pill = (id, name, desc, o = {}) => def({ id, name, cat: 'DAN_DUOC', sub: 'dan', rarity: 2, desc, quality: true, price_mode: 'recipe', ...o });
-pill('dan_tu_khi', 'Tụ Khí Đan', 'Cắn nhận tu vi. (Chính là "Đan Dược" của V16 — số cũ nằm ở phẩm Trung Phẩm.)', { store: 'col', legacy_col: 'dan_duoc', legacy_q: 2, rarity: 1 });
+pill('dan_tu_khi', 'Tụ Khí Đan', 'Cắn nhận tu vi. (Chính là "Đan Dược" cũ — số cũ nằm ở phẩm Trung Phẩm.)', { store: 'col', legacy_col: 'dan_duoc', legacy_q: 2, rarity: 1 });
 pill('dan_ngung_nguyen', 'Ngưng Nguyên Đan', 'Nhận lượng tu vi lớn hơn Tụ Khí Đan (có giới hạn mỗi ngày).', { rarity: 3 });
 pill('dan_huyet_nguyen', 'Huyết Nguyên Đan', 'Hồi phục Sinh Mệnh tức thì (không dùng khi Sinh Mệnh đã đầy).', { rarity: 1 });
 pill('dan_thanh_tam', 'Thanh Tâm Đan', 'Giải trạng thái "tu luyện dồn dập" (mệt mỏi) và giảm mệt trong 30 phút.', { rarity: 2 });
@@ -197,18 +197,18 @@ tran('tp_phong_an', 'Phong Ấn Phù', 'Dán lên đối thủ: trong số trậ
 tran('tp_ho_tong', 'Hộ Tông Đại Trận', 'Tông chủ triển khai: cả Tông Môn được giảm sát thương trong Chiến Tông Môn và tăng tốc tu vi.', { rarity: 5 });
 tran('tp_khong_gian', 'Không Gian Trận Bàn', 'Triển khai: mỗi lượt dịch chuyển thay cho 1 Vé Bí Cảnh Đặc Biệt (3 lượt trong thời gian hiệu lực).', { rarity: 5 });
 
-// ===================================================================== VẬT PHẨM KHÁC (V16)
+// ===================================================================== VẬT PHẨM KHÁC
 def({ id: 'vp_ruong_than_bi', name: 'Rương Thần Bí', cat: 'VAT_PHAM_KHAC', sub: 'ruong', rarity: 5, desc: 'Mở nhận Sao Công Pháp hoặc Đặc Quyền (1%).', store: 'col', legacy_col: 'ruong_than_bi', can_sell: false, price_mode: 'fixed', base_value: 2e6 });
 def({ id: 'vp_ve_bicanh_db', name: 'Vé Bí Cảnh Đặc Biệt', cat: 'VAT_PHAM_KHAC', sub: 've', rarity: 5, desc: 'Vào Bí Cảnh Đặc Biệt 1 lần.', store: 'col', legacy_col: 've_bicanh_dac_biet', can_sell: false, price_mode: 'fixed', base_value: 1e6 });
 
 // ===================================================================== TRANG BỊ (mẫu — thể hiện ở bảng gear, không phải stack)
 const GEAR_TEMPLATE_IDS = ['gx_thanh_phong', 'gx_huyen_thiet_giap', 'gx_tu_linh_boi', 'gx_ho_tam_kinh', 'gx_tat_phong_ngoa', 'gx_tru_vat_gioi', 'gx_tran_hon_linh', 'gx_pha_thien_thuong'];
 
-// ===================================================================== V19.0 — vật phẩm Bí Cảnh Tiên Giới / Chứng Đạo / nâng cấp Công Pháp
+// ===================================================================== vật phẩm Bí Cảnh Tiên Giới / Chứng Đạo / nâng cấp Công Pháp
 require('./items_v19').install(def);
-// V20.0 — vật phẩm Đại Hoàn Thiện Nghề Nghiệp (10 giai đoạn sản xuất)
+// vật phẩm Đại Hoàn Thiện Nghề Nghiệp (10 giai đoạn sản xuất)
 require('./items_v20').install(def);
-// V22.6 — Rương Tự Chọn Chứng Đạo (vật phẩm chính thức; gói chọn nằm ở data/items_v226.js)
+// Rương Tự Chọn Chứng Đạo (vật phẩm chính thức; gói chọn nằm ở data/items_v226.js)
 require('./items_v226').install(def);
 
 // ===================================================================== TIỆN ÍCH

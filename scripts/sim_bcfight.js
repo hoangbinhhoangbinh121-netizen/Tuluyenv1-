@@ -1,5 +1,5 @@
 'use strict';
-// V22.4.2 — Mô phỏng cân bằng Bí Cảnh Nhân/Linh Giới (trận chiến theo lượt trên lõi Tiên Giới). Người chơi "AI mẫu" (autoPick).
+// Mô phỏng cân bằng Bí Cảnh Nhân/Linh Giới (trận chiến theo lượt trên lõi Tiên Giới). Người chơi "AI mẫu" (autoPick).
 //   node scripts/sim_bcfight.js [số trận=60] [N người=1]    KIT=1: người chơi có đồ vừa phải (bạo kích, giảm sát thương, hút máu, 2 công pháp)
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_simbcf_${Date.now()}.db`);
 const D = require('../src/db'); D.initDb();

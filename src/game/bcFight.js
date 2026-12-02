@@ -1,6 +1,6 @@
 'use strict';
 /**
- * BÍ CẢNH NHÂN GIỚI · LINH GIỚI = TRẬN CHIẾN ĐẤU THẬT (V22.4.2).
+ * BÍ CẢNH NHÂN GIỚI · LINH GIỚI = TRẬN CHIẾN ĐẤU THẬT.
  *
  *  Không viết lại hệ thống chiến đấu: mỗi lần khám phá tạo 1 "profile" (danh sách đợt quái, độ khó, tên Boss…) rồi chạy trên CHÍNH lõi
  *  Bí Cảnh Tiên Giới (game/bicanh19.js: newState / step / AI quái…) và CHÍNH vỏ DB của nó (bảng bc19_runs, nút `b19|r|…`, /bicanhtiengioi → Tiếp tục).

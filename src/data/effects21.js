@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.6 — DỮ LIỆU HIỆU ỨNG CHIẾN ĐẤU + KỸ NĂNG CHỦNG TỘC (nguồn số liệu duy nhất; logic không chứa số).
+ * DỮ LIỆU HIỆU ỨNG CHIẾN ĐẤU + KỸ NĂNG CHỦNG TỘC (nguồn số liệu duy nhất; logic không chứa số).
  * Thang sinh lực PvP hiện tại = 100 (thiết kế v12.3) → các số "hp" dưới đây là điểm trên thanh 100. Khi có HP thật (V21.7) sẽ đổi sang % sinh lực tối đa.
  * Chính sách chồng hiệu ứng (stack): refresh | stackDuration | stackIntensity | strongest | replace | unique   (xem game/effectEngine.js)
  * Tất cả là ĐỀ XUẤT đã benchmark (scripts/bench_effects21.js) — chờ người thiết kế duyệt.

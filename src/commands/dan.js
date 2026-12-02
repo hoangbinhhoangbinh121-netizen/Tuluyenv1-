@@ -10,7 +10,7 @@ const { View } = require('../ui/kit');
 const { fmtNum } = require('../util');
 
 const simple = (name, description, fn) => defineCommand({ name, description, needsCultivator: true, run: (ctx) => ctx.send(fn(ctx.user.id, ctx)) });
-// V17: Luyện Đan / Luyện Khí chuyển sang bảng Nghề Nghiệp (Đan Sư · Luyện Khí Sư). Mẻ đan CŨ đang luyện vẫn thu được bằng /luyendan.
+// Luyện Đan / Luyện Khí chuyển sang bảng Nghề Nghiệp (Đan Sư · Luyện Khí Sư). Mẻ đan CŨ đang luyện vẫn thu được bằng /luyendan.
 const NGHE = require('./nghe');
 defineCommand({ name: 'luyendan', description: 'Luyện đan: mở bảng Đan Sư (hoàn nguyên liệu nếu còn mẻ lò cũ dở)', needsCultivator: true,
   run: (ctx) => { const row = require('../game/cultivator').getCultivator(ctx.user.id); if (row && row.luyendan_start > 0) return ctx.send(Dan.doLuyendan(ctx.user.id)); return NGHE.openPanel(ctx, 'cg.dan'); } });

@@ -1,5 +1,5 @@
 'use strict';
-// V17 — đồng bộ hệ thống: trang bị / trận pháp / đan thật sự đổi chỉ số, trong trần; Bí Cảnh/Boss/Linh Thú rơi nguyên liệu vào kho; Linh Giới không rò rỉ.
+// đồng bộ hệ thống: trang bị / trận pháp / đan thật sự đổi chỉ số, trong trần; Bí Cảnh/Boss/Linh Thú rơi nguyên liệu vào kho; Linh Giới không rò rỉ.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_hook_${Date.now()}.db`);
 const assert = require('node:assert'); const D = require('../src/db'); D.initDb();
 const Cu = require('../src/game/cultivator'); const Inv = require('../src/game/invsvc'); const Cat = require('../src/game/catalog17'); const G = require('../src/game/gear17'); const Tr = require('../src/game/tran17');

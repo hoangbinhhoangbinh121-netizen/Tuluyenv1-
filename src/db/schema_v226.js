@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.6 — GIFCODE do Admin tự tạo + Chứng Đạo (sổ Đế Giả, thông báo idempotent) + nhật ký mở Rương Tự Chọn Chứng Đạo.
+ * GIFCODE do Admin tự tạo + Chứng Đạo (sổ Đế Giả, thông báo idempotent) + nhật ký mở Rương Tự Chọn Chứng Đạo.
  * CHỈ THÊM bảng mới (CREATE TABLE IF NOT EXISTS) — không đổi/xoá bảng hay cột cũ; hệ mã cũ (CODE_DEFINITIONS + cultivators.redeemed_codes + code_usage) giữ nguyên.
  */
 const CREATE_V226 = [

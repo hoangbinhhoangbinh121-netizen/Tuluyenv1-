@@ -1,5 +1,5 @@
 'use strict';
-// V18 — migration Tiên Đế cũ (14) → Tiên Đế mới (19, Viên Mãn): bảo toàn dữ liệu, sao lưu, chạy 1 lần, rollback, mất cờ, sao lưu hỏng thì HUỶ.
+// migration Tiên Đế cũ (14) → Tiên Đế mới (19, Viên Mãn): bảo toàn dữ liệu, sao lưu, chạy 1 lần, rollback, mất cờ, sao lưu hỏng thì HUỶ.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_mig18_${Date.now()}.db`);
 const fs = require('node:fs'); const assert = require('node:assert');
 const D = require('../src/db'); D.initDb(); const Cu = require('../src/game/cultivator'); const M = require('../src/game/migrateV18'); const K = require('../src/game/constants'); const R = require('../src/game/realm');

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.5 — CHỦNG TỘC & HUYẾT MẠCH (logic + ghi DB). Dữ liệu/số liệu: data/race21.js. Bảng: race_state, race_history (schema_v215).
+ * CHỦNG TỘC & HUYẾT MẠCH (logic + ghi DB). Dữ liệu/số liệu: data/race21.js. Bảng: race_state, race_history (schema_v215).
  *
  * LUỒNG DỮ LIỆU:  race_state ──fxOf(row)──▶ talent.bundle(row) (mục "Chủng Tộc", chung trần CAPS) ──▶ statMult/combatMods/tu/…
  *                 ──▶ stat21.snapshot (đối chiếu Cu.effective*) ──▶ PvP/Boss/Bí Cảnh/Đột phá (các nơi đã đọc bundle sẵn).

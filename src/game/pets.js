@@ -135,7 +135,7 @@ function onBicanh(userId, srcIdx) {
     }
     const ex = shareExp(owner, PB.expBicanh(srcIdx, (getFighter(owner) || { level: 1 }).level), 'đồng hành thám hiểm');
     if (ex) lines.push(ex);
-    if (getFighter(owner)) { try { const DR = require('./drops17'); const m = DR.text(userId, DR.petSource(srcIdx)); if (m) lines.push(m.replace(/^\n/, '').replace('Thu được', '🐾 Linh Thú tha về')); } catch (e) { console.error('⚠️ rơi nguyên liệu Linh Thú v17:', e.message); } }   // v17
+    if (getFighter(owner)) { try { const DR = require('./drops17'); const m = DR.text(userId, DR.petSource(srcIdx)); if (m) lines.push(m.replace(/^\n/, '').replace('Thu được', '🐾 Linh Thú tha về')); } catch (e) { console.error('⚠️ rơi nguyên liệu Linh Thú:', e.message); } }
     return lines.length ? `\n${lines.join('\n')}` : '';
   } catch (e) { console.error('⚠️ pets.onBicanh:', e.message); return ''; }
 }
@@ -196,7 +196,7 @@ function feed(owner, petId, foodKey, qty = 1) {
     const b = PB.BASIC_FEED; const need = b.nguyen_lieu * qty;
     if (!Cu.updateCultivator(owner, { nguyen_lieu: new Delta(-need) }, { nguyen_lieu: need })) return bad(`Cần ${need} ${E.nguyenlieu} nguyên liệu.`);
     exp = b.exp * qty; bondBase = b.bond * qty; costLine = `-${need} ${E.nguyenlieu} nguyên liệu`;
-  } else if (PB.MAT_FEED[foodKey]) {   // v17: Yêu Đan / Tinh Huyết Yêu Thú
+  } else if (PB.MAT_FEED[foodKey]) {   // Yêu Đan / Tinh Huyết Yêu Thú
     const m = PB.MAT_FEED[foodKey]; const Inv17 = require('./invsvc'); const nm = require('../data/items_v17').BY_ID[foodKey].name;
     if (!Inv17.take(owner, foodKey, qty, { why: 'cho thú ăn' })) return bad(`Không đủ ${nm} (cần ${qty}).`);
     exp = m.exp * qty; bondBase = m.bond * qty; costLine = `-${qty} ${nm}`;
@@ -463,7 +463,7 @@ function inventorySummary(userId) {
   if (n) parts.push(`🐾 ${n} Linh Thú`);
   const ready = eggs.filter((e) => e.hatch_at <= now()).length;
   if (eggs.length) parts.push(`🥚 ${eggs.length} trứng${ready ? ` (${ready} đã nở được)` : ''}`);
-  // v14.3: tên thuần (không emoji tùy chỉnh dài ~45 ký tự) + nối ngang → Kho Đồ không bao giờ vượt 1024 ký tự/ô
+  // tên thuần (không emoji tùy chỉnh dài ~45 ký tự) + nối ngang → Kho Đồ không bao giờ vượt 1024 ký tự/ô
   const it = Object.entries(items).map(([k, q]) => `${PB.ITEMS[k] ? PB.ITEMS[k].name : k} ×${q}`);
   return { n, eggs: eggs.length, items, text: [parts.join(' · '), it.join(' · ')].filter(Boolean).join('\n') };
 }

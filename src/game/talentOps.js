@@ -13,7 +13,7 @@ const Cu = require('./cultivator');
 const T = require('./talent');
 const { random, int, fmtNum } = require('../util');
 
-const { E } = require('./emoji');   // v13.9: icon pixel (tự rơi về Unicode 🧿 🔮 📜 nếu chưa tải lên)
+const { E } = require('./emoji');   // icon pixel (tự rơi về Unicode 🧿 🔮 📜 nếu chưa tải lên)
 const ITEM = {
   bao_the_chat: { get icon() { return E.bao_thechat; }, name: 'Thiên Bảo · Thể Chất' },
   bao_linh_can: { get icon() { return E.bao_linhcan; }, name: 'Thiên Bảo · Linh Căn' },
@@ -214,7 +214,7 @@ function evolveLinhCan(userId) {
   return { ok: true, success: false, row: Cu.getCultivator(userId), msg: `💢 **Tiến hóa thất bại** (tỉ lệ ${pct(rate)}). Mất ${fmtNum(r.thach)} Linh Thạch và ${itemText('bao_linh_can', bao)}, Truyền Thừa được giữ lại.\n🍀 Tích lũy vận may: lần sau tỉ lệ **${pct(nextRate)}** (tối đa ${pct(r.pityCap)}).` };
 }
 
-// ------------------------------------------------------------------ ĐẠO CĂN (v22.5)
+// ------------------------------------------------------------------ ĐẠO CĂN
 /** Khai mở một Đạo Căn (nhánh tiến hóa Linh Căn). Không đủ điều kiện/xung đột/đầy ô ⇒ KHÔNG mất gì. Thất bại: mất Linh Thạch + nửa Thiên Bảo, giữ Truyền Thừa, +1 vận may. */
 function unlockDao(userId, id) {
   const row = ensure(userId); const p = T.profile(row); const d = T.DAO_BY_ID[id];
@@ -300,7 +300,7 @@ function rollDropItems(userId, kind, lootMult = 1) {
 function rollDrops(userId, kind, lootMult = 1) { const r = rollDropItems(userId, kind, lootMult); return r.text ? `\n🎁 **Cơ duyên!** Nhận được ${r.text}.` : ''; }
 const lootMultOf = (row) => 1 + T.bundle(row).loot;
 
-// v22.5: thức tỉnh có thể hoàn tất điều kiện cộng hưởng → báo ngay (1 lần)
+// thức tỉnh có thể hoàn tất điều kiện cộng hưởng → báo ngay (1 lần)
 const withAnnounce = (fn) => (userId, ...a) => { const r = fn(userId, ...a); if (r && r.ok && r.success && r.row) r.msg += announce(userId, r.row); return r; };
 const awakenTheChatA = withAnnounce(awakenTheChat); const awakenLinhCanA = withAnnounce(awakenLinhCan);
 module.exports = {

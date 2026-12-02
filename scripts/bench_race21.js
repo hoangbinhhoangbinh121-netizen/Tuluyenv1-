@@ -1,5 +1,5 @@
 'use strict';
-// V21.5 — BENCHMARK cân bằng chủng tộc bằng ĐÚNG engine PvP (combat21). Không phải test pass/fail cứng: in bảng tỉ lệ thắng; kiểm ngưỡng cân bằng ở test_race21.
+// BENCHMARK cân bằng chủng tộc bằng ĐÚNG engine PvP (combat21). Không phải test pass/fail cứng: in bảng tỉ lệ thắng; kiểm ngưỡng cân bằng ở test_race21.
 // Dùng: node scripts/bench_race21.js [số trận mỗi cặp=300] [giai đoạn: none|mid|max=max]
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_bench_race_${Date.now()}.db`);
 const D = require('../src/db'); D.initDb();

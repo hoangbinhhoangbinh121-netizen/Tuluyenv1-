@@ -1,5 +1,5 @@
 'use strict';
-const HX = (id) => { try { const h = require('./fx19').hieuOf(id); return h ? ` 「${h}」` : ''; } catch (_) { return ''; } };   // v19.0: Đế Hiệu hiển thị khi PvP
+const HX = (id) => { try { const h = require('./fx19').hieuOf(id); return h ? ` 「${h}」` : ''; } catch (_) { return ''; } };   // Đế Hiệu hiển thị khi PvP
 /**
  * PvP theo hiệp (v21.3): khiêu chiến (Chấp Nhận/Từ Chối) + mỗi hiệp 2 bên tự chọn hành động.
  * Vòng đấu do game/combat21.js điều khiển: KHÔNG giới hạn hiệp; AFK = bỏ lượt (không tự đánh); hòa/đầu hàng/bế tắc có luật rõ;
@@ -21,7 +21,7 @@ const SESSIONS = new Map();
 const BUSY = new Map();
 const sid = (x) => String(x);
 
-/** v21.7: ghi ảnh chụp trận sau mỗi hiệp (lỗi ghi không được làm hỏng trận — chỉ mất khả năng khôi phục). */
+/** ghi ảnh chụp trận sau mỗi hiệp (lỗi ghi không được làm hỏng trận — chỉ mất khả năng khôi phục). */
 function saveSafe(s) { try { C21.saveState(s); } catch (e) { console.warn(`⚠️ Không lưu được trạng thái trận ${s.id}:`, e.message); } }
 function buildSession(guildId, channelId, aId, bId) {
   aId = sid(aId); bId = sid(bId);
@@ -32,7 +32,7 @@ function buildSession(guildId, channelId, aId, bId) {
   return s;
 }
 const FXE = require('./effectEngine');
-/** v21.6: hồi chiêu Sát Chiêu / Kỹ Năng Tộc + hiệu ứng đang có (rỗng nếu không có gì để hiện). */
+/** hồi chiêu Sát Chiêu / Kỹ Năng Tộc + hiệu ứng đang có (rỗng nếu không có gì để hiện). */
 function fxLine(s) {
   const out = [];
   for (const k of ['A', 'B']) {
@@ -125,7 +125,7 @@ function roundView(s) {
     await eph(i, `💢 Bạn chọn **${PVP_ACTION_KILLMOVE}**. Đang chờ đối thủ...`);
     await recordAction(s, side, PVP_ACTION_KILLMOVE);
   });
-  if (s.race && (s.race.A || s.race.B)) {                                                       // v21.6: kỹ năng chủ động của Chủng Tộc (ai có thì nút hiện, bấm kiểm tra theo bên)
+  if (s.race && (s.race.A || s.race.B)) {                                                       // kỹ năng chủ động của Chủng Tộc (ai có thì nút hiện, bấm kiểm tra theo bên)
     v.button({ key: 'race', label: 'Kỹ Năng Tộc', emoji: E.race_awaken, style: 'blurple', row: 1 }, async (i) => {
       const side = guard(i); if (!side) return;
       const rs = s.race[side];

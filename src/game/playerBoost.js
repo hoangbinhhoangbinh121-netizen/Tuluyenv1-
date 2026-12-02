@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.3 — Hệ số tu vi RIÊNG cho từng người chơi (admin đặt bằng `!tangexp`).
+ * Hệ số tu vi RIÊNG cho từng người chơi (admin đặt bằng `!tangexp`).
  * Nhân thêm lên tu vi của Tu Luyện, Bế Quan và Bế Quan Treo (cùng chỗ với sự kiện tăng tốc toàn server `ST.speedMult()`); nhân CHỒNG với nó.
  * KHÔNG áp: tu vi từ Boss/Bí Cảnh/Chứng Đạo/nhiệm vụ, EXP Nghề, Linh Thạch. Công tắc tổng `pboost` (on|off): off ⇒ mọi hệ số riêng ngưng hiệu lực (giữ nguyên dữ liệu).
  */
@@ -40,7 +40,7 @@ function clear(user, by = '') {
 }
 const list = () => D.all('SELECT * FROM player_exp_boost ORDER BY ts DESC LIMIT 60').map((r) => ({ ...r, active: enabled() && (r.until === 0 || r.until > now()) }));
 
-// ---- v22.4: hạ YÊU CẦU tu vi đột phá riêng cho 1 người (chia cho div). Dùng chung công tắc `pboost`.
+// ---- hạ YÊU CẦU tu vi đột phá riêng cho 1 người (chia cho div). Dùng chung công tắc `pboost`.
 const NMIN = 0.1; const NMAX = 1000;
 const ncache = new Map();
 function nraw(uid) {

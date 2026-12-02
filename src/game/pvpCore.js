@@ -62,7 +62,7 @@ function roundAction(attackerTag, defenderTag, atkStat, defStat, powerAtk, power
   const lines = [];
   action = action !== null && action !== undefined ? action : choice(skills);
   const record = { attacker: attackerTag, target: defenderTag, selected_action: action, dodge: false, damage: null, is_crit: false, counter_damage: null, effect: null, effect_duration: null, spirit_beast_triggered: null, heal_amount: null };
-  // v14.0: Linh Thú — mods.pet = { arena } (xem game/petCombat.js). Không có arena → hành vi cũ.
+  // Linh Thú — mods.pet = { arena } (xem game/petCombat.js). Không có arena → hành vi cũ.
   const pc = mods && mods.pet ? mods.pet : null; const PC = pc ? require('./petCombat') : null;
   const atkKey = defenderKey === 'B' ? 'A' : 'B';
   if (pc) {
@@ -70,7 +70,7 @@ function roundAction(attackerTag, defenderTag, atkStat, defStat, powerAtk, power
     lines.push(...pr.lines);
     if (pr.skip) { record.skipped = pr.stunned ? 'stun' : 'down'; record.hp_a = hpPool.A; record.hp_b = hpPool.B; return { lines, record }; }
   }
-  // v16: chiêu của công pháp mới có hiệu ứng thật (game/cpfx.js) — cùng vòng 5 hiệp, không phải hệ thống chiến đấu riêng
+  // chiêu của công pháp mới có hiệu ứng thật (game/cpfx.js) — cùng vòng 5 hiệp, không phải hệ thống chiến đấu riêng
   const CPX = require('./cpfx'); const eff = CPX.skillEffect(action);
   const cpSt = CPX.battleState(hpPool); const stAtk = cpSt[atkKey]; const stDef = cpSt[defenderKey];
   if (eff) record.cp_skill = action;
@@ -78,7 +78,7 @@ function roundAction(attackerTag, defenderTag, atkStat, defStat, powerAtk, power
   else if (action === PVP_ACTION_KILLMOVE) lines.push(`${attackerTag} tung ra đòn **${action}** quyết định!`);
   else lines.push(`${attackerTag} sử dụng **${action}**.`);
 
-  // ---- v12.3: sát thương tính theo % thanh sinh mệnh (100), không còn one-shot theo chỉ số tuyệt đối ----
+  // ---- sát thương tính theo % thanh sinh mệnh (100), không còn one-shot theo chỉ số tuyệt đối ----
   const rp = Math.min(3, Math.max(0.33, powerAtk / Math.max(1.0, powerDef)));       // sức mạnh tổng (đã gồm chênh cảnh giới + công pháp)
   let dodge = 0.07 + Math.min(0.18, Math.max(0.0, ((powerDef - powerAtk) / Math.max(1.0, powerAtk)) * 0.10));
   dodge = Math.max(0.02, Math.min(0.30, dodge) + (dm.dodge || 0) + (pc ? PC.dynDodge(pc.arena, defenderKey) : 0) + CPX.incomingBuffs(stDef).dodge);
@@ -94,15 +94,15 @@ function roundAction(attackerTag, defenderTag, atkStat, defStat, powerAtk, power
   }
   const armor = atkStat / (atkStat + defStat * (1 - Math.min(0.6, (am.pierce || 0) + ((eff && eff.pierce) || 0))) * 0.7 + 1);                              // 0..1 (ngang nhau ≈ 0.588)
   let pct = BAL.B.PVP_BASE_HIT * ((armor / 0.588) ** BAL.B.PVP_ARMOR_EXP) * (rp ** BAL.B.PVP_POWER_EXP) * randUniform(1 - BAL.B.PVP_ROLL, 1 + BAL.B.PVP_ROLL);
-  if (action !== ATTACK_NORMAL && action !== PVP_ACTION_DEFEND) pct *= action === PVP_ACTION_KILLMOVE ? 1.5 : (am.skillDmg || (eff ? eff.dmg : 1.15));   // v21.6: am.skillDmg = kỹ năng chủng tộc
+  if (action !== ATTACK_NORMAL && action !== PVP_ACTION_DEFEND) pct *= action === PVP_ACTION_KILLMOVE ? 1.5 : (am.skillDmg || (eff ? eff.dmg : 1.15));   // am.skillDmg = kỹ năng chủng tộc
   let damage = Math.max(1, Math.round(pct));
   if (isDefending) { damage = Math.max(1, int(damage * randUniform(0.5, 0.6))); record.defended = true; }
   if (dm.dr) damage = Math.max(1, Math.round(damage * (1 - dm.dr)));
-  if (inBuff.guard) damage = Math.max(1, Math.round(damage * (1 - inBuff.guard)));        // v16: chiêu hộ thể của bên đỡ
-  if (outWeak) damage = Math.max(1, Math.round(damage * (1 - outWeak)));                   // v16: bên ra đòn đang bị suy yếu
+  if (inBuff.guard) damage = Math.max(1, Math.round(damage * (1 - inBuff.guard)));        // chiêu hộ thể của bên đỡ
+  if (outWeak) damage = Math.max(1, Math.round(damage * (1 - outWeak)));                   // bên ra đòn đang bị suy yếu
   const isCrit = forceCrit ? true : random() < Math.min(0.32, 0.10 + Math.max(0.0, rp - 1) * 0.10) + (am.crit || 0) + ((eff && eff.crit) || 0);
   if (isCrit) damage = Math.max(1, Math.round(damage * 1.5 * (1 + (am.critMult || 0))));
-  if (am.dmgMult && am.dmgMult !== 1) damage = Math.max(1, Math.round(damage * am.dmgMult));          // v21.6: EffectEngine (Cuồng Huyết / Suy Nhược …)
+  if (am.dmgMult && am.dmgMult !== 1) damage = Math.max(1, Math.round(damage * am.dmgMult));          // EffectEngine (Cuồng Huyết / Suy Nhược …)
   if (pc) {
     damage = PC.outgoing(pc.arena, atkKey, damage, hpPool);
     damage = PC.incoming(pc.arena, defenderKey, atkKey, damage, hpPool, lines);   // khiên → Hộ Chủ → phản thương; tự trừ sinh lực, trả sát thương thực
@@ -128,7 +128,7 @@ function roundAction(attackerTag, defenderTag, atkStat, defStat, powerAtk, power
   }
   if (random() < 0.22) {
     const effect = choice(PVP_EFFECT_LIST); const dur = randInt(1, 3);
-    if (mods && mods.effects) {                                                      // v21.6: hiệu ứng THẬT (EffectEngine) — sửa F-1
+    if (mods && mods.effects) {                                                      // hiệu ứng THẬT (EffectEngine) — sửa F-1
       const rr = mods.effects.proc(effect, dur);
       if (rr.applied) { lines.push(`✨ ${defenderTag} nhận ${rr.line}`); record.effect = effect; record.effect_duration = dur; }
       else if (rr.line) lines.push(`✨ ${defenderTag} ${rr.line}`);
@@ -147,7 +147,7 @@ function roundAction(attackerTag, defenderTag, atkStat, defStat, powerAtk, power
 
 /**
  * Chốt kết quả trong 1 transaction → real_stake (số) | null (cooldown đã bị trận khác tiêu mất) | 'dup' (trận này đã chốt rồi).
- * v21.3: winnerId = null → HÒA (không ai mất/được tu vi; vẫn tiêu cooldown + hao độ bền + Phong Ấn như trận thường).
+ * winnerId = null → HÒA (không ai mất/được tu vi; vẫn tiêu cooldown + hao độ bền + Phong Ấn như trận thường).
  * meta = { battleId, result, reason, summary, log } → cập nhật v213_battles ('active' → 'done') TRONG CÙNG transaction: chốt đúng 1 lần.
  */
 function settlePvpAtomic(userId, targetId, winnerId, stake, loserNewHp, roundsPlayed, t, meta = null) {
@@ -181,13 +181,13 @@ function settlePvpAtomic(userId, targetId, winnerId, stake, loserNewHp, roundsPl
       if (!D.get('SELECT 1 AS x FROM cultivators WHERE user_id = ?', targetId)) return null;
       D.run('UPDATE cultivators SET last_pvp = ? WHERE user_id = ?', t, userId);
     }
-    // v17: Phong Ấn tiêu 1 lượt · trang bị đang mặc hao độ bền (trong cùng transaction)
+    // Phong Ấn tiêu 1 lượt · trang bị đang mặc hao độ bền (trong cùng transaction)
     for (const id of [userId, targetId]) {
       try {
         const FXm = require('./fx17'); const r = D.get('SELECT fx17 FROM cultivators WHERE user_id = ?', id);
         if (r && FXm.stat(r, 'foe') > 0) require('./tran17').consumeSeal(id);
         require('./gear17').wear(id, 'pvp');
-      } catch (e) { console.warn('⚠️ hook v17 PvP:', e.message); }
+      } catch (e) { console.warn('⚠️ hook PvP:', e.message); }
     }
     if (meta && meta.battleId) {
       D.run('DELETE FROM v217_battle_state WHERE battle_id = ?', meta.battleId);
@@ -198,7 +198,7 @@ function settlePvpAtomic(userId, targetId, winnerId, stake, loserNewHp, roundsPl
   });
 }
 
-/** v21.3: chốt 1 trận do combat21 điều khiển (thắng/thua/hòa) — dùng chung cho đấu tương tác và đấu tự động. */
+/** chốt 1 trận do combat21 điều khiển (thắng/thua/hòa) — dùng chung cho đấu tương tác và đấu tự động. */
 function settleBattle(b, verdict, t) {
   const C21 = require('./combat21');
   const meta = { battleId: b.id, result: verdict.result, reason: verdict.reason, summary: C21.summaryPayload(b), log: C21.logPayload(b) };
@@ -256,7 +256,7 @@ function safeSubstitute(tpl, ctx) {
 }
 async function narratePvpViaAi(aiContext, fallbackEmbed) {
   if (!process.env.GEMINI_API_KEY) return fallbackEmbed;
-  if (aiContext && aiContext._rounds > PVP_ROUNDS) return fallbackEmbed;   // v21.3: prompt kể chuyện chỉ thiết kế cho ≤5 hiệp; trận dài giữ nhật ký có sẵn
+  if (aiContext && aiContext._rounds > PVP_ROUNDS) return fallbackEmbed;   // prompt kể chuyện chỉ thiết kế cho ≤5 hiệp; trận dài giữ nhật ký có sẵn
   const text = await geminiGenerate(safeSubstitute(template(), aiContext), '', { timeout: 12, maxTokens: 1600, temperature: 0.9 });
   if (!text.trim()) return fallbackEmbed;
   const chunks = text.split(/(?=⏱️\s*Hiệp\s*\d+\/5)/).map((c) => c.trim()).filter((c) => c.startsWith('⏱️'));

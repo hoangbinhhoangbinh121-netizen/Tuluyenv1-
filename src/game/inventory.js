@@ -76,7 +76,7 @@ function rewardLinesForCode(c) {
   if (c.dan_pha_gioi) r.push(`⚗️ **${c.dan_pha_gioi}** × ${E.phagioidan} Đan Dược Phá Giới (bỏ bớt cooldown Đột Phá thất bại)`);
   if (c.cong_phap && require('./congphapV16').isNew(c.cong_phap)) r.push(`📜 Công Pháp **${require('./congphapV16').nameOf(c.cong_phap)}**`);
   if (c.ruong_than_bi) r.push(`📦 **${c.ruong_than_bi}** × ${E.ruong} Rương Thần Bí`);
-  if (c.items) r.push(`🎒 Vật phẩm: ${require('./invsvc').fmtItems(Object.entries(c.items).map(([id, qty]) => ({ id, q: 0, qty })))}`);   // v17: mã code tặng vật phẩm V17 (items: { item_id: số lượng })
+  if (c.items) r.push(`🎒 Vật phẩm: ${require('./invsvc').fmtItems(Object.entries(c.items).map(([id, qty]) => ({ id, q: 0, qty })))}`);   // mã code tặng vật phẩm V17 (items: { item_id: số lượng })
   return r;
 }
 
@@ -85,13 +85,13 @@ function grantCodeRewards(userId, code, c) {
   if (!row) return '❌ Người chơi này không còn tồn tại trong hệ thống (chưa/không còn `/batdau`).';
   const redeemed = redeemedCodeSet(row); const up = {};
   if (c.linh_thach) up.linh_thach = row.linh_thach + c.linh_thach;
-  if (c.linh_tinh) up.linh_tinh = (row.linh_tinh || 0) + c.linh_tinh;      // v16.5: mã code có thể tặng Linh Tinh (dùng cho mã đền bù)
+  if (c.linh_tinh) up.linh_tinh = (row.linh_tinh || 0) + c.linh_tinh;      // mã code có thể tặng Linh Tinh (dùng cho mã đền bù)
   for (const col of ['dan_taytuy_trongsinh', 'dan_taytuy_nuaban', 'dan_duoc', 'dan_pha_gioi', 'ruong_than_bi']) if (c[col]) up[col] = (row[col] || 0) + c[col];
-  if (c.cong_phap && require('./congphapV16').isNew(c.cong_phap)) require('./congphapV16').grantInto(up, row, Number(c.cong_phap));   // v16: mã code có thể tặng 1 công pháp mới
+  if (c.cong_phap && require('./congphapV16').isNew(c.cong_phap)) require('./congphapV16').grantInto(up, row, Number(c.cong_phap));   // mã code có thể tặng 1 công pháp mới
   redeemed.add(code);
   up.redeemed_codes = [...redeemed].sort().join(',');
   Cu.updateCultivator(userId, up);
-  if (c.items) { try { require('./invsvc').addMany(userId, c.items, `code ${code}`); } catch (e) { console.error('⚠️ code items v17:', e.message); } }
+  if (c.items) { try { require('./invsvc').addMany(userId, c.items, `code ${code}`); } catch (e) { console.error('⚠️ code items:', e.message); } }
   if (c.max_uses !== null && c.max_uses !== undefined && !c.requires_admin_approval) codeIncrementUse(code);
   return `✅ Đổi mã **${code}** thành công — ${c.label}!\n${rewardLinesForCode(c).join('\n')}\n\nVào ${E.khodo} **Kho Đồ** để xem lại vật phẩm.`;
 }

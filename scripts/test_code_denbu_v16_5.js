@@ -1,5 +1,5 @@
 'use strict';
-// V16.5 — mã đền bù DENBUMATDULIEU: đổi 1 lần/tài khoản, cộng đúng quà, không giới hạn lượt, không cần admin duyệt, nhập lại bị chặn.
+// mã đền bù DENBUMATDULIEU: đổi 1 lần/tài khoản, cộng đúng quà, không giới hạn lượt, không cần admin duyệt, nhập lại bị chặn.
 const os = require('node:os'); const path = require('node:path'); const assert = require('node:assert');
 process.env.TULUYEN_DB_PATH = path.join(os.tmpdir(), `tg_code165_${Date.now()}.db`);
 const D = require('../src/db'); D.initDb(); const Cu = require('../src/game/cultivator'); const Inv = require('../src/game/inventory');

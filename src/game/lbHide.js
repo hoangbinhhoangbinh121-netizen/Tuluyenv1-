@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.2 — Ẩn / xoá một người khỏi các bảng xếp hạng (do admin).
+ * Ẩn / xoá một người khỏi các bảng xếp hạng (do admin).
  *  • 'an'  = ẩn: không hiện ở bảng, mọi dữ liệu giữ nguyên. Bỏ ẩn bằng `hien`.
  *  • 'xoa' = xoá: ẩn + GỠ điểm xếp hạng đã lưu riêng (Bảng thành tích Siêu Thoát; sát thương của các Boss ĐÃ kết thúc),
  *            bản sao lưu ở lb_removed, `hien` sẽ khôi phục đủ. KHÔNG đụng sát thương Boss đang sống (còn dùng chia thưởng).

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.6 — EFFECT ENGINE: hiệu ứng có thời hạn + chính sách chồng + nhiều nguồn, dùng chung cho PvP (và các chế độ khác sau này).
+ * EFFECT ENGINE: hiệu ứng có thời hạn + chính sách chồng + nhiều nguồn, dùng chung cho PvP (và các chế độ khác sau này).
  *
  * Quan hệ với code cũ (KHÔNG xoá, KHÔNG nhân đôi):
  *   • fx_buffs / fx17.js  = buff BỀN VỮNG (đan dược, trận pháp) đã được cộng vào Cu.effective* → EffectEngine chỉ ĐỌC qua persistent() để hiển thị/đối chiếu, không tính lại chỉ số.

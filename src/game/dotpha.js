@@ -20,8 +20,8 @@ function resolveCuuLoiKiep(userId, row) {
   let phuUsed = 0;
   const maxHp = Cu.effectiveMaxHp(row);
   let curHp = Cu.syncHpRegen(userId, row);
-  const fx = T.bundle(row);   // v13.6: Linh Căn Lôi / Thể Chất hộ thể giảm sát thương & tăng né Lôi Kiếp (đã chặn trần)
-  const fx17 = X17.get(row);   // v17: Đan Độ Kiếp (giảm sát thương kiếp, tiêu 1 lượt) · Ngưng Thần Đan (Ngộ Tính tạm thời) · trang bị
+  const fx = T.bundle(row);   // Linh Căn Lôi / Thể Chất hộ thể giảm sát thương & tăng né Lôi Kiếp (đã chặn trần)
+  const fx17 = X17.get(row);   // Đan Độ Kiếp (giảm sát thương kiếp, tiêu 1 lượt) · Ngưng Thần Đan (Ngộ Tính tạm thời) · trang bị
   if (X17.activeBuff(userId, 'do_kiep')) X17.consume(userId, 'do_kiep');
   const dodgeRate = Math.min(0.88, K.CUULOIKIEP_DODGE_BASE + (row.ngo_tinh + fx17.ngo) * 0.01) + fx.kiepDodge;
   const log = [];
@@ -59,21 +59,21 @@ function runDotpha(userId) {
   }
   const realmIdx = row.realm_index; const stageIdx = row.stage_index;
   const nxt = R.nextStage(realmIdx, stageIdx);
-  // v18.0: Siêu Thoát Viên Mãn là đỉnh cao nhất hiện tại — kiểm tra TRƯỚC điều kiện tu vi để báo đúng lý do.
+  // Siêu Thoát Viên Mãn là đỉnh cao nhất hiện tại — kiểm tra TRƯỚC điều kiện tu vi để báo đúng lý do.
   if (nxt === null) return `♾️ Bạn đã đạt đến **${R.realmDisplay(K.MAX_REALM_IDX, K.totalStageCount(K.MAX_REALM_IDX) - 1, true)}** — cảnh giới cao nhất hiện tại, không thể đột phá thêm!`;
-  // v19.7: từ Chân Tiên trở lên (kể cả bước VÀO Chân Tiên) BẮT BUỘC đã vượt Thiên Nhân Ngũ Suy và Phi Thăng Tiên Giới — kiểm tra TRƯỚC tu vi để không tốn gì.
+  // từ Chân Tiên trở lên (kể cả bước VÀO Chân Tiên) BẮT BUỘC đã vượt Thiên Nhân Ngũ Suy và Phi Thăng Tiên Giới — kiểm tra TRƯỚC tu vi để không tốn gì.
   if ((realmIdx >= K.TIEN_START_IDX || nxt[0] >= K.TIEN_START_IDX) && !require('./ascension').tienUnlocked(row)) return require('./ascension').tienGateMsg(row, `Đột phá lên **${R.realmDisplay(nxt[0], nxt[1], true)}**`);
-  // v19.0: Chuẩn Tiên Đế Viên Mãn → Tiên Đế BẮT BUỘC qua Chứng Đạo Đại Kiếp (12 đạo lôi) — không đột phá thường được nữa.
+  // Chuẩn Tiên Đế Viên Mãn → Tiên Đế BẮT BUỘC qua Chứng Đạo Đại Kiếp (12 đạo lôi) — không đột phá thường được nữa.
   if (realmIdx === require('./chungdao19').GATE_REALM && stageIdx === require('./chungdao19').GATE_STAGE) {
     return `👑 **${R.realmDisplay(realmIdx, stageIdx, true)}** là cửa ải cuối trước **Tiên Đế**: phải vượt **Chứng Đạo Đại Kiếp** (12 đạo Đế Kiếp) — dùng \`/chungdao\` để xem điều kiện và bắt đầu.`;
   }
   const required = R.tuViRequiredFor(row, realmIdx, stageIdx, row.world_tier);
   if (row.tu_vi < required) return `❌ Chưa đủ tu vi để đột phá (cần ${required}, hiện có ${row.tu_vi}).`;
 
-  const fxd = X17.get(row);   // v17: trang bị / Phá Cảnh Đan / Hộ Mạch Đan / Ngưng Thần Đan
+  const fxd = X17.get(row);   // trang bị / Phá Cảnh Đan / Hộ Mạch Đan / Ngưng Thần Đan
   let rate = K.BASE_BREAKTHROUGH_RATE - realmIdx * 0.005 + (row.ngo_tinh + fxd.ngo) * 0.01 + row.khi_van * 0.005;
   const fxb = T.bundle(row);
-  // v13.6: Thể Chất/Linh Căn: +bt (tối đa +8%) và độ tinh khiết ±2% — vẫn chặn trần 97%
+  // Thể Chất/Linh Căn: +bt (tối đa +8%) và độ tinh khiết ±2% — vẫn chặn trần 97%
   rate = Math.max(0.15, Math.min(0.97, rate + fxb.bt + fxd.bt + ((T.profile(row).lc.purity - 50) / 50) * 0.02));
   const keep = Math.min(0.98, 0.85 + fxb.failKeep + fxd.failKeep);
   const lockT = t - CD.COOLDOWN_DOTPHA_FAIL * fxd.lockCut;     // Hộ Mạch Đan / Hộ Tâm Kính: rút ngắn thời gian khoá khi hỏng
@@ -86,7 +86,7 @@ function runDotpha(userId) {
       Cu.updateCultivator(userId, { tu_vi: row.tu_vi - required, realm_index: K.HOATHAN_REALM_IDX, stage_index: K.HOATHAN_VIENMAN_STAGE });
       return `🌀 ĐỘT PHÁ THÀNH CÔNG nhưng bị **ÁP CHẾ** đè trở lại **${R.realmDisplay(K.HOATHAN_REALM_IDX, K.HOATHAN_VIENMAN_STAGE)}**!\nCảnh giới trên Hóa Thần Viên Mãn chỉ dành cho người đã **Phi Thăng** thật sự — dùng \`/dieukienphithang\` để xem điều kiện rồi \`/phithang\` khi đã đủ.`;
     }
-    // v22.7: chỉ số cộng khi đột phá do MỘT nơi tính (game/breakthrough227.js): tiểu = % chỉ số hiện có (sàn tuyệt đối) × thể chất × thế giới;
+    // chỉ số cộng khi đột phá do MỘT nơi tính (game/breakthrough227.js): tiểu = % chỉ số hiện có (sàn tuyệt đối) × thể chất × thế giới;
     // đại cảnh giới = tiểu (đúng 1 lần) + nền tảng đại cảnh giới mới + thưởng Lực Chiến theo nhóm — KHÔNG cộng chồng stageGain.
     const pl = BT.plan(row, [realmIdx, stageIdx], [newRealm, newStage], 'dotpha');
     const isMajor = newRealm > realmIdx;
@@ -115,14 +115,19 @@ function runDotpha(userId) {
         upd.cur_hp = int(upd.hp * scale) + int(row.ruong_bonus_hp || 0);
         upd.last_hp_regen = now();
       }
-      Object.assign(upd, TO.progFields(row, { tc: isMajor ? 5 : 1 }));   // v13.6: tiến độ tích lũy Thể Chất (+1 / +5 khi đại cảnh giới)
+      Object.assign(upd, TO.progFields(row, { tc: isMajor ? 5 : 1 }));   // tiến độ tích lũy Thể Chất (+1 / +5 khi đại cảnh giới)
       Cu.updateCultivator(userId, upd);
       if (isMajor) dropNote = TO.rollDrops(userId, 'majorBreak', TO.lootMultOf(row));
       report = BT.report(row, Cu.getCultivator(userId), pl);     // số liệu THẬT trước/sau (stat21.snapshot)
-      try { achs = require('./btstats227').record(userId, isMajor ? 'major' : 'minor', [realmIdx, stageIdx], [newRealm, newStage], row.world_tier, report, pl.pct); } catch (e) { console.error('⚠️ v22.7: không ghi được thống kê đột phá:', e.message); }
+      try { achs = require('./btstats227').record(userId, isMajor ? 'major' : 'minor', [realmIdx, stageIdx], [newRealm, newStage], row.world_tier, report, pl.pct); } catch (e) { console.error('⚠️ không ghi được thống kê đột phá:', e.message); }
     });
     const heal = isMajor ? '\n💚 Vượt qua Cửu Đại Lôi Kiếp — Sinh Mệnh được hồi ĐẦY hoàn toàn!' : '';
-    const text = `${BT.successText(report, { achs, flatLc })}${dropNote}${kiepLog}${heal}`;
+    let fixNote = '';
+    if (['hp', 'atk', 'def', 'spd'].some((k) => report.gain[k] === 0)) {   // có chỉ số +0 → tự bù ngay (nếu còn chỗ dưới trần), im lặng khi không cần
+      const cp = require('./autocap227').compensateNow(userId);
+      if (cp) { const t = cp.plan.total; fixNote = `\n🛠️ **Tự bù chỉ số** cho lần đột phá bị +0: ❤️ +${fmtNum(t.hp)} · ⚔️ +${fmtNum(t.atk)} · 🛡️ +${fmtNum(t.def)} · ⚡ +${fmtNum(t.spd)}`; }
+    }
+    const text = `${BT.successText(report, { achs, flatLc })}${fixNote}${dropNote}${kiepLog}${heal}`;
     return { text, report, plan: pl, achs };
   }
   Cu.updateCultivator(userId, { tu_vi: int(row.tu_vi * keep), ngo_tinh: row.ngo_tinh + 1, last_dotpha_fail: lockT });

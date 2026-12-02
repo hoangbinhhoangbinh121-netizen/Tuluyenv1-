@@ -13,7 +13,7 @@ const CREATE_V21 = [
   // Nhật ký ví (cộng/trừ Nguyên Bảo): để đối soát
   `CREATE TABLE IF NOT EXISTS v21_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, delta INTEGER NOT NULL, why TEXT NOT NULL DEFAULT '', admin_id TEXT NOT NULL DEFAULT '', at REAL NOT NULL)`,
 ];
-/** v21.2: đơn mua trực tiếp (.od) — thêm cột cho DB đã tạo bởi v21.0/v21.1 (initDb tự ALTER nếu thiếu). */
+/** đơn mua trực tiếp (.od) — thêm cột cho DB đã tạo bởi v21.0/v21.1 (initDb tự ALTER nếu thiếu). */
 const ADD_COLUMNS_V21 = { v21_orders: { kind: "TEXT NOT NULL DEFAULT 'topup'", item_key: "TEXT NOT NULL DEFAULT ''", item_q: 'INTEGER NOT NULL DEFAULT 0', item_qty: 'INTEGER NOT NULL DEFAULT 0' } };
 const V21_TABLES = ['v21_wallet', 'v21_orders', 'v21_buys', 'v21_ledger'];
 module.exports = { CREATE_V21, ADD_COLUMNS_V21, V21_TABLES };

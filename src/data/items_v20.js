@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — VẬT PHẨM MỚI của Đại Hoàn Thiện Nghề Nghiệp (cắm vào danh mục v17 qua install(def), không tạo danh mục thứ hai).
+ * VẬT PHẨM MỚI của Đại Hoàn Thiện Nghề Nghiệp (cắm vào danh mục v17 qua install(def), không tạo danh mục thứ hai).
  * Không đổi ID/công dụng vật phẩm V17/V19. Mọi vật phẩm ở đây đều có nguồn thật (khai thác / Linh Điền / bí cảnh / boss / đơn hàng / công thức) — kiểm bởi catalog17.validate().
  */
 const V = require('./v20_data');

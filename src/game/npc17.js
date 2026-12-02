@@ -26,7 +26,7 @@ function blockReason(user, id, q = 0) {
   if (Inv.isLocked(user, id, q)) return 'Vật phẩm đang bị 🔒 khoá — mở khoá trước.';
   return null;
 }
-const unitPrice = (id, q = 0) => { const b = Cat.sellPrice(id, q); return b > 0 ? Math.max(1, Math.floor(b * require('./admin17').sellMult())) : 0; };   // v17.2: hệ số giá do /quantri (mặc định 1)
+const unitPrice = (id, q = 0) => { const b = Cat.sellPrice(id, q); return b > 0 ? Math.max(1, Math.floor(b * require('./admin17').sellMult())) : 0; };   // hệ số giá do /quantri (mặc định 1)
 const buyUnit = (id) => Math.ceil(Cat.buyPrice(id) * require('./admin17').buyMult());
 function quote(user, id, q = 0, n = 1) {
   const have = Inv.qty(user, id, q); n = Math.max(0, Math.min(int(n), have)); const p = unitPrice(id, q);
@@ -78,7 +78,7 @@ function sellGear(user, gearId) {
     return { ok: true, gold: v, msg: `💰 Bán **${G.name(row)}**: +**${fmtNum(v)}** Linh Thạch.` };
   });
 }
-/** v21.6.4: BÁN HÀNG LOẠT trang bị. Chỉ bán món KHÔNG mặc, KHÔNG khoá, phẩm chất ≤ maxQ (1–5), chưa cường hoá/tinh luyện (bảo vệ công sức nâng cấp) trừ khi keepUpgraded=false. */
+/** BÁN HÀNG LOẠT trang bị. Chỉ bán món KHÔNG mặc, KHÔNG khoá, phẩm chất ≤ maxQ (1–5), chưa cường hoá/tinh luyện (bảo vệ công sức nâng cấp) trừ khi keepUpgraded=false. */
 function gearSellable(user, { maxQ = 2, keepUpgraded = true } = {}) {
   const G = require('./gear17'); const mq = Math.max(1, Math.min(5, int(maxQ) || 1));
   const special = (g) => { try { const r = require('./gear20').rec(g.gear_id); return (r.gems && r.gems.length > 0) || r.awaken > 0; } catch (_) { return false; } };   // đã khảm ngọc / thức tỉnh

@@ -47,7 +47,7 @@ const costText = (c) => `${fmt(c.lt)} Linh Thạch${Object.keys(c.items).length 
 function set(userId, tier) {
   return D.transaction(() => {
     const u = String(userId); tier = Number(tier); const row = Cu.getCultivator(u); if (!row) return { ok: false, error: 'Bạn chưa bắt đầu tu tiên.' };
-    if (!D16.BY_TIER.has(tier)) return { ok: false, error: 'Chỉ đặt được Công Pháp mới (V16/V19) làm Bản Mệnh.' };
+    if (!D16.BY_TIER.has(tier)) return { ok: false, error: 'Chỉ đặt được Công Pháp mới làm Bản Mệnh.' };
     if (!Cu.ownedCongphapTiers(row).has(tier)) return { ok: false, error: 'Bạn chưa sở hữu công pháp này.' };
     const cur = D.get('SELECT * FROM cp19_benmenh WHERE user_id = ?', u);
     if (cur && cur.tier === tier) return { ok: false, error: 'Đó đã là Công Pháp Bản Mệnh của bạn.' };

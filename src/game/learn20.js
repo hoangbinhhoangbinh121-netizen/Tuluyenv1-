@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — HỌC CÔNG THỨC THẤT TRUYỀN. Công thức đánh dấu `rare` (đan Thiên Địa/Tiên cấp trở lên, trận pháp mới) chỉ chế được sau khi HỌC bằng cuộn
+ * HỌC CÔNG THỨC THẤT TRUYỀN. Công thức đánh dấu `rare` (đan Thiên Địa/Tiên cấp trở lên, trận pháp mới) chỉ chế được sau khi HỌC bằng cuộn
  * (Đan Phương/Trận Đồ Thất Truyền, rơi từ Mỏ Đặc Biệt…). Học 1 lần, vĩnh viễn; cuộn bị tiêu hao. Không ảnh hưởng công thức V17/V19.
  */
 const D = require('../db');

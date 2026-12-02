@@ -1,5 +1,5 @@
 'use strict';
-/** v22.7 — Giao diện thống kê đột phá: số lần, cảnh giới cao nhất từng đạt, thành tựu, lịch sử, hệ số nhóm. */
+/** Giao diện thống kê đột phá: số lần, cảnh giới cao nhất từng đạt, thành tựu, lịch sử, hệ số nhóm. */
 const { createEmbed } = require('./components/baseEmbed');
 const { COLORS } = require('./theme/colors');
 const BT = require('../game/breakthrough227');

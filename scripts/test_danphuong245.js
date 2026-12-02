@@ -1,5 +1,5 @@
 'use strict';
-// V22.4.5 — Gỡ hệ thống Đan Phương CŨ (mua/nâng cấp, 9 phẩm cấp, buff dan_phuong_quality, lò đan cũ). Giữ Đan Phương Thất Truyền/Sổ Tay/Tàn Quyển.
+// Gỡ hệ thống Đan Phương CŨ (mua/nâng cấp, 9 phẩm cấp, buff dan_phuong_quality, lò đan cũ). Giữ Đan Phương Thất Truyền/Sổ Tay/Tàn Quyển.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_dp245_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb(); let n = 0; const ok = (c, m) => { assert.ok(c, m); n += 1; };

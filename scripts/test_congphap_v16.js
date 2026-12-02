@@ -16,7 +16,7 @@ const eq = (a, b, m) => { assert.strictEqual(a, b, m); pass += 1; };
 let seq = 9000; const mk = (f = {}) => { const id = String(++seq); Cu.createCultivator(id); Cu.updateCultivator(id, { linh_thach: 1e12, linh_tinh: 100000, ...f }); return id; };
 
 // ---- (1) 40 công pháp, ID duy nhất, tên không trùng, mô tả, 4 chiêu, giá/giới vực
-const B = D16.BOOKS.filter((x) => x.group !== 'de'); eq(B.length, 40, '40 công pháp'); eq(D16.BOOKS.length, 55, '55 công pháp (40 V16 + 15 V19)');   // v19.0: B chỉ còn 40 quyển V16
+const B = D16.BOOKS.filter((x) => x.group !== 'de'); eq(B.length, 40, '40 công pháp'); eq(D16.BOOKS.length, 55, '55 công pháp (40 V16 + 15 V19)');   // B chỉ còn 40 quyển V16
 eq(new Set(B.map((b) => b.tier)).size, 40); eq(new Set(B.map((b) => b.id)).size, 40);
 for (const g of ['nhan', 'linh', 'tien', 'doc']) eq(B.filter((b) => b.group === g).length, 10, `10 quyển nhóm ${g}`);
 const oldNames = new Set(CP.getCurrentCongphapList().map((c) => c.name));

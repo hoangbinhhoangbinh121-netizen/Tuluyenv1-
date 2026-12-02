@@ -30,12 +30,12 @@ function buildKhodoEmbed(user, row) {
       `${E.tienkim} ${row.tien_kim}  ${E.tienngoc} ${row.tien_ngoc}  ${E.thienhoatinh} ${row.thien_hoa_tinh}  ${E.hukhongkettinh} ${row.hu_khong_ket_tinh}\n` +
       `${E.thiendaothach} ${row.thien_dao_thach}  ${E.manhtiengioilenh} ${row.manh_tien_gioi_lenh}  ${E.daonguyentinh} ${row.dao_nguyen_tinh}  ${E.thiendaoan} ${row.thien_dao_an}\n${E.thienkiepchiluc} ${row.thien_kiep_chi_luc}`, false);
   }
-  try {   // V17: tóm tắt vật phẩm phân loại (Nguyên Liệu · Đan · Trận · Trang bị) — chi tiết ở nút Phân Loại
+  try {   // tóm tắt vật phẩm phân loại (Nguyên Liệu · Đan · Trận · Trang bị) — chi tiết ở nút Phân Loại
     const IS = require('../game/invsvc'); const cnt = {}; for (const x of IS.list(row.user_id)) cnt[x.item.cat] = (cnt[x.item.cat] || 0) + 1;
     const gn = require('../game/gear17').listOf(row.user_id).length; const CATS = require('../data/items_v17').CATEGORIES;
     const parts = Object.entries(cnt).sort((a, b) => (CATS[a[0]]?.order || 99) - (CATS[b[0]]?.order || 99)).map(([c, n]) => `${CATS[c]?.icon || '📦'} ${CATS[c]?.label || c}: **${n}**`);
     if (gn) parts.push(`⚒️ Trang bị: **${gn}**`);
-    if (parts.length) f('🎒 Vật phẩm phân loại (V17)', `${parts.join(' · ')}
+    if (parts.length) f('🎒 Vật phẩm phân loại', `${parts.join(' · ')}
 _Bấm **Phân Loại** để xem chi tiết, nguồn nhận, công dụng và bán NPC._`.slice(0, 1024), false);
   } catch (_) { /* bỏ qua */ }
   try { const ps = require('../game/pets').inventorySummary(row.user_id); if (ps.text) f(`${E.dongthanh} Linh Thú & Trứng`, ps.text.slice(0, 1024), false); } catch (_) { /* bỏ qua */ }
@@ -102,7 +102,7 @@ function codeModal(i, userId) {
   return showModal(i, {
     title: 'Nhập Code Nhận Thưởng', fields: [{ id: 'code', label: 'Mã Code', placeholder: 'VD: TYSVTOP1', maxLength: 50 }],
     onSubmit: async (mi, get) => {
-      const [msg, rid] = require('../game/gifcode').redeem(userId, mi.member, mi.guildId || '', get('code'));   // v22.6: một cửa — GIFCODE (DB) trước, rơi về mã cũ
+      const [msg, rid] = require('../game/gifcode').redeem(userId, mi.member, mi.guildId || '', get('code'));   // một cửa — GIFCODE (DB) trước, rơi về mã cũ
       await mi.reply({ content: msg, flags: EPHEMERAL });
       if (rid) await sendCodeApprovalRequest(mi.client, rid, mi.user);
     },
@@ -120,8 +120,8 @@ function khoDoView(userId) {
   v.button({ key: 'tt', label: 'Đan Tẩy Tủy', emoji: E.taytuydan, style: 'secondary', row: 0 }, (i) => eph(i, require('../game/dan').doTaytuyReroll(userId)));
   v.button({ key: 'pl', label: 'Phân Loại', emoji: E.khodo || '🎒', style: 'blurple', row: 1 }, (i) => require('./ngheViews').open(i, userId, 'inv'));
   v.button({ key: 'ttn', label: 'Đan Tẩy Tủy (Nửa)', emoji: E.taytuydan, style: 'secondary', row: 1 }, (i) => SV.taytuyNuabanPrompt(i, userId));
-  v.button({ key: 'rcd', label: 'Rương Chứng Đạo', emoji: '📦', style: 'blurple', row: 1 }, (i) => require('./chest226Views').open(i, userId));   // v22.6
-  v.button({ key: 'lsgc', label: 'Lịch Sử Code', emoji: '📜', style: 'secondary', row: 1 }, (i) => i.reply({ ...require('./gifcodeViews').historyPayload(userId), flags: EPHEMERAL }));   // v22.6
+  v.button({ key: 'rcd', label: 'Rương Chứng Đạo', emoji: '📦', style: 'blurple', row: 1 }, (i) => require('./chest226Views').open(i, userId));
+  v.button({ key: 'lsgc', label: 'Lịch Sử Code', emoji: '📜', style: 'secondary', row: 1 }, (i) => i.reply({ ...require('./gifcodeViews').historyPayload(userId), flags: EPHEMERAL }));
   return v;
 }
 

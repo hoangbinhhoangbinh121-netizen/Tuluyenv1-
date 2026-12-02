@@ -9,17 +9,17 @@ const LOG_FILE = path.join(LOG_DIR, 'error.log');
 const recent = [];
 let reporter = null;   // (code, where, msg) => void — bot.js gắn để gửi lỗi vào kênh/DM admin
 
-/** v14.5: lượt bấm đã hết hạn (Discord chỉ cho 3 giây để phản hồi lần đầu) — KHÔNG phải lỗi code, chỉ do bot/host trả lời chậm. */
+/** lượt bấm đã hết hạn (Discord chỉ cho 3 giây để phản hồi lần đầu) — KHÔNG phải lỗi code, chỉ do bot/host trả lời chậm. */
 const stale = { count: 0, last: 0 };
 const isStale = (err) => !!err && (err.code === 10062 || err.code === 40060 || /Unknown interaction|already been acknowledged/i.test(String(err.message || '')));
 const getStale = () => ({ ...stale });
-/** v21.6.3: 40060 "đã phản hồi rồi" khi chính bot này CHƯA phản hồi = có BẢN BOT KHÁC (cùng token) đã trả lời trước. Đếm riêng + cảnh báo to nếu lặp lại. */
+/** 40060 "đã phản hồi rồi" khi chính bot này CHƯA phản hồi = có BẢN BOT KHÁC (cùng token) đã trả lời trước. Đếm riêng + cảnh báo to nếu lặp lại. */
 const dup = { count: 0, last: 0, recent: [], warnAt: 0 };
 const isDupAck = (err) => !!err && (err.code === 40060 || /already been acknowledged/i.test(String(err.message || '')));
 const getDup = () => ({ count: dup.count, last: dup.last });
 
 /**
- * v21.6: lỗi MẠNG TẠM THỜI (DNS `EAI_AGAIN`, `ENOTFOUND`, ECONNRESET, timeout, "fetch failed"…) — do host/mạng chập chờn, KHÔNG phải lỗi code/game.
+ * lỗi MẠNG TẠM THỜI (DNS `EAI_AGAIN`, `ENOTFOUND`, ECONNRESET, timeout, "fetch failed"…) — do host/mạng chập chờn, KHÔNG phải lỗi code/game.
  * Không sinh mã lỗi, không báo admin từng lần; chỉ đếm + cảnh báo gọn (tối đa 1 dòng/30 giây) và ghi 1 dòng vào error.log.
  */
 const NET_CODES = new Set(['EAI_AGAIN', 'ENOTFOUND', 'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EPIPE', 'ENETUNREACH', 'EHOSTUNREACH', 'ECONNABORTED', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT']);

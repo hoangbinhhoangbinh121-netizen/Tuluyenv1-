@@ -8,7 +8,7 @@ const { ButtonStyle, StringSelectMenuBuilder, AttachmentBuilder } = require('dis
 const { EmbedBuilder, fit, listFit, optEmoji, btn, rowOf } = require('./petViews');
 const { registerStatic, registerStaticModal, showStaticModal, EPHEMERAL } = require('./kit');
 const A = require('../game/admin17');
-const G21 = require('../game/adminGift21');   // v21.6.4: tặng & EXP
+const G21 = require('../game/adminGift21');   // tặng & EXP
 const ST = require('../game/settings');
 const K = require('../game/constants');
 const { fmtNum, now } = require('../util');
@@ -33,8 +33,8 @@ const F = (name, value, inline = false) => ({ name: fit(name, 256), value: fit(v
 // ---------------------------------------------------------------- các biểu mẫu (modal). run(admin, get, i) → chuỗi kết quả
 const U = { id: 'u', label: 'Người chơi (ID hoặc @nhắc)', placeholder: '123456789012345678', maxLength: 40 };
 const MODALS = {
-  give: { view: 'vp', title: 'Cho vật phẩm V17', fields: [U, { id: 't', label: 'Vật phẩm', paragraph: true, maxLength: 400, placeholder: 'Thanh Linh Thảo x5, Tụ Khí Đan (Thượng Phẩm) x2' }], run: (a, g) => A.items(a, g('u'), g('t'), 1) },
-  take: { view: 'vp', title: 'Thu vật phẩm V17', fields: [U, { id: 't', label: 'Vật phẩm', paragraph: true, maxLength: 400, placeholder: 'Thanh Linh Thảo x5' }], run: (a, g) => A.items(a, g('u'), g('t'), -1) },
+  give: { view: 'vp', title: 'Cho vật phẩm', fields: [U, { id: 't', label: 'Vật phẩm', paragraph: true, maxLength: 400, placeholder: 'Thanh Linh Thảo x5, Tụ Khí Đan (Thượng Phẩm) x2' }], run: (a, g) => A.items(a, g('u'), g('t'), 1) },
+  take: { view: 'vp', title: 'Thu vật phẩm', fields: [U, { id: 't', label: 'Vật phẩm', paragraph: true, maxLength: 400, placeholder: 'Thanh Linh Thảo x5' }], run: (a, g) => A.items(a, g('u'), g('t'), -1) },
   gear: { view: 'vp', title: 'Cho trang bị', fields: [U, { id: 't', label: 'Trang bị: Tên x số, … hoặc tatca', paragraph: true, maxLength: 400, placeholder: 'Thanh Phong Kiếm x2, Hộ Tâm Giáp' }, { id: 'q', label: 'Phẩm chất 1–5 (mặc định 3)', required: false, maxLength: 1, placeholder: '3' }], run: (a, g) => G21.gearMany(a, g('u'), g('t'), g('q')) },
   prof: { view: 'vp', title: 'Đặt cấp nghề', fields: [U, { id: 'p', label: 'Nghề', maxLength: 30, placeholder: 'Đan Sư / Luyện Khí Sư / Trận Pháp Sư / Linh Thực Sư' }, { id: 'l', label: 'Cấp 1–9', maxLength: 1, placeholder: '5' }, { id: 'e', label: 'EXP nghề (bỏ trống = đúng ngưỡng cấp)', required: false, maxLength: 12 }], run: (a, g) => A.profLevel(a, g('u'), g('p'), g('l'), g('e')) },
   jobs: { view: 'vp', title: 'Hoàn tất lò chế đang chạy', fields: [U], run: (a, g) => A.finishJobs(a, g('u')) },
@@ -76,7 +76,7 @@ MODALS.dan = { view: 'tg', title: 'Tặng Đan Dược', fields: [U, { id: 't', 
 MODALS.giveall = { view: 'tg', title: 'Tặng vật phẩm TOÀN SERVER', fields: [{ id: 't', label: 'Vật phẩm: Tên (Phẩm) x số, …', paragraph: true, maxLength: 400, placeholder: 'Tụ Khí Đan (Thượng Phẩm) x3' }, { id: 'c', label: 'Gõ DONGY để xác nhận', maxLength: 10 }], run: (a, g) => G21.giveAll(a, g('t'), g('c')) };
 MODALS.evspeed = { view: 'sk', title: 'Sự kiện tăng tốc tu luyện', fields: [{ id: 'm', label: 'Hệ số 0.1–50 (hoặc "tat")', maxLength: 8, placeholder: '2' }, { id: 'p', label: 'Số phút (bỏ trống = đến khi tắt)', required: false, maxLength: 6 }, { id: 'n', label: 'Thông báo ra kênh thế giới? (co/khong)', required: false, maxLength: 5, placeholder: 'co' }] };
 MODALS.evdrop = { view: 'sk', title: 'Sự kiện tăng tỉ lệ rơi', fields: [{ id: 'm', label: 'Hệ số 0.1–5 (hoặc "tat")', maxLength: 8, placeholder: '2' }, { id: 'p', label: 'Số phút (bỏ trống = đến khi tắt)', required: false, maxLength: 6 }, { id: 'n', label: 'Thông báo ra kênh thế giới? (co/khong)', required: false, maxLength: 5, placeholder: 'co' }] };
-// v21.0: Cửa Hàng Nguyên Bảo + đơn nạp (mọi thao tác ghi Nhật Ký Admin)
+// Cửa Hàng Nguyên Bảo + đơn nạp (mọi thao tác ghi Nhật Ký Admin)
 const S21 = () => require('../game/shop21');
 MODALS.bank = { view: 'dn', title: 'Tài khoản nhận tiền', fields: [
   { id: 'a', label: 'Mã ngân hàng VietQR (MB, VCB, TCB, ACB…)', maxLength: 20, placeholder: 'MB' },
@@ -221,11 +221,11 @@ registerStatic('qt', async (i, parts) => {
     case 'rf': return i.update(render(uid, arg || 'home'));
     case 'm': {
       const def = MODALS[arg]; if (!def) return i.update(render(uid, 'home'));
-      return showStaticModal(i, { customId: `qm|${uid}|${arg}`, title: def.title, fields: def.fields });      // v21.6.1: form tĩnh — còn dùng được sau khi bot khởi động lại
+      return showStaticModal(i, { customId: `qm|${uid}|${arg}`, title: def.title, fields: def.fields });      // form tĩnh — còn dùng được sau khi bot khởi động lại
     }
     case 'dsel': return i.update(render(uid, 'dn', '', sel));
     case 'dok': {
-      await i.deferUpdate?.();   // v21.6.3: ack ngay — bước nhắn DM bên dưới đi qua mạng, có thể >3s
+      await i.deferUpdate?.();   // ack ngay — bước nhắn DM bên dưới đi qua mạng, có thể >3s
       const r = S21().confirm(i.user.id, Number(arg)); if (!r.ok) return i.update(render(uid, 'dn', r.msg));
       const dm = await require('./shop21Views').dm(i.client, r.order.user_id, { content: require('./shop21Views').doneDm(r.order) });
       return i.update(render(uid, 'dn', `${r.msg}${dm ? '\n📨 Đã nhắn riêng cho người chơi.' : '\nℹ️ Không nhắn riêng được (họ tắt DM) — hãy báo họ.'}`));
@@ -243,7 +243,7 @@ registerStaticModal('qm', async (mi, parts, get) => {
   if (String(mi.user.id) !== String(uid) || !isAdmin(mi.user.id)) return mi.reply({ content: '❌ Biểu mẫu này chỉ dành cho admin được chỉ định — gõ `/quantri` để mở lại.', flags: EPHEMERAL });
   if (!def) return mi.reply({ content: '⌛ Biểu mẫu này không còn trong phiên bản hiện tại — gõ `/quantri` để mở lại.', flags: EPHEMERAL });
   const fromMsg = typeof mi.isFromMessage === 'function' && mi.isFromMessage();
-  try { if (fromMsg) await mi.deferUpdate(); else await mi.deferReply({ flags: EPHEMERAL }); } catch (_) { /* hết hạn thật sự → bỏ qua, lát nữa safeReply nuốt */ }   // v21.6.3: ack trước khi chạy form
+  try { if (fromMsg) await mi.deferUpdate(); else await mi.deferReply({ flags: EPHEMERAL }); } catch (_) { /* hết hạn thật sự → bỏ qua, lát nữa safeReply nuốt */ }   // ack trước khi chạy form
   let msg; try { msg = await modalRun(arg, mi.user.id, get, mi); } catch (e) { msg = `❌ Lỗi: ${e.message}`; }
   const panel = render(uid, def.view, msg);
   if (fromMsg && typeof mi.update === 'function') { try { return await mi.update(panel); } catch (_) { /* rơi xuống reply */ } }

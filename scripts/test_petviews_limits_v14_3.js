@@ -1,5 +1,5 @@
 'use strict';
-// v14.3 — kiểm tra GIỚI HẠN Discord của mọi màn hình /linhthu ở tình huống xấu nhất:
+// kiểm tra GIỚI HẠN Discord của mọi màn hình /linhthu ở tình huống xấu nhất:
 // emoji tùy chỉnh dạng <:tg7_pet_xxx:123456789012345678> (dài ~45 ký tự), 30 thú ở Viên, 10 trứng, thú hoang, tên thú dài nhất, kho vật phẩm đầy.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_pv_${Date.now()}.db`);
 const fs = require('node:fs'); const path = require('node:path'); const assert = require('node:assert');

@@ -1,5 +1,5 @@
 'use strict';
-// v17.2 — /quantri: logic admin (vật phẩm, nghề, nhân vật, kinh tế, sự kiện), móc vào game thật (rơi đồ, giá NPC, EXP đột phá), nhật ký, giao diện + bấm nút + biểu mẫu.
+// /quantri: logic admin (vật phẩm, nghề, nhân vật, kinh tế, sự kiện), móc vào game thật (rơi đồ, giá NPC, EXP đột phá), nhật ký, giao diện + bấm nút + biểu mẫu.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_qt_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();
@@ -35,7 +35,7 @@ A.tuvi(ADMIN, P, '5000'); ok(row(P).tu_vi === 5000, 'tu vi đặt'); A.tuvi(ADMI
 A.tuvi(ADMIN, P, 'full'); ok(row(P).tu_vi >= R.tuViRequired(row(P).realm_index, row(P).stage_index, row(P).world_tier), 'tu vi full'); ok(/Nhập số/.test(A.tuvi(ADMIN, P, 'abc')), 'tu vi sai');
 A.currency(ADMIN, P, 'linh_thach', '1000000'); ok(row(P).linh_thach === 1000000, 'LT đặt'); A.currency(ADMIN, P, 'linh_thach', '-400000'); ok(row(P).linh_thach === 600000, 'LT trừ'); A.currency(ADMIN, P, 'linh_thach', '-9999999999'); ok(row(P).linh_thach === 0, 'LT không âm'); A.currency(ADMIN, P, 'linh_tinh', '+77'); ok(row(P).linh_tinh === 77, 'LT tinh');
 D.run('UPDATE cultivators SET cur_hp = 1, last_dotpha_fail = ? WHERE user_id = ?', 9e9, P); A.heal(ADMIN, P); ok(row(P).cur_hp === Cu.effectiveMaxHp(row(P)) && row(P).last_dotpha_fail === 0, 'hồi phục');
-// v19.6: miễn Thiên Nhân Ngũ Suy
+// miễn Thiên Nhân Ngũ Suy
 { D.run('UPDATE cultivators SET thiennhanngusuy_passed = 0, ngusuy_stage = 2, ngusuy_started = 1, title = NULL WHERE user_id = ?', P); const b4 = row(P);
   const m1 = A.ngusuy(ADMIN, P); const a1 = row(P);
   ok(/Đã miễn/.test(m1) && a1.thiennhanngusuy_passed === 1 && a1.ngusuy_stage === 5 && a1.atk > b4.atk && a1.hp > b4.hp && /Thiên Nhân/.test(a1.title || ''), 'miễn Ngũ Suy: qua 5/5, +thuộc tính, có danh hiệu');

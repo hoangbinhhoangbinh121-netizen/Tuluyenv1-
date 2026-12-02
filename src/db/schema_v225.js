@@ -1,5 +1,5 @@
 'use strict';
-/** v22.5 — Đạo Căn (nhánh tiến hóa Linh Căn) + nhật ký thông báo Cộng Hưởng. CHỈ THÊM cột/bảng, mặc định an toàn ('' / 0) — dữ liệu cũ giữ nguyên. */
+/** Đạo Căn (nhánh tiến hóa Linh Căn) + nhật ký thông báo Cộng Hưởng. CHỈ THÊM cột/bảng, mặc định an toàn ('' / 0) — dữ liệu cũ giữ nguyên. */
 const ADD_COLUMNS_V225 = {
   cultivators: {
     dao_can: "TEXT DEFAULT ''",          // danh sách id Đạo Căn đã khai mở, ngăn cách bằng dấu phẩy ('' = chưa có)

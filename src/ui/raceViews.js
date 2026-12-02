@@ -1,5 +1,5 @@
 'use strict';
-/** v21.5 — Giao diện Chủng Tộc: /chungtoc. Mọi nút kiểm chủ menu (View.checkOwner); số liệu lấy từ data/race21.js + game/race21.js. */
+/** Giao diện Chủng Tộc: /chungtoc. Mọi nút kiểm chủ menu (View.checkOwner); số liệu lấy từ data/race21.js + game/race21.js. */
 const { EmbedBuilder } = require('discord.js');
 const T = require('../game/talent');
 const RC = require('../game/race21');

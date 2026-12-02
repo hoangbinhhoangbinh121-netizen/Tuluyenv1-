@@ -49,7 +49,7 @@ function bicanhAllView(userId, row) {
   v.select({ key: 'bc', placeholder: 'Chọn Bí Cảnh muốn khám phá...', options }, async (i, values) => {
     await i.deferReply({ flags: EPHEMERAL });
     const [kind, payload] = [values[0].split(':')[0], values[0].split(':').slice(1).join(':')];
-    // v22.4.2: khám phá = TRẬN CHIẾN ĐẤU theo lượt (thưởng chỉ khi thắng). Công tắc `bcfight` = off → khám phá tức thì như cũ.
+    // khám phá = TRẬN CHIẾN ĐẤU theo lượt (thưởng chỉ khi thắng). Công tắc `bcfight` = off → khám phá tức thì như cũ.
     const f = BF.begin(userId, kind === 'std' ? 'std' : 'lg', kind === 'std' ? Number(payload) : payload, { name: (i.member && i.member.displayName) || i.user.globalName || i.user.username, channelId: i.channelId });
     if (f.ok) return i.followUp({ ...require('./bicanh19Views').runView(f.runId), flags: EPHEMERAL });
     if (f.runId) return i.followUp({ ...require('./bicanh19Views').runView(f.runId), content: `❌ ${f.error}`, flags: EPHEMERAL });
@@ -61,7 +61,7 @@ function bicanhAllView(userId, row) {
 }
 
 async function sendDacBietResult(i, userId, group) {
-  const f = BF.begin(userId, 'db', group, { name: (i.member && i.member.displayName) || i.user.globalName || i.user.username, channelId: i.channelId });   // v22.4.2: trận chiến thật; Vé trừ khi vào trận
+  const f = BF.begin(userId, 'db', group, { name: (i.member && i.member.displayName) || i.user.globalName || i.user.username, channelId: i.channelId });   // trận chiến thật; Vé trừ khi vào trận
   if (f.ok) return i.reply({ ...require('./bicanh19Views').runView(f.runId), flags: EPHEMERAL });
   if (f.runId) return i.reply({ ...require('./bicanh19Views').runView(f.runId), content: `❌ ${f.error}`, flags: EPHEMERAL });
   if (f.error) return i.reply({ content: f.error, flags: EPHEMERAL });

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.7 — Thống kê đột phá · cảnh giới cao nhất từng đạt · thành tựu đột phá.
+ * Thống kê đột phá · cảnh giới cao nhất từng đạt · thành tựu đột phá.
  * Mọi con số ghi vào bt227_log là SỐ LIỆU THẬT của giao dịch (lấy từ BT.report → stat21.snapshot trước/sau).
  * Thành tựu chỉ để ghi nhận/hiển thị (không kèm tài nguyên) nên không ảnh hưởng cân bằng.
  */

@@ -1,5 +1,5 @@
 'use strict';
-// V20.0 — Đại Hoàn Thiện Nghề Nghiệp: dữ liệu 10 giai đoạn, học công thức, Dị Hỏa, Khai Thác, Đơn Hàng, dấu ấn đan, Phế Đan, Linh Điền, migration, giao diện, GIF.
+// Đại Hoàn Thiện Nghề Nghiệp: dữ liệu 10 giai đoạn, học công thức, Dị Hỏa, Khai Thác, Đơn Hàng, dấu ấn đan, Phế Đan, Linh Điền, migration, giao diện, GIF.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_v20_${Date.now()}.db`);
 const fs = require('node:fs'); const path = require('node:path'); const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();
@@ -118,7 +118,7 @@ const nb = D.all('SELECT COUNT(*) AS c FROM cultivators')[0].c;
 const bad = (() => { const ex = D.db().exec.bind(D.db()); D.db().exec = (s) => { if (/VACUUM INTO/.test(s)) throw new Error('đĩa đầy (giả lập)'); return ex(s); }; const x = M.run(); D.db().exec = ex; return x; })();
 ok(bad.aborted && !M.status(), 'sao lưu hỏng → không đặt cờ');
 const mr = M.run(); ok(mr.ok && mr.backup && fs.existsSync(mr.backup) && fs.statSync(mr.backup).size > 0, 'sao lưu PRE_V20'); ok(mr.players === nb, 'giữ đủ người chơi');
-ok(M.run().skipped, 'chạy lần 2 bị bỏ qua'); ok(/MIGRATION V20/.test(M.reportText()), 'báo cáo');
+ok(M.run().skipped, 'chạy lần 2 bị bỏ qua'); ok(/MIGRATION NGHỀ NGHIỆP/.test(M.reportText()), 'báo cáo');
 const snap = M.snapshot(); const rb = M.rollback(); ok(rb.cleared > 0 && !M.status(), 'rollback xoá dữ liệu v20 + gỡ cờ'); ok(M.diff(snap, M.snapshot()).length === 0, 'rollback không đụng dữ liệu cũ');
 ok(D.get('SELECT COUNT(*) AS c FROM v20_stats').c === 0, 'bảng v20 rỗng sau rollback'); ok(M.run().ok, 'chạy lại được sau rollback');
 
@@ -150,7 +150,7 @@ ok(Gif.withGif({ embeds: [new EmbedBuilder().setTitle('x').setThumbnail('https:/
 for (const k of ['kho_tui', 'congphap_sach']) ok(fs.statSync(path.join(__dirname, '..', 'assets', 'ui', `${k}.gif`)).size < 400 * 1024, `${k}.gif < 400KB`);
 const CP = require('../src/ui/congphapViews'); const cp = CP.render(String(W)); ok(cp.files && cp.files.length === 1, 'Công Pháp có GIF');
 
-// ---------------------------------------------------------------- 11) V20.3: khảm / thức tỉnh / trận / Linh Thổ / ghép giống / lai tạo / Tuyệt Phẩm / giao dịch
+// ---------------------------------------------------------------- 11) khảm / thức tỉnh / trận / Linh Thổ / ghép giống / lai tạo / Tuyệt Phẩm / giao dịch
 const G = require('../src/game/gear17'); const G20 = require('../src/game/gear20'); const T20 = require('../src/game/tran20'); const F20 = require('../src/game/field20'); const Tr = require('../src/game/trade');
 const ZG = 8201; mk(ZG, 28, 9);
 const gid = G.create(ZG, 'gx20_weapon_6', 3); const base = G.statsOf(G.get(ZG, gid)); ok(base.atk > 0, 'trang bị bậc 6 có công');

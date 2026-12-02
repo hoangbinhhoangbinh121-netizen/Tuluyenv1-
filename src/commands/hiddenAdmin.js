@@ -8,7 +8,7 @@ const { getSectName } = require('../game/sectBase');
 const ADMINS = new Set(K.ADMIN_DISCORD_IDS.map(String));
 const isHoangAdmin = (user) => ADMINS.has(String(user.id));
 const HELP = '🕵️ **Lệnh Admin Ẩn — Tông Môn Chiến**\n(chỉ hoạt động khi gõ đúng tiền tố `!`, không phải slash command, không ai khác thấy được)\n\n' +
-  '`!tongmonchien_start [nhan|linh]` — (v14.0: Nhân Giới / Linh Giới có chiến trường riêng; bỏ trống = cả hai) Ép khởi động/kích hoạt ngay trận đang "launching" ở server này (hoặc tạo trận mới và active luôn nếu chưa có trận nào), bỏ qua màn chờ.\n' +
+  '`!tongmonchien_start [nhan|linh]` — (Nhân Giới / Linh Giới có chiến trường riêng; bỏ trống = cả hai) Ép khởi động/kích hoạt ngay trận đang "launching" ở server này (hoặc tạo trận mới và active luôn nếu chưa có trận nào), bỏ qua màn chờ.\n' +
   '`!tongmonchien_stop` — Ép kết thúc trận đang diễn ra ở server này (huỷ, KHÔNG trả thưởng).\n' +
   '`!tongmonchien_reset` — Xoá sạch trận hiện tại (nodes/participants/scores) ở server này để bắt đầu lại từ đầu.\n' +
   '`!tongmonchien_addpoint <tên tông môn> <số điểm>` — Cộng thẳng điểm cho 1 tông môn trong trận đang diễn ra.\n' +
@@ -26,7 +26,7 @@ async function handleHiddenAdmin(message) {
   if (cmd === '!hoang') { await reply(HELP); return true; }
   if (!message.guild) return true;
   const gid = message.guild.id;
-  // v14.0: Tông Môn Chiến có 2 chiến trường (nhan = Nhân Giới, linh = Linh Giới). Thêm `nhan` / `linh` vào cuối lệnh để chọn; bỏ trống = áp dụng cho CẢ HAI.
+  // Tông Môn Chiến có 2 chiến trường (nhan = Nhân Giới, linh = Linh Giới). Thêm `nhan` / `linh` vào cuối lệnh để chọn; bỏ trống = áp dụng cho CẢ HAI.
   const wsel = parts.find((x, idx) => idx > 0 && /^(nhan|linh)$/i.test(x));
   const worldsSel = wsel ? [/^linh$/i.test(wsel) ? 1 : 0] : [0, 1];
   const wars = worldsSel.map((w) => W.getActiveWar(gid, w)).filter(Boolean);

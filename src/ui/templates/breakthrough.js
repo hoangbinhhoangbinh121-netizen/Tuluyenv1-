@@ -13,7 +13,7 @@ const { AttachmentBuilder } = require('discord.js');
 const BANNER_DIR = path.join(__dirname, '..', '..', '..', 'assets', 'breakthrough');
 
 
-/** v22.7: ảnh banner theo nhóm cảnh giới (chỉ khi đột phá ĐẠI cảnh giới). Thiếu file → bỏ qua ảnh, không ảnh hưởng kết quả. */
+/** ảnh banner theo nhóm cảnh giới (chỉ khi đột phá ĐẠI cảnh giới). Thiếu file → bỏ qua ảnh, không ảnh hưởng kết quả. */
 function bannerFor(d) {
   try {
     if (!(d && d.plan && d.plan.major)) return null;
@@ -35,7 +35,7 @@ function result(d) {
   const body = String(safe(d.text, ''));
   switch (d.kind) {
     case 'success': {
-      // v22.7: nhóm cảnh giới quyết định màu + ảnh; thông báo thành công RIÊNG cho đại cảnh giới / cột mốc.
+      // nhóm cảnh giới quyết định màu + ảnh; thông báo thành công RIÊNG cho đại cảnh giới / cột mốc.
       const pl = d.plan; const grp = pl && pl.major ? pl.groupNew : null;
       const ms = pl && pl.milestone;
       const emb = createEmbed({

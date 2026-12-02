@@ -210,14 +210,14 @@ function viewLs(uid, p) {
 // ---------------------------------------------------------------- DÙNG ĐAN
 const LEGACY_PILLS = ['dan_pha_gioi', 'dan_tay_tuy_ts'];
 const pillOwned = (uid) => Inv.list(uid).filter((x) => Dan.isPill(x.id) || LEGACY_PILLS.includes(x.id) || x.item.cat === 'DAN_DUOC')
-  .map((x, i) => ({ x, i, u: Dan.isPill(x.id) || LEGACY_PILLS.includes(x.id) ? 0 : 1 })).sort((a, b) => a.u - b.u || a.i - b.i).map((o) => o.x);   // v22.4.3: đan dùng được lên trước
+  .map((x, i) => ({ x, i, u: Dan.isPill(x.id) || LEGACY_PILLS.includes(x.id) ? 0 : 1 })).sort((a, b) => a.u - b.u || a.i - b.i).map((o) => o.x);   // đan dùng được lên trước
 function viewPill(uid, sel = '') {
   const me = Cu.getCultivator(uid); const owned = pillOwned(uid);
   const e = E0('💊 Dùng Đan Dược', 0xe74c3c);
   const act = Dan.activeList(uid);
   e.setDescription(owned.length ? `Chọn đúng viên đang có để xem tác dụng và cắn. Buff **không cộng dồn** — dùng lại cùng loại là làm mới.\nĐan dùng nhiều trong ngày sẽ giảm hiệu lực rồi bị chặn (xem từng loại).` : 'Kho chưa có đan dược. Luyện ở **Đan Sư** hoặc mua ở Cửa Hàng Đan Dược.');
   e.addFields({ name: '✨ Buff đang chạy', value: act.length ? listFit(act.map((b) => `• **${pillByKey(b.key)}** — còn ${fmtT(b.left)}${b.charges ? ` · ${b.charges} lượt` : ''}`), 1000) : 'Không có.' });
-  // v22.4.3: phân trang (Discord chỉ cho 25 lựa chọn/menu — trước đây đan thường mới luyện bị cắt mất khỏi danh sách). `sel` = 'id:q' hoặc '~N' (trang N).
+  // phân trang (Discord chỉ cho 25 lựa chọn/menu — trước đây đan thường mới luyện bị cắt mất khỏi danh sách). `sel` = 'id:q' hoặc '~N' (trang N).
   const PAGE = 25; const pages = Math.max(1, Math.ceil(owned.length / PAGE)); let page = 0; let selId = sel;
   if (/^~\d+$/.test(String(sel))) { page = Number(String(sel).slice(1)); selId = ''; }
   let pick = null; if (selId) { const [id, q] = String(selId).split(':'); const idx = owned.findIndex((x) => x.id === id && String(x.q) === String(q)); if (idx >= 0) { pick = owned[idx]; page = Math.floor(idx / PAGE); } }
@@ -272,7 +272,7 @@ function viewGear(uid, sel = '') {
   }
   return shell(uid, 'gear', e, rows);
 }
-/** v21.6.4: bán hàng loạt trang bị — chọn phẩm chất tối đa → xem trước số món + tiền → xác nhận. */
+/** bán hàng loạt trang bị — chọn phẩm chất tối đa → xem trước số món + tiền → xác nhận. */
 function viewGearBulk(uid, arg) {
   const mq = Math.max(1, Math.min(5, Number(arg) || 2)); const pv = Npc.previewGearBulk(uid, { maxQ: mq });
   const e = E0('🧾 Bán Trang Bị Hàng Loạt', 0xe67e22);
@@ -409,7 +409,7 @@ const npcArg = (o) => `${o.cat || 'ALL'}:${o.maxR}:${o.prod ? 1 : 0}`;
 function viewNpc(uid, arg = '') {
   const o = parseNpc(arg); const pv = Npc.previewAll(uid, { cat: o.cat, maxRarity: o.maxR, products: o.prod });
   const e = E0('🏪 NPC Thu Mua', 0xf39c12);
-  e.setDescription(`NPC mua **mọi vật phẩm được phép bán** (trừ đồ nhiệm vụ/Phi Thăng/Thiên Đạo, đồ đã 🔒 khoá, trang bị đang mặc). Đồ V16 cũ (Nguyên Liệu, Đan Dược, Huyền Thiết…) cũng bán được.\n\n**Bộ lọc bán hàng loạt:** ${o.cat ? I.CATEGORIES[o.cat].label : 'Tất cả danh mục'} · phẩm cấp ≤ **${I.RARITY[o.maxR - 1].name}** · ${o.prod ? 'gồm' : 'KHÔNG gồm'} sản phẩm chế (đan/trận)\n**Xem trước:** ${pv.list.length} loại → **${fmtNum(pv.total)}** Linh Thạch`);
+  e.setDescription(`NPC mua **mọi vật phẩm được phép bán** (trừ đồ nhiệm vụ/Phi Thăng/Thiên Đạo, đồ đã 🔒 khoá, trang bị đang mặc). Đồ cũ (Nguyên Liệu, Đan Dược, Huyền Thiết…) cũng bán được.\n\n**Bộ lọc bán hàng loạt:** ${o.cat ? I.CATEGORIES[o.cat].label : 'Tất cả danh mục'} · phẩm cấp ≤ **${I.RARITY[o.maxR - 1].name}** · ${o.prod ? 'gồm' : 'KHÔNG gồm'} sản phẩm chế (đan/trận)\n**Xem trước:** ${pv.list.length} loại → **${fmtNum(pv.total)}** Linh Thạch`);
   if (pv.list.length) e.addFields({ name: 'Sẽ bán', value: listFit(pv.list.slice(0, 40).map((x) => `${Emo.item(x.id)} ${x.item.name}${qn(x.q)} ×${fmtNum(x.qty)}`), 1000, (n) => `… +${n} loại`) });
   const cm = new StringSelectMenuBuilder().setCustomId(cid(uid, 'ncat', npcArg(o))).setPlaceholder('Danh mục cần bán…');
   cm.addOptions([{ label: 'Tất cả danh mục', value: 'ALL', emoji: optEmoji('🎒'), default: !o.cat }, ...CAT_ORDER.slice(0, 24).map((c) => ({ label: I.CATEGORIES[c].label, value: c, emoji: optEmoji(Emo.cat(c)), default: c === o.cat }))]);
@@ -438,13 +438,13 @@ function viewNpcBuy(uid, sel = '') {
   return shell(uid, 'npcb', e, rows);
 }
 
-// ---------------------------------------------------------------- v20: bộ dựng chung cho các tab mới
+// ---------------------------------------------------------------- bộ dựng chung cho các tab mới
 const N20 = require('./nghe20Views');
 const H20 = { E0, cid, btn, rowOf, StringSelectMenuBuilder, optEmoji, ButtonStyle, fit, listFit };
 
 // ---------------------------------------------------------------- bộ dựng trang
 function render(uid, view = 'home', a = '', b = '', note = '') {
-  try { const got = X.collectReady(uid); if (got.length) note = `🔔 **Tự động nhận thành phẩm:**\n${got.join('\n\n')}${note ? `\n\n${note}` : ''}`; } catch (e) { console.error('⚠️ tự nhận thành phẩm:', e.message); }   // v22.4.3
+  try { const got = X.collectReady(uid); if (got.length) note = `🔔 **Tự động nhận thành phẩm:**\n${got.join('\n\n')}${note ? `\n\n${note}` : ''}`; } catch (e) { console.error('⚠️ tự nhận thành phẩm:', e.message); }
   const [v, p] = String(view).split('.');
   let out;
   switch (v) {
@@ -467,7 +467,7 @@ function render(uid, view = 'home', a = '', b = '', note = '') {
     case 'npc': out = viewNpc(uid, a); break;
     case 'npcc': out = viewNpcConfirm(uid, a); break;
     case 'npcb': out = viewNpcBuy(uid, a); break;
-    case 'kt20': case 'dh20': case 'od20': case 'st20': case 'gx20': case 'tr20': case 'fd20': { const r = N20.build(uid, v, a, b, H20); out = shell(uid, v, r.e, r.rows); break; }   // v20
+    case 'kt20': case 'dh20': case 'od20': case 'st20': case 'gx20': case 'tr20': case 'fd20': { const r = N20.build(uid, v, a, b, H20); out = shell(uid, v, r.e, r.rows); break; }
     default: out = viewHome(uid);
   }
   if (note) out.content = fit(note, 1900, '');
@@ -507,7 +507,7 @@ registerStatic('ng', async (i, parts) => {
     case 'glk': { const g = G.get(u, Number(a)); if (g) G.setLock(u, Number(a), !g.locked); return go('gear', a, '', g ? (g.locked ? '🔓 Đã mở khoá.' : '🔒 Đã khoá — không phân giải/bán được.') : '❌ Không tìm thấy trang bị.'); }
     case 'gdis': { const r = G.dismantle(u, Number(a)); return go('gear', '', '', r.msg); }
     case 'gsell': { const r = Npc.sellGear(u, Number(a)); return go('gear', '', '', r.msg); }
-    case 'gbq': return go('gearb', sel);                                                                  // v21.6.4: chọn phẩm chất tối đa để bán hàng loạt
+    case 'gbq': return go('gearb', sel);                                                                  // chọn phẩm chất tối đa để bán hàng loạt
     case 'gbsell': { const r = Npc.sellGearBulk(u, { maxQ: Number(a) || 1 }); return go('gear', '', '', r.msg); }
     case 'tsel': return go('tran', sel);
     case 'tdp': { const [id, q] = a.split(':'); const r = Tr.deploy(u, id, Number(q) || 2); return go('tran', a, '', r.msg); }

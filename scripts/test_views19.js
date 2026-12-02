@@ -1,5 +1,5 @@
 'use strict';
-// V19 — giao diện: render mọi view bằng discord.js mô phỏng nghiêm ngặt, kiểm giới hạn Discord, và chạy luồng nút tĩnh qua kit.routeComponent.
+// giao diện: render mọi view bằng discord.js mô phỏng nghiêm ngặt, kiểm giới hạn Discord, và chạy luồng nút tĩnh qua kit.routeComponent.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_ui19_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();
@@ -7,7 +7,7 @@ const D = require('../src/db'); D.initDb();
 if (process.env.V19_EMOJI === '1') { const { E } = require('../src/game/emoji'); let id = 100000000000000000n; for (const f of require('node:fs').readdirSync(require('node:path').join(__dirname, '..', 'assets', 'emoji'))) if (f.endsWith('.png')) { const key = f.slice(0, -4); E[key] = `<:tg7_${key}:${id++}>`; } }
 const Cu = require('../src/game/cultivator'); const Inv = require('../src/game/invsvc'); const CD = require('../src/game/chungdao19'); const FX = require('../src/game/fx19');
 const BC = require('../src/game/bicanh19'); const B = require('../src/data/bicanh19'); const EV = require('../src/game/event19');
-require('../src/ui/chungdaoFx').setWait(async () => {});   // v19.3: không chờ thật giữa các cảnh hiệu ứng
+require('../src/ui/chungdaoFx').setWait(async () => {});   // không chờ thật giữa các cảnh hiệu ứng
 const kit = require('../src/ui/kit'); const CDV = require('../src/ui/chungdaoViews'); const BV = require('../src/ui/bicanh19Views'); const EVV = require('../src/ui/event19Views');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n += 1; };
 const mk = (id, realm, stage = 0, extra = '') => { Cu.createCultivator(id); D.run(`UPDATE cultivators SET realm_index = ?, stage_index = ?, world_tier = 2, thiennhanngusuy_passed = 1, tu_vi = 9e15 ${extra} WHERE user_id = ?`, realm, stage, String(id)); return String(id); };
@@ -19,7 +19,7 @@ function check(p, tag) {
   for (const r of comps) { ok(r.components.length >= 1 && r.components.length <= 5, `${tag}: hàng 1–5 thành phần`); for (const c of r.components) ok(!c.custom_id || c.custom_id.length <= 100, `${tag}: customId ≤100`); }
   for (const e of p.embeds || []) { const j = e.toJSON ? e.toJSON() : e; let total = (j.title || '').length + (j.description || '').length + (j.footer ? j.footer.text.length : 0); ok((j.title || '').length <= 256 && (j.description || '').length <= 4096, `${tag}: title/desc`); ok((j.fields || []).length <= 25, `${tag}: ≤25 field`); for (const f of j.fields || []) { ok(f.name.length > 0 && f.name.length <= 256 && f.value.length > 0 && f.value.length <= 1024, `${tag}: field "${f.name.slice(0, 30)}" ${f.value.length}`); total += f.name.length + f.value.length; } ok(total <= 6000, `${tag}: tổng embed ≤6000 (${total})`); }
 }
-/** v19.3: mọi attachment://x trong embed phải có file cùng tên đính kèm (và file phải tồn tại, ≤10 file). */
+/** mọi attachment://x trong embed phải có file cùng tên đính kèm (và file phải tồn tại, ≤10 file). */
 function checkFiles(p, tag) {
   const refs = []; for (const e of p.embeds || []) { const j = e.toJSON ? e.toJSON() : e; for (const u of [j.image && j.image.url, j.thumbnail && j.thumbnail.url]) if (u && /^attachment:\/\//.test(u)) refs.push(u.slice(13)); }
   const names = (p.files || []).map((f) => f.name); ok(names.length <= 10, `${tag}: ≤10 file`);

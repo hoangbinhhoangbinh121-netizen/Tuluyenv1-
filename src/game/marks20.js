@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — DẤU ẤN ĐAN DƯỢC (Đan Văn · Đan Hương · Đan Linh · Dị Biến). Lưu RIÊNG trong v20_marks theo (vật phẩm, phẩm chất) — KHÔNG đổi hệ thống phẩm chất 1–5.
+ * DẤU ẤN ĐAN DƯỢC (Đan Văn · Đan Hương · Đan Linh · Dị Biến). Lưu RIÊNG trong v20_marks theo (vật phẩm, phẩm chất) — KHÔNG đổi hệ thống phẩm chất 1–5.
  * Chỉ đan dược phẩm chất ≥ 3 chế thành công mới có xác suất mang dấu ấn. Khi DÙNG đan, mỗi viên tiêu 1 dấu ấn (mạnh nhất trước) và nhân hiệu lực.
  * Số dấu ấn luôn bị chặn ≤ số viên đang có (tự dọn khi dùng/xem) nên bán/giao dịch/vứt đan không để lại dấu ấn "ma".
  */

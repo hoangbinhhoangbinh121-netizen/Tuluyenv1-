@@ -1,5 +1,5 @@
 'use strict';
-// V21.6 — EffectEngine (chính sách chồng, DoT, choáng + miễn nhiễm, cleanse, modifiers, JSON), kỹ năng Chủng Tộc, F-1 (hiệu ứng PvP có tác dụng thật), F-2 (Sát Chiêu hồi chiêu), chế độ 'log' = hành vi cũ.
+// EffectEngine (chính sách chồng, DoT, choáng + miễn nhiễm, cleanse, modifiers, JSON), kỹ năng Chủng Tộc, F-1 (hiệu ứng PvP có tác dụng thật), F-2 (Sát Chiêu hồi chiêu), chế độ 'log' = hành vi cũ.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_fx216_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V19.10 — BẢN HƯỚNG DẪN LỤM VẬT PHẨM CHỨNG ĐẠO.
+ * BẢN HƯỚNG DẪN LỤM VẬT PHẨM CHỨNG ĐẠO.
  * Sinh từ DỮ LIỆU THẬT (yêu cầu Chứng Đạo, nguồn rơi bí cảnh, kỳ vọng rơi theo công thức rollMember) nên không lệch khi chỉnh cân bằng.
  * Chỉ trả cấu trúc dữ liệu thuần (không phụ thuộc discord.js) để dễ kiểm thử; giao diện ở ui/chungdaoViews.js.
  */

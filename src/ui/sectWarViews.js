@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { EmbedBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require('discord.js');
-/** v14.3: ghép các dòng vừa khít `max` ký tự (ô embed tối đa 1024) — cắt theo DÒNG, không cắt giữa emoji <:..:..>. */
+/** ghép các dòng vừa khít `max` ký tự (ô embed tối đa 1024) — cắt theo DÒNG, không cắt giữa emoji <:..:..>. */
 function clipLines(lines, max) {
   const out = []; let len = 0;
   for (let i = 0; i < lines.length; i += 1) {

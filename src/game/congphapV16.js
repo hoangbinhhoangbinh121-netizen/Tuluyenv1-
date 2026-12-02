@@ -80,7 +80,7 @@ function upgradeCost(b, level) {
   const pos = n - prevMax - 1;
   return Math.max(1, Math.ceil(b.up_base * mult * (1 + 0.02 * pos)));
 }
-/** v19.0: quyển nhóm Đế Cảnh qua mốc giai đoạn (cấp 10/30/50/70/90 → lên cấp kế) cần thêm 1 vật liệu giai đoạn (spec §4.4). Trả id vật phẩm hoặc null. */
+/** quyển nhóm Đế Cảnh qua mốc giai đoạn (cấp 10/30/50/70/90 → lên cấp kế) cần thêm 1 vật liệu giai đoạn (spec §4.4). Trả id vật phẩm hoặc null. */
 const stageMat = (b, level) => (b && b.group === 'de' ? (require('../data/items_v19').STAGE_MAT_AT[level] || null) : null);
 const matQty = (userId, id) => { try { return require('./invsvc').qty(String(userId), id, 0); } catch (_) { return 0; } };
 const matName = (id) => { try { return require('../data/items_v17').BY_ID[id].name; } catch (_) { return id; } };
@@ -135,7 +135,7 @@ function planUpgrade(row, tier, steps = Infinity) {
     const c = costAt(row, tier, lvl);
     if (!c) { stop = 'cap'; break; }
     if ((bal[c[1]] || 0) < c[0]) { stop = 'money'; need = c; break; }
-    const sm = stageMat(book(tier), lvl);     // v19: mốc giai đoạn cần vật liệu (mỗi mốc 1 cái, tối đa qua 1 mốc/lần mô phỏng nếu chỉ có 1 cái)
+    const sm = stageMat(book(tier), lvl);     // mốc giai đoạn cần vật liệu (mỗi mốc 1 cái, tối đa qua 1 mốc/lần mô phỏng nếu chỉ có 1 cái)
     if (sm) { matUsed[sm] = (matUsed[sm] || 0) + 1; if (matQty(row.user_id, sm) < matUsed[sm]) { stop = 'mat'; need = c; break; } }
     bal[c[1]] -= c[0]; spent[c[1]] = (spent[c[1]] || 0) + c[0]; lvl += 1;
   }
@@ -143,7 +143,7 @@ function planUpgrade(row, tier, steps = Infinity) {
 }
 const spentText = (spent) => Object.entries(spent).filter(([, v]) => v > 0).map(([c, v]) => `${fmtNum(v)} ${curLabel(c)}`).join(' + ') || '0';
 /**
- * v16.3 — Nâng NHANH nhiều cấp trong 1 lần bấm (công pháp cũ hoặc mới): nâng liên tục tới khi hết tiền thì TỰ DỪNG ở cấp đó
+ * Nâng NHANH nhiều cấp trong 1 lần bấm (công pháp cũ hoặc mới): nâng liên tục tới khi hết tiền thì TỰ DỪNG ở cấp đó
  * (hoặc đủ `steps` cấp, hoặc đạt Cấp 100). Mỗi cấp vẫn là 1 lần trừ tiền có bảo vệ số dư (an toàn khi bấm đồng thời).
  */
 function upgradeMany(userId, tier, steps = Infinity, expect = null) {
@@ -339,7 +339,7 @@ function rollKyNgo(userId, row) {
   for (const lv of kyngoLevels(row)) {
     if (random() >= S[lv].chance) continue;
     if (lv === 'thuong') {
-      const cand = D16.FRAGMENTS.filter((f) => !f.v19 && !Cu.ownedCongphapTiers(row).has(f.book));   // v19: mảnh Đế Cảnh chỉ rơi từ Bí Cảnh Tiên Giới
+      const cand = D16.FRAGMENTS.filter((f) => !f.v19 && !Cu.ownedCongphapTiers(row).has(f.book));   // mảnh Đế Cảnh chỉ rơi từ Bí Cảnh Tiên Giới
       if (!cand.length) continue;
       const f = choice(cand); const tot = addFrag(userId, f.id, 1);
       msg = `\n🌠 **Kỳ Ngộ!** Trong lúc cảm ngộ, bạn nhặt được 1 ${f.icon} **${f.name}** (${tot}/${f.need}).`; break;

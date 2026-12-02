@@ -1,5 +1,5 @@
 'use strict';
-// V19 — Bí Cảnh Tiên Giới: điều kiện vào, lưu/khôi phục tiến trình, giới hạn lượt/ngày, thưởng đúng 1 lần mỗi tầng, tổ đội, rút lui, drop hợp lệ.
+// Bí Cảnh Tiên Giới: điều kiện vào, lưu/khôi phục tiến trình, giới hạn lượt/ngày, thưởng đúng 1 lần mỗi tầng, tổ đội, rút lui, drop hợp lệ.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_bc19_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

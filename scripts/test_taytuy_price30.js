@@ -1,5 +1,5 @@
 'use strict';
-// V21.7.1 — Đan Tẩy Tủy: phí luyện khi KHÔNG có đan chuyển từ Linh Thạch sang Linh Tinh, giá rất cao (người chơi thường không đủ).
+// Đan Tẩy Tủy: phí luyện khi KHÔNG có đan chuyển từ Linh Thạch sang Linh Tinh, giá rất cao (người chơi thường không đủ).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_taytuy_${Date.now()}.db`);
 const assert = require('node:assert'); const D = require('../src/db'); D.initDb();
 const S = require('../src/game/shop21'); const K = require('../src/game/constants'); const Cu = require('../src/game/cultivator'); const Dan = require('../src/game/dan');

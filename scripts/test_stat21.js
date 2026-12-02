@@ -1,5 +1,5 @@
 'use strict';
-// V21.3 — Stat Snapshot: kết quả KHỚP CHÍNH XÁC Cu.effective* (không lệch/double-count) trên nhiều nhân vật ngẫu nhiên + có breakdown.
+// Stat Snapshot: kết quả KHỚP CHÍNH XÁC Cu.effective* (không lệch/double-count) trên nhiều nhân vật ngẫu nhiên + có breakdown.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_st21_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

@@ -22,7 +22,7 @@ const D16 = require('../data/congphap_v16');
 const IT = require('../data/items_v17');
 const B = require('../data/bicanh19');
 const KN = require('./combatKernel');
-const AI = require('./combatAI');   // v22.4.2: AI quái/Boss dùng chung 3 thế giới
+const AI = require('./combatAI');   // AI quái/Boss dùng chung 3 thế giới
 const { now, int, random, randUniform, randInt, choice, clamp } = require('../util');
 
 const { Delta } = Cu;
@@ -38,12 +38,12 @@ const CFG = {
   FLOOR_HEAL: 0.35, FLOOR_LL: 40, REVIVE_HP: 0.30,           // giữa 2 tầng
   PARTY_HP: 0.65, PARTY_ACT: 0.5, // số lần kẻ địch ra đòn mỗi vòng = 1 + PARTY_ACT × (N−1) (sát thương Boss tăng chậm hơn HP — spec §2.8)
               // BossHP = Solo × (1 + 0.65 × (N − 1))
-  DEF_CAP: 70, CRIT_BASE: 0.05, CRIT_BASE_MULT: 1.5, DMG_CAP: 9e17, LOG_KEEP: 9,   // v19.9: nâng trần 9e15 → 9e17 để Boss ×10–20 HP không bị chặn phẳng ở cảnh giới cao
+  DEF_CAP: 70, CRIT_BASE: 0.05, CRIT_BASE_MULT: 1.5, DMG_CAP: 9e17, LOG_KEEP: 9,   // nâng trần 9e15 → 9e17 để Boss ×10–20 HP không bị chặn phẳng ở cảnh giới cao
   BOSS_CRIT: 0.08, AOE_SPLIT: 0.45,
-  HP_JIT: [0.93, 1.07], HP_DEF_K: 0.15,   // v22.4.2: dao động HP kẻ địch ±7% (trung bình 1) · hệ số theo tỉ lệ Phòng Thủ của đội
+  HP_JIT: [0.93, 1.07], HP_DEF_K: 0.15,   // dao động HP kẻ địch ±7% (trung bình 1) · hệ số theo tỉ lệ Phòng Thủ của đội
   ITEMS_MAX: 3,               // Huyết Nguyên Đan tối đa mỗi lần vào
   AUTO_MAX: 30,               // "Tự Chiến" tối đa bấy nhiêu lượt / lần bấm (v19.9: 6 → 30 vì Boss trâu hơn)
-  // v19.9: ĐƯỜNG CONG SỨC MẠNH BOSS theo bí cảnh (0..18): HP ×10 → ×20, sát thương ×1 → ×1,6 (tuyến tính, nên bí cảnh sau LUÔN mạnh hơn bí cảnh trước).
+  // ĐƯỜNG CONG SỨC MẠNH BOSS theo bí cảnh (0..18): HP ×10 → ×20, sát thương ×1 → ×1,6 (tuyến tính, nên bí cảnh sau LUÔN mạnh hơn bí cảnh trước).
   POW_HP: [10, 20], POW_ATK: [1, 1.6],
   KIND_HP: { normal: 0.20, elite: 0.35, mini: 0.60, guard: 0.80, final: 1 },      // tỉ lệ so với Boss cuối (quái thường ×2–4, Boss cuối ×10–20)
   KIND_ATK: { normal: 0.40, elite: 0.60, mini: 0.80, guard: 0.90, final: 1 },
@@ -52,7 +52,7 @@ const FLOOR_TU = [0.012, 0.014, 0.018, 0.024, 0.040];   // % tu vi cần để q
 const FLOOR_LT = [1, 1.2, 1.5, 2, 4];
 const LT_BASE = (i) => int(500000 * 1.3 ** i);
 const BOSS_K_OF = (kind) => (B.BOSS_KINDS.has(kind) ? CFG.BOSS_K : CFG.MOB_K);
-/** v19.9: hệ số sức mạnh theo bí cảnh + loại kẻ địch. { hp, atk } — nhân vào HP (so với Công Kích người chơi) và sát thương (so với Sinh Mệnh người chơi). */
+/** hệ số sức mạnh theo bí cảnh + loại kẻ địch. { hp, atk } — nhân vào HP (so với Công Kích người chơi) và sát thương (so với Sinh Mệnh người chơi). */
 function bossPower(bcIdx, kind) {
   const t = clamp((Number(bcIdx) || 0) / 18, 0, 1);
   const lerp = (a, b) => a + (b - a) * t;
@@ -70,7 +70,7 @@ const ACT = {
   item: { name: 'Dùng Vật Phẩm', icon: '💊', unlock: 'Huyết Nguyên Đan: hồi sinh mệnh, tối đa 3 viên mỗi lần vào' },
   guard: { name: 'Phòng Thủ', icon: '🛡️' },
   rest: { name: 'Điều Tức', icon: '🧘' },
-  race: { name: 'Kỹ Năng Tộc', mult: 1.0, ll: 0, icon: '🧬', unlock: 'v22.1: cần bật Combat Kernel Bí Cảnh + có Chủng Tộc' },
+  race: { name: 'Kỹ Năng Tộc', mult: 1.0, ll: 0, icon: '🧬', unlock: 'cần bật Combat Kernel Bí Cảnh + có Chủng Tộc' },
 };
 // Kỹ năng chủ động đặc trưng của công pháp V19 (spec §4.2): mult / hồi chiêu / hiệu ứng
 const SIG = {
@@ -81,7 +81,7 @@ const SIG = {
 
 const REALM_NAME = (i) => K.REALMS[B.BCS[i].realm].name;
 const bcOf = (i) => B.BCS[i] || null;
-// v22.4.2: "profile" — trận của Bí Cảnh Nhân/Linh Giới dùng CHÍNH lõi này; st.prof thay cho B.BCS[st.bc] / B.FLOORS (xem game/bcFight.js). Không có st.prof ⇒ Tiên Giới như cũ.
+// "profile" — trận của Bí Cảnh Nhân/Linh Giới dùng CHÍNH lõi này; st.prof thay cho B.BCS[st.bc] / B.FLOORS (xem game/bcFight.js). Không có st.prof ⇒ Tiên Giới như cũ.
 const bcOfSt = (st) => st.prof || B.BCS[st.bc] || null;
 const floorsOf = (st) => (st.prof ? st.prof.floors : B.FLOORS);
 const worldOf = (st) => (st.prof ? st.prof.world : 'tien');
@@ -141,7 +141,7 @@ function spawnEnemy(st) {
   const hpE = 1 + (bc.diff.hp - 1) * CFG.HP_EASE; const atkE = 1 + (bc.diff.atk - 1) * CFG.ATK_EASE;
   const party = 1 + CFG.PARTY_HP * (N - 1);
   const pw = powOf(st, kind);   // v19.9 (Tiên Giới) / profile (Nhân–Linh Giới)
-  // v22.4.2: HP ĐỘNG — theo Công Kích (đã gồm cảnh giới/lực chiến), số người, độ khó bí cảnh, loại kẻ địch; thêm hệ số theo tỉ lệ Phòng Thủ của đội + dao động ngẫu nhiên.
+  // HP ĐỘNG — theo Công Kích (đã gồm cảnh giới/lực chiến), số người, độ khó bí cảnh, loại kẻ địch; thêm hệ số theo tỉ lệ Phòng Thủ của đội + dao động ngẫu nhiên.
   // Giá trị được CHỐT lúc tạo kẻ địch và lưu vào state (e.maxHp) — không đổi giữa trận, không đổi sau khi bot khởi động lại.
   const dRatio = clamp(st.members.reduce((s, x) => s + x.def / (x.atk + x.def + 1), 0) / N, 0, 1);
   const defF = clamp(1 + CFG.HP_DEF_K * (dRatio - 0.5), 0.92, 1.08); const jit = randUniform(CFG.HP_JIT[0], CFG.HP_JIT[1]);
@@ -152,7 +152,7 @@ function spawnEnemy(st) {
     phase: 1, phaseAtk: 1, rage: 1, rageT: 0, shield: 0, tele: null, et: 0, weak: null, lose: false, healed: {}, shieldUsed: {}, bc: st.bc,
   };
   if (kind === 'final') { e.skills = bc.skills; }
-  e.ai = AI.build(kind, worldOf(st), mobKey);                                                 // v22.4.2: bộ đặc tính AI (né / hồi / khiên / phản kích…), null nếu tắt
+  e.ai = AI.build(kind, worldOf(st), mobKey);                                                 // bộ đặc tính AI (né / hồi / khiên / phản kích…), null nếu tắt
   return e;
 }
 
@@ -207,12 +207,12 @@ function enemyDamage(st, e, m, base, o = {}) {
   const defPct = clamp(100 * m.def / (m.atk + m.def + 1), 0, CFG.DEF_CAP) * (1 - (o.pierce || 0));
   raw *= 100 / (100 + defPct);
   const KL = kLayer(m);                                                                  // v22.0 (chỉ khi kernel_bicanh = kernel): hiệu ứng trong trận của người bị đánh
-  const CI = KL ? KN.cpIn(KL) : null;                                                     // v22.1: hiệu ứng chiêu công pháp (hộ thể / né / suy yếu) gộp vào kernel
+  const CI = KL ? KN.cpIn(KL) : null;                                                     // hiệu ứng chiêu công pháp (hộ thể / né / suy yếu) gộp vào kernel
   if (KL) raw *= KN.takeMult(KL) * KN.foeOutMult(KL) * (1 - clamp(CI.guard, 0, 0.6)) * (1 - clamp(CI.weak, 0, 0.6));
   if (!o.noDodge && random() < clamp(m.dodge + (KL ? KN.dodgeChance(KL) + CI.dodge : 0), 0, 0.6)) { if (KL) KN.cpTick(KL); log(st, `💨 **${m.name}** né được đòn của ${e.name}!`); return { dmg: 0, miss: true }; }
   if (KL) KN.cpTick(KL);
-  if (m.guard > 0) { raw *= 1 - CFG.GUARD_CUT * (1 - (o.breakGuard || 0)); if (o.tele) raw *= CFG.GUARD_TELE_EXTRA; }   // v22.4.2: breakGuard = đòn phá thế thủ
-  if (m.defDown) raw *= 1 + m.defDown.pct;                                               // v22.4.2: đang bị phá giáp
+  if (m.guard > 0) { raw *= 1 - CFG.GUARD_CUT * (1 - (o.breakGuard || 0)); if (o.tele) raw *= CFG.GUARD_TELE_EXTRA; }   // breakGuard = đòn phá thế thủ
+  if (m.defDown) raw *= 1 + m.defDown.pct;                                               // đang bị phá giáp
   raw *= 1 - m.dr;
   if (e.weak) raw *= 1 - e.weak.pct;
   let crit = false;
@@ -245,14 +245,14 @@ function enemyTurn(st) {
   e.et += 1;
   const ai = e.ai || null;
   const weakest = () => alive(st).reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a));
-  const target = () => { const l = alive(st); return (ai && ai.lv >= 2 && l.length > 1 && random() < 0.35) ? weakest() : choice(l); };   // v22.4.2: AI cấp 2+ đôi khi nhắm người yếu nhất
+  const target = () => { const l = alive(st); return (ai && ai.lv >= 2 && l.length > 1 && random() < 0.35) ? weakest() : choice(l); };   // AI cấp 2+ đôi khi nhắm người yếu nhất
   const hit = (m, base, o, label) => {
     const r = enemyDamage(st, e, m, base, o);
     if (r.miss) return r;
     log(st, `${label} **${m.name}** −${fmt(r.dmg)} sinh mệnh${r.crit ? ' (chí mạng)' : ''} → còn ${fmt(m.hp)}/${fmt(m.maxHp)}`); return r;
   };
   const counter = () => { const m = target(); if (m) hit(m, e.counter, {}, `💥 ${e.name} phản công`); };
-  // ---- v22.4.2: nổi giận 1 lần khi sắp gục (Boss cấp AI ≥ 2)
+  // ---- nổi giận 1 lần khi sắp gục (Boss cấp AI ≥ 2)
   if (AI.shouldEnrage(e)) { ai.enraged = 1; e.rage = 1.15; e.rageT = 3; log(st, `😤 **${e.name}** nổi giận khi sắp gục — công kích +15% trong 3 lượt!`); }
   // ---- tụ lực đang chờ → tung đòn
   if (e.tele) {
@@ -268,7 +268,7 @@ function enemyTurn(st) {
     if (ai) ai.lastCharge = e.et;
     log(st, `⚠️ **${e.name}** đang tụ lực **${name}**${aoe ? ' (diện rộng)' : ''} — đòn kế tiếp rất nặng! Hãy 🛡️ **Phòng Thủ**.`);
   };
-  // ---- v22.4.2: AI phòng thủ (hồi phục / khiên / Kim Thân / lập thế phản kích) — thay cho đòn đánh của lượt này
+  // ---- AI phòng thủ (hồi phục / khiên / Kim Thân / lập thế phản kích) — thay cho đòn đánh của lượt này
   if (ai) {
     const d = AI.planDefense(e);
     if (d === 'heal') {
@@ -353,7 +353,7 @@ function enemyTurn(st) {
   }
   counter();
 }
-/** v22.4.2: giảm phòng thủ (kẻ địch gây thêm sát thương lên người này). */
+/** giảm phòng thủ (kẻ địch gây thêm sát thương lên người này). */
 function applyDefDown(st, m, pct, turns) {
   if (!m.alive) return;
   if (m.perks && m.perks.effRes > 0 && random() < m.perks.effRes) { log(st, `🔱 **Thiên Đạo Bất Xâm**: ${m.name} kháng được hiệu ứng xấu!`); return; }
@@ -383,8 +383,8 @@ function canAct(st, m, a) {
   return null;
 }
 /** Thực hiện hành động của thành viên idx. Trả { ok, error } — đã xử lý cả lượt kẻ địch, chuyển tầng, thắng/thua. */
-let LITE = null;                                                                         // v22.1: lớp nhẹ của các thành viên bị đánh trong lượt này (để ghi lại số lượt hiệu ứng cpfx)
-let CUR = null;                                                                          // v22.0: ngữ cảnh kernel của lượt đang chạy (đồng bộ, 1 lượt tại 1 thời điểm)
+let LITE = null;                                                                         // lớp nhẹ của các thành viên bị đánh trong lượt này (để ghi lại số lượt hiệu ứng cpfx)
+let CUR = null;                                                                          // ngữ cảnh kernel của lượt đang chạy (đồng bộ, 1 lượt tại 1 thời điểm)
 const BOSSLIKE = (e) => B.BOSS_KINDS.has(e.kind);
 /** Lớp kernel của 1 thành viên (đang hành động → bản đầy đủ; người khác → bản nhẹ từ m.kx); null nếu tắt / chưa có. */
 function kLayer(m) {
@@ -413,7 +413,7 @@ function stepCore(st, uid, a) {
   const bad = canAct(st, m, a); if (bad) return { ok: false, error: bad };
   st.turnLog = []; const e = st.enemy;
   const KL = CUR && CUR.m === m ? CUR.L : null; let kStun = false;
-  if (KL) {                                                                              // v22.0: sát thương theo thời gian / choáng ở ĐẦU lượt của người chơi
+  if (KL) {                                                                              // sát thương theo thời gian / choáng ở ĐẦU lượt của người chơi
     const bk = KN.begin(KL, m.maxHp); for (const l of bk.lines) log(st, l);
     m.hp = Math.max(1, m.hp - bk.dotA); kStun = bk.stunned;
     if (bk.dotB > 0) { hurtEnemy(e, bk.dotB); m.dealt += bk.dotB; log(st, `🔥 Hiệu ứng gây thêm **${fmt(bk.dotB)}** sát thương lên ${e.name}.`); }
@@ -436,17 +436,17 @@ function stepCore(st, uid, a) {
     const A = ACT[a]; let mult = A.mult; let sig = null; let opts = {};
     m.ll -= A.ll || 0;
     if (a === 'sk') { sig = sigOf(m); mult = sig.mult; m.cd.sk = sig.cd; }
-    if (KL && a === 'sk' && sig) { const cpr = KN.cp(KL, String(sig.name).split(' · ')[0], m.hp, m.maxHp); for (const l of cpr.lines) log(st, l); if (cpr.heal > 0) heal(m, cpr.heal); }   // v22.1
+    if (KL && a === 'sk' && sig) { const cpr = KN.cp(KL, String(sig.name).split(' · ')[0], m.hp, m.maxHp); for (const l of cpr.lines) log(st, l); if (cpr.heal > 0) heal(m, cpr.heal); }
     if (a === 'tuyet') { m.cd.tuyet = A.cd; opts.heavy = true; }
     if (a === 'bi') { m.cd.bi = A.cd; opts.heavy = true; }
     let kRace = null;
-    if (KL) {                                                                            // v22.0: kỹ năng tộc tự phát + chuỗi nhân hiệu ứng
+    if (KL) {                                                                            // kỹ năng tộc tự phát + chuỗi nhân hiệu ứng
       kRace = KN.race(KL, m.hp, m.maxHp, { request: a === 'race' });
       if (kRace) { for (const l of kRace.lines) log(st, l); if (kRace.kind === 'self') { if (kRace.heal >= 0) heal(m, kRace.heal); else m.hp = Math.max(1, m.hp + kRace.heal); } else mult *= kRace.mult; }
     }
-    const selfRace = a === 'race' && kRace && kRace.kind === 'self';          // v22.1: kỹ năng tự thân thay cho đòn đánh
+    const selfRace = a === 'race' && kRace && kRace.kind === 'self';          // kỹ năng tự thân thay cho đòn đánh
     if (selfRace) log(st, `🧬 **${m.name}** dùng **${kRace.name}**.`);
-    else if (AI.tryDodge(e, a === 'tuyet' || a === 'bi' || a === 'than')) {                // v22.4.2: kẻ địch NÉ (có giới hạn lần + hồi chiêu; không né khi đang tụ lực)
+    else if (AI.tryDodge(e, a === 'tuyet' || a === 'bi' || a === 'than')) {                // kẻ địch NÉ (có giới hạn lần + hồi chiêu; không né khi đang tụ lực)
       const ll0 = (A.ll || 0); const heavyA = a === 'tuyet' || a === 'bi' || a === 'than';
       m.ll = Math.min(100, m.ll + Math.floor(ll0 * (heavyA ? 1 : 0.5)));                   // hoàn Linh Lực (đòn nặng hoàn đủ) để bị né không quá thiệt
       if (heavyA && A.cd) m.cd[a] = Math.max(1, Math.ceil(A.cd / 2));
@@ -455,7 +455,7 @@ function stepCore(st, uid, a) {
     } else {
       const r = playerDamage(st, m, e, mult, opts);
       if (KL) { r.dmg = Math.max(1, Math.floor(r.dmg * KN.outMult(KL))); for (const l of KN.after(KL, { damage: r.dmg, is_crit: r.crit })) log(st, l); }
-      const tm = AI.takeMult(e); if (tm < 1) { r.dmg = Math.max(1, Math.floor(r.dmg * tm)); r.lines.push(`🔰 **Kim Thân** của ${e.name} làm giảm ${Math.round((1 - tm) * 100)}% sát thương!`); }   // v22.4.2
+      const tm = AI.takeMult(e); if (tm < 1) { r.dmg = Math.max(1, Math.floor(r.dmg * tm)); r.lines.push(`🔰 **Kim Thân** của ${e.name} làm giảm ${Math.round((1 - tm) * 100)}% sát thương!`); }
       hurtEnemy(e, r.dmg); m.dealt += r.dmg; dealtNow = r.dmg;
       log(st, `${A.icon} **${m.name}** dùng **${sig ? sig.name : A.name}**: −${fmt(r.dmg)} sinh lực ${e.name}${r.crit ? ' 💥 chí mạng' : ''}`);
       for (const l of r.lines) log(st, l);
@@ -463,11 +463,11 @@ function stepCore(st, uid, a) {
       if (sig && sig.weaken && random() < sig.chance) { if (AI.resists(e)) log(st, `🔰 ${e.name} kháng được hiệu ứng suy yếu!`); else { e.weak = { pct: sig.weaken[0], turns: sig.weaken[1] }; log(st, `⬇️ **${sig.name}** làm ${e.name} suy yếu ${Math.round(sig.weaken[0] * 100)}% trong ${sig.weaken[1]} lượt!`); } }
       if (A.recoil) { const rc = Math.min(m.hp - 1, Math.floor(m.maxHp * A.recoil)); m.hp -= rc; log(st, `☠️ Phản phệ: **${m.name}** mất ${fmt(rc)} sinh mệnh.`); }
       checkPhase(st, e);
-      const cs = AI.counterStance(e);                                                      // v22.4.2: kẻ địch đang lập thế phản kích → đánh trả ngay người vừa ra đòn
+      const cs = AI.counterStance(e);                                                      // kẻ địch đang lập thế phản kích → đánh trả ngay người vừa ra đòn
       if (cs && e.hp > 0 && m.alive) { ctrDone = true; log(st, `⚔️ **${e.name}** phản kích **${m.name}**!`); const rc2 = enemyDamage(st, e, m, e.atkPct * cs.mult, {}); if (!rc2.miss) log(st, `💢 **${m.name}** −${fmt(rc2.dmg)} sinh mệnh${rc2.crit ? ' (chí mạng)' : ''} → còn ${fmt(m.hp)}/${fmt(m.maxHp)}`); }
     }
   }
-  AI.observe(e, a, dealtNow);                                                                // v22.4.2: kẻ địch ghi nhận cách người chơi đánh (thích nghi)
+  AI.observe(e, a, dealtNow);                                                                // kẻ địch ghi nhận cách người chơi đánh (thích nghi)
   if (ctrWas && !ctrDone && e.hp > 0) log(st, `🌀 Thế phản kích của **${e.name}** hụt — ${m.name} không để lộ sơ hở.`);
   m.t += 1;
   if (m.pendingHeal) { heal(m, m.maxHp * m.pendingHeal); m.pendingHeal = 0; }
@@ -498,7 +498,7 @@ function endTurnTicks(st, m) {
   m.guard = 0;
   if (m.weak) { m.weak.turns -= 1; if (m.weak.turns <= 0) m.weak = null; }
   if (m.defDown) { m.defDown.turns -= 1; if (m.defDown.turns <= 0) m.defDown = null; }
-  const e = st.enemy; if (e) AI.tick(e);                                                  // v22.4.2: hồi chiêu / thế phòng thủ của kẻ địch
+  const e = st.enemy; if (e) AI.tick(e);                                                  // hồi chiêu / thế phòng thủ của kẻ địch
   if (e) { if (e.weak) { e.weak.turns -= 1; if (e.weak.turns <= 0) e.weak = null; } if (e.rageT > 0) { e.rageT -= 1; if (e.rageT <= 0) e.rage = 1; } }
   // chuyển lượt cho người còn sống kế tiếp
   const n = st.members.length;
@@ -548,7 +548,7 @@ function nextFloor(st) {
 /** Trạng thái khởi tạo từ danh sách ảnh chụp thành viên. */
 function newState(bcIdx, members, prof = null) {
   const st = { v: 1, bc: bcIdx, floor: 1, wave: 0, members, turn: 0, turnAt: now(), enemy: null, log: [], turnLog: [], over: null, event: null, ltBonus: 0, pendingReward: 0, cleared: 0, rewards: {}, startedAt: now(), turns: 0 };
-  if (prof) st.prof = prof;                                                                  // v22.4.2: Bí Cảnh Nhân/Linh Giới
+  if (prof) st.prof = prof;                                                                  // Bí Cảnh Nhân/Linh Giới
   log(st, `🌌 Bước vào **${(prof || bcOf(bcIdx)).name}** — ${(prof || bcOf(bcIdx)).desc}`);
   newFloor(st); return st;
 }
@@ -587,7 +587,7 @@ function sweepStale(maxIdle = 6 * 3600) {
   for (const r of rows) D.run("UPDATE bc19_runs SET status = 'abandoned' WHERE run_id = ?", r.run_id);
   return rows.length;
 }
-/** v19.3: giải thích RÕ vì sao chưa vào được dù cảnh giới có thể đã đủ — Bí Cảnh Tiên Giới cần ĐÃ Phi Thăng Tiên Giới (thế giới 2), không chỉ cảnh giới. */
+/** giải thích RÕ vì sao chưa vào được dù cảnh giới có thể đã đủ — Bí Cảnh Tiên Giới cần ĐÃ Phi Thăng Tiên Giới (thế giới 2), không chỉ cảnh giới. */
 function notAscendedMsg(row, bc) {
   const base = 'Bí Cảnh Tiên Giới chỉ mở sau khi **Phi Thăng Tiên Giới**';
   const realmOk = row.realm_index >= bc.realm;
@@ -608,7 +608,7 @@ function whyCannotEnter(row, idx) {
   if (entriesToday(row.user_id, idx) >= CFG.ENTRIES_PER_DAY) return `Hôm nay bạn đã vào **${bc.name}** đủ ${CFG.ENTRIES_PER_DAY} lần.`;
   return null;
 }
-/** v21.4: người chơi bị kẹt trong PHÒNG CHỜ cũ (đội chưa bắt đầu) thì tự rời/đóng để lập hoặc vào đội mới. Không đụng lần thám hiểm đang chạy. */
+/** người chơi bị kẹt trong PHÒNG CHỜ cũ (đội chưa bắt đầu) thì tự rời/đóng để lập hoặc vào đội mới. Không đụng lần thám hiểm đang chạy. */
 function releaseLobbies(userId) {
   const uid = String(userId);
   const rows = D.all("SELECT r.run_id, r.leader FROM bc19_members m JOIN bc19_runs r ON r.run_id = m.run_id WHERE m.user_id = ? AND r.status = 'lobby'", uid);
@@ -642,7 +642,7 @@ function join(runId, userId, name = null) {
   const members = D.all('SELECT user_id FROM bc19_members WHERE run_id = ?', runId);
   if (members.some((x) => x.user_id === String(userId))) return { ok: false, error: 'Bạn đã ở trong đội.' };
   if (members.length >= 5) return { ok: false, error: 'Đội đã đủ 5 người.' };
-  releaseLobbies(userId);                                                 // v21.4: đang kẹt ở phòng chờ khác thì tự rời
+  releaseLobbies(userId);                                                 // đang kẹt ở phòng chờ khác thì tự rời
   const row = Cu.getCultivator(userId); const bad = whyCannotEnter(row, r.bc_idx); if (bad) return { ok: false, error: bad };
   D.run('INSERT INTO bc19_members (run_id, user_id) VALUES (?,?)', runId, String(userId));
   const st = parse(r); st.names = st.names || {}; st.names[String(userId)] = name || String(userId); save(runId, st);
@@ -743,7 +743,7 @@ function auto(runId, userId, n = 3) {
 // ---------------------------------------------------------------- phần thưởng
 const poolOf = (idx) => IT.ITEMS.filter((it) => require('../data/items_v19').SRC[it.id] && require('../data/items_v19').SRC[it.id].includes(`bc19_${idx}`) && !it.is_quest_item);
 const rr = (a, b) => randInt(a, b);
-/** v19.10: KỲ VỌNG số vật phẩm `id` nhặt được sau MỘT lượt thông 5 tầng bí cảnh `idx` (solo, không Dị Biến, không tính truyền thừa/mảnh) — dùng cho bản hướng dẫn lụm đồ Chứng Đạo; cùng công thức với rollMember. */
+/** KỲ VỌNG số vật phẩm `id` nhặt được sau MỘT lượt thông 5 tầng bí cảnh `idx` (solo, không Dị Biến, không tính truyền thừa/mảnh) — dùng cho bản hướng dẫn lụm đồ Chứng Đạo; cùng công thức với rollMember. */
 function expectedDrop(id, idx) {
   const pool = poolOf(idx); const rare = pool.filter((it) => it.rarity >= 7); const common = pool.filter((it) => it.rarity <= 6 || it.id.startsWith('cp19_'));
   const b = B.MAT_BOOST[id]; const avg = b ? (b[0] + b[1]) / 2 : 1.5; let e = 0;
@@ -777,7 +777,7 @@ function rollMember(st, uid, mult, floor, share) {
   if (common.length && random() < F.commonRate * boost.drop) { const it = choice(common); addItem(it.id, Math.max(1, int(pickQty(it, 1, 2 + (floor >= 4 ? 1 : 0)) * mult))); }
   const rareRolls = 1 + (share.chest ? 1 : 0);
   for (let k = 0; k < rareRolls; k += 1) if (rare.length && random() < 0.25 * F.rareMult * (k ? 1.6 : 1) * boost.drop) { const it = choice(rare); addItem(it.id, Math.max(1, int(pickQty(it, 1, 2) * mult))); }
-  // v20: nguyên liệu nghề của bí cảnh Tiên Giới (giai đoạn ≥ Tiên Cấp), từ tầng 3 — có trần ngày/tuần trong bảng rơi
+  // nguyên liệu nghề của bí cảnh Tiên Giới (giai đoạn ≥ Tiên Cấp), từ tầng 3 — có trần ngày/tuần trong bảng rơi
   try { const sn = require('../data/v20_data').stageOfRealm(bc.realm); if (sn >= 6 && floor >= 3) { const v = require('./drops17').roll(uid, `v20_bc19_s${sn}`, { noText: true, row }); for (const [id, n] of Object.entries(v.got)) { lines.push(`${I19ItemEmoji(id)} **${n}** ${IT.BY_ID[id].name}`); } } } catch (_) { /* không để V20 làm hỏng thưởng bí cảnh */ }
   // mảnh công pháp 18% (từ tầng 2)
   const frags = B.FRAG_BY_BC[idx];
@@ -804,17 +804,17 @@ function rollMember(st, uid, mult, floor, share) {
       if (bk && random() < ch * (isFirst ? 2 : 1) && !ownedBook(row, tier) && row.realm_index >= bk.require_realm) { const C16 = require('./congphapV16'); if (C16.grantInto(up, row, tier)) lines.push(`📜✨ **${bk.name}** hiện ra từ thi hài Boss!`); }
     }
     if (idx >= 8 && (isFirst || random() < 0.20)) addItem('tdc19_de_dao_chung_nhan', 1);
-    if (idx === 8 && (isFirst || random() < B.DE_COT_BOSS8)) addItem('tdc19_bat_hu_de_cot', 1);   // v19.10: đường gom Đế Cốt cho người chưa Chứng Đạo
+    if (idx === 8 && (isFirst || random() < B.DE_COT_BOSS8)) addItem('tdc19_bat_hu_de_cot', 1);   // đường gom Đế Cốt cho người chưa Chứng Đạo
   }
   Cu.updateCultivator(uid, up);
-  { const LG = require('./ledger'); for (const [cur, d] of [['linh_thach', up.linh_thach], ['linh_tinh', up.linh_tinh]]) if (d && d.n) LG.noteOnce(uid, d.n, { currency: cur, reason: 'thưởng Bí Cảnh', ref: `bc${idx} tầng ${floor}`, key: LG.nonce('bc19') }); }   // v22.1
+  { const LG = require('./ledger'); for (const [cur, d] of [['linh_thach', up.linh_thach], ['linh_tinh', up.linh_tinh]]) if (d && d.n) LG.noteOnce(uid, d.n, { currency: cur, reason: 'thưởng Bí Cảnh', ref: `bc${idx} tầng ${floor}`, key: LG.nonce('bc19') }); }
   for (const [id, n] of Object.entries(items)) { const g = Inv.add(uid, id, n, { why: `bicanh19:${idx}:${floor}` }); if (g) lines.push(`${I19ItemEmoji(id)} **${g}** ${IT.BY_ID[id].name}`); }
   return { lines, tu: tu * fm, lt: lt * fm };
 }
 const I19ItemEmoji = (id) => { try { return require('../ui/emo17').item(id); } catch (_) { return '📦'; } };
 /** Trao thưởng 1 tầng cho cả đội. Trả chuỗi tóm tắt (cũng lưu st.rewards). */
 function payFloor(st) {
-  if (st.prof) return require('./bcFight').payWin(st);                                      // v22.4.2: Nhân/Linh Giới — thưởng chỉ khi THẮNG, bằng hàm phần thưởng cũ
+  if (st.prof) return require('./bcFight').payWin(st);                                      // Nhân/Linh Giới — thưởng chỉ khi THẮNG, bằng hàm phần thưởng cũ
   const floor = st.pendingReward; st.pendingReward = floor; // giữ để chờ "Sang tầng kế"
   const N = st.members.length; const totalDealt = Math.max(1, st.members.reduce((s, m) => s + (m.dealt || 0), 0)); const out = [];
   const F = B.FLOORS[floor - 1];
@@ -836,7 +836,7 @@ function payFloor(st) {
 }
 const ACH = { first: '🏅 Chinh phục lần đầu', c5: '🔁 Chinh phục 5 lần', c20: '♾️ Chinh phục 20 lần', flawless: '✨ Toàn thắng không ai gục', solo: '🗡️ Độc hành chinh phục', all19: '👑 Chinh phục cả 19 bí cảnh' };
 function finishWin(st) {
-  if (st.prof) return;                                                                      // v22.4.2: không ghi tiến trình 19 bí cảnh Tiên Giới
+  if (st.prof) return;                                                                      // không ghi tiến trình 19 bí cảnh Tiên Giới
   const idx = st.bc; const flawless = st.members.every((m) => m.alive && !m.left); const solo = st.members.length === 1;
   const ids = st.members.filter((m) => !m.left).map((m) => m.uid);
   for (const uid of ids) {

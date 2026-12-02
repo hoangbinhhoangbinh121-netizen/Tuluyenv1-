@@ -1,4 +1,4 @@
-// V21.6.3 — tự ack đúng loại (deferUpdate cho nút/menu/modal-từ-tin-nhắn, deferReply cho slash/modal độc lập). Mất ~12 giây (handler giả chậm 2s).
+// tự ack đúng loại (deferUpdate cho nút/menu/modal-từ-tin-nhắn, deferReply cho slash/modal độc lập). Mất ~12 giây (handler giả chậm 2s).
 'use strict';
 const { wrapInteraction } = require('../src/ui/skin');
 const mk = (type) => {

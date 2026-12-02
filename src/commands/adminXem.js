@@ -1,5 +1,5 @@
 'use strict';
-/** v16.7 — [Admin] /xemnguoichoi: xem toàn bộ hồ sơ / bảng thuộc tính của 1 người chơi (chỉ đọc). */
+/** [Admin] /xemnguoichoi: xem toàn bộ hồ sơ / bảng thuộc tính của 1 người chơi (chỉ đọc). */
 const { EmbedBuilder, AttachmentBuilder, MessageFlags } = require('discord.js');
 const { defineCommand } = require('./framework');
 const Cu = require('../game/cultivator');

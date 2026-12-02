@@ -22,7 +22,7 @@ const logs = new Map();   // bossId -> [dòng nhật ký] (chỉ trong bộ nh�
 const pushLog = (bossId, line) => { const a = logs.get(bossId) || []; a.push(line); if (a.length > 20) a.shift(); logs.set(bossId, a); };
 
 const rankLines = (bossId, n = 5) => {
-  const r = require('../game/lbHide').filter(B.ranking(bossId, n + 200)).slice(0, n);   // v22.2: bỏ người bị ẩn khỏi bảng hiển thị
+  const r = require('../game/lbHide').filter(B.ranking(bossId, n + 200)).slice(0, n);   // bỏ người bị ẩn khỏi bảng hiển thị
   return r.length ? r.map((c, i) => `${MEDAL[i] || `**${i + 1}.**`} <@${c.user_id}> — ${num(c.damage)} (${num(c.hits)} đòn)`).join('\n') : '*Chưa ai ra đòn — hãy là người đầu tiên!*';
 };
 
@@ -56,7 +56,7 @@ function bossComponents(bossId, disabled = false) {
     mk('rest', 'Điều Tức', 'hoihp', ButtonStyle.Success),
     mk('rank', 'Xếp Hạng', 'cup', ButtonStyle.Secondary),
     mk('me', 'Của Tôi', 'thanhvien', ButtonStyle.Secondary),
-  ), new ActionRowBuilder().addComponents(mk('race', 'Kỹ Năng Tộc', 'linhngothiendao', ButtonStyle.Secondary))];   // v22.1
+  ), new ActionRowBuilder().addComponents(mk('race', 'Kỹ Năng Tộc', 'linhngothiendao', ButtonStyle.Secondary))];
 }
 const panelPayload = (boss) => ({ embeds: [bossPanel(boss)], components: bossComponents(boss.boss_id, boss.status !== 'alive') });
 
@@ -115,7 +115,7 @@ function personalResult(res, user) {
   else line = `[Lượt ${num(res.turn)}] ${nm} tung đòn, gây **${num(res.dmg)}** sát thương.`;
   const log = [line];
   if (res.counter > 0) log.push(`[Lượt ${num(res.turn)}] ${boss.name} phản công, gây **${num(res.counter)}** sát thương${res.counterCut ? ` _(trang bị/đan/trận giảm ${Math.round(res.counterCut * 100)}%)_` : ''}.`);
-  if (res.kernelLines && res.kernelLines.length) log.push(...res.kernelLines.slice(0, 6).map((x) => String(x).slice(0, 180)));   // v22.0: hiệu ứng / kỹ năng tộc (chỉ khi bật kernel_boss)
+  if (res.kernelLines && res.kernelLines.length) log.push(...res.kernelLines.slice(0, 6).map((x) => String(x).slice(0, 180)));   // hiệu ứng / kỹ năng tộc (chỉ khi bật kernel_boss)
   if (res.finished) log.push(`${E.cup} **Đòn kết liễu!** ${boss.name} đã gục ngã.`);
   return buildBattle({
     status: res.finished ? 'Chiến thắng' : 'Đang giao chiến', title: `${boss.name}`,

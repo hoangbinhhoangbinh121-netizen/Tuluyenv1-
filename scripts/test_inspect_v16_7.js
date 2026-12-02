@@ -1,5 +1,5 @@
 'use strict';
-// V16.7 — gỡ giao dịch Linh Căn/Thể Chất + lệnh admin /xemnguoichoi.
+// gỡ giao dịch Linh Căn/Thể Chất + lệnh admin /xemnguoichoi.
 const os = require('node:os'); const path = require('node:path'); const assert = require('node:assert');
 process.env.TULUYEN_DB_PATH = path.join(os.tmpdir(), `tg_insp167_${Date.now()}.db`);
 const D = require('../src/db'); D.initDb();

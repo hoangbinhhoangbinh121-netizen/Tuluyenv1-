@@ -1,5 +1,5 @@
 'use strict';
-// V21.0 — Cửa Hàng Nguyên Bảo + đơn nạp: danh mục (trừ vật phẩm nhiệm vụ), giá, mua (kho/Truyền Thừa/Linh Thú/trang bị), ví không âm, đơn nạp (chờ → done 1 lần),
+// Cửa Hàng Nguyên Bảo + đơn nạp: danh mục (trừ vật phẩm nhiệm vụ), giá, mua (kho/Truyền Thừa/Linh Thú/trang bị), ví không âm, đơn nạp (chờ → done 1 lần),
 // chỉ admin xác nhận, hết hạn/huỷ, giao diện + bấm nút + biểu mẫu.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_s21_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
@@ -33,7 +33,7 @@ ok(S.price(exp, 2) > S.price(cheap, 2) * 5, 'đồ hiếm đắt hơn hẳn đ�
 ok(S.listGroup('', 'truyen thua').some((e) => e.key === 't:truyen_thua'), 'tìm không dấu "truyen thua"'); ok(S.listGroup('', 'ĐAN').length > 0, 'tìm có dấu');
 // giá tăng theo tầng: đồ giai đoạn 10 đắt hơn giai đoạn 1 nhưng KHÔNG đắt gấp triệu lần
 const hi = Math.max(...L.map((e) => S.price(e, 2))); const lo = Math.min(...L.map((e) => S.price(e, 2)));
-// v21.6: Đan Tẩy Tủy ×30 theo yêu cầu admin (6.000 → 180.000) nên trần tỉ lệ nâng từ 20.000 lên 200.000
+// Đan Tẩy Tủy ×30 theo yêu cầu admin (6.000 → 180.000) nên trần tỉ lệ nâng từ 20.000 lên 200.000
 ok(hi > lo && hi / lo < 200000, `dải giá hợp lý (${lo}…${hi})`);
 ok(S.PACKAGES.map((p) => p.vnd).join() === '10000,20000,50000,100000', 'đủ 4 gói 10k/20k/50k/100k');
 ok(S.PACKAGES.every((p, i, a) => i === 0 || S.pkgNb(p) / p.vnd >= S.pkgNb(a[i - 1]) / a[i - 1].vnd), 'gói lớn không lời kém gói nhỏ');
@@ -157,7 +157,7 @@ const slash = FW.buildSlashJson().map((s) => s.name); ok(slash.includes('cuahang
   ok(/ĐÓNG/.test(await submit('dprice', { a: '', b: 'dong' })) && !S.shopOn(), 'modal đóng cửa hàng'); await submit('dprice', { a: '', b: 'mo' }); ok(S.shopOn(), 'mở lại');
   // lệnh chữ
   const sent = []; const ctx = { user: { id: P }, send: async (p) => { sent.push(p); } }; await FW.registry.get('nap').run(ctx); await FW.registry.get('cuahang').run(ctx); ok(sent.length === 2 && sent.every((p) => p.embeds && p.components), 'lệnh ?nap / /cuahang (dạng chữ)');
-  // ================================================================ v21.2 — `.od` đơn mua trực tiếp
+  // ================================================================ `.od` đơn mua trực tiếp
   D.run("UPDATE v21_orders SET status = 'cancelled' WHERE status = 'pending'");
   const C1 = '555555555555555555'; const C2 = '666666666666666666'; Cu.createCultivator(C1); Cu.createCultivator(C2);
   ok(S.resolveItem('truyền thừa').entry?.key === 't:truyen_thua' && S.resolveItem('truyen thua').entry?.key === 't:truyen_thua' && S.resolveItem('T:truyen_thua').entry?.key === 't:truyen_thua', 'tìm "truyền thừa" (có/không dấu, theo mã)');

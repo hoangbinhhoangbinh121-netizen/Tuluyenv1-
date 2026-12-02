@@ -86,7 +86,7 @@ defineCommand({
       return `${E.tangtoc} Đang tăng tốc toàn server **×${i.mult}** ${i.until ? `— còn ${Math.max(1, Math.ceil((i.until - now()) / 60))} phút` : '— đến khi admin tắt'}.`;
     };
     if (!raw) return ctx.send(show());
-    // v13.8: thông báo ra kênh thế giới (/datkenhthegioi) hoặc kênh hiện tại nếu chưa cài
+    // thông báo ra kênh thế giới (/datkenhthegioi) hoặc kênh hiện tại nếu chưa cài
     const announce = async (title, text) => {
       try {
         const client = (ctx.interaction || ctx.message || {}).client; if (!client || !ctx.guild) return;

@@ -1,5 +1,5 @@
 'use strict';
-const E9 = require('./emo19');   // v19.1: emoji pixel riêng của V19
+const E9 = require('./emo19');   // emoji pixel riêng của V19
 /**
  * Giao diện Bí Cảnh Tiên Giới V19. Nút TĨNH `b19|…` — sống sót qua restart vì mọi trạng thái nằm trong bảng bc19_runs.
  *   b19|m|<uid>|<act>|<arg>   menu chọn bí cảnh (act: pick | solo | party | boss | prog)
@@ -52,7 +52,7 @@ function bossView(idx) {
   return { embeds: [e], flags: EPH };
 }
 
-/** v22.4.2: dòng mô tả AI của kẻ địch (né / hồi / khiên / Kim Thân / phản kích còn mấy lần). */
+/** dòng mô tả AI của kẻ địch (né / hồi / khiên / Kim Thân / phản kích còn mấy lần). */
 function aiLine(e) {
   const a = e.ai; if (!a) return '';
   const p = [`Né ${Math.round(a.dodge * 100)}% (còn ${Math.max(0, a.dodgeCap - a.dodgeN)} lần)`];
@@ -65,7 +65,7 @@ function aiLine(e) {
 }
 
 // ================================================================ PANEL TRẬN
-const kindIcon = new Proxy({}, { get: (_, kd) => E9.mob(String(kd)) });   // v19.1: emoji pixel theo loại kẻ địch
+const kindIcon = new Proxy({}, { get: (_, kd) => E9.mob(String(kd)) });   // emoji pixel theo loại kẻ địch
 function lobbyView(runId) {
   const L = BC.load(runId); const members = require('../db').all('SELECT user_id FROM bc19_members WHERE run_id = ? ORDER BY rowid', runId).map((x) => x.user_id);
   const bc = B.BCS[L.run.bc_idx]; const names = (L.st.names || {});
@@ -78,7 +78,7 @@ const cdLabel = (m) => [m.cd.tuyet > 0 ? `${E9.a('tuyet', '🌠')}${m.cd.tuyet}`
 function runView(runId, note = '') {
   const L = BC.load(runId); if (!L) return { content: '❌ Không tìm thấy lần thám hiểm này.', embeds: [], components: [] };
   const { run, st } = L; if (run.status === 'lobby') return lobbyView(runId);
-  const prof = st.prof || null; const bc = prof || B.BCS[st.bc]; const FL = prof ? prof.floors : B.FLOORS; const F = FL[Math.min(FL.length - 1, Math.max(0, st.floor - 1))]; const e = st.enemy;   // v22.4.2: prof = trận Bí Cảnh Nhân/Linh Giới
+  const prof = st.prof || null; const bc = prof || B.BCS[st.bc]; const FL = prof ? prof.floors : B.FLOORS; const F = FL[Math.min(FL.length - 1, Math.max(0, st.floor - 1))]; const e = st.enemy;   // prof = trận Bí Cảnh Nhân/Linh Giới
   const color = st.over === 'won' ? 0x2ecc71 : st.over ? 0xe74c3c : (e && e.tele ? 0xe67e22 : 0x8e44ad);
   const emb = new EmbedBuilder().setColor(color).setTitle(prof ? `⚔️ ${bc.name} — ${F.name}` : `${E9.bc(st.bc)} ${bc.name} — Tầng ${st.floor}/5 · ${F.name}`);
   const done = !!st.over;
@@ -132,7 +132,7 @@ registerStatic('b19', async (i, parts) => {
   const runId = Number(a); if (!runId) return;
   if (kind === 'j') { const r = BC.join(runId, i.user.id, nameOf(i)); if (!r.ok) return deny(i, `❌ ${r.error}`); return showRun(i, runId); }
   if (kind === 'l') { const r = BC.leave(runId, i.user.id); if (!r.ok) return deny(i, `❌ ${r.error}`); if (r.closed) return i.update({ content: '🚪 Phòng chờ đã đóng.', embeds: [], components: [] }); return showRun(i, runId); }
-  if (kind === 'x') {   // v21.4: Hủy Phòng — chỉ đội trưởng (trước đây trùng custom_id với Rời Đội nên Discord từ chối cả tin nhắn)
+  if (kind === 'x') {   // Hủy Phòng — chỉ đội trưởng (trước đây trùng custom_id với Rời Đội nên Discord từ chối cả tin nhắn)
     const L = BC.load(runId); if (!L || L.run.status !== 'lobby') return deny(i, '❌ Phòng chờ không còn tồn tại.');
     if (L.run.leader !== String(i.user.id)) return deny(i, '❌ Chỉ đội trưởng mới hủy được phòng.');
     BC.leave(runId, i.user.id); return i.update({ content: '✖️ Phòng chờ đã bị hủy.', embeds: [], components: [] });

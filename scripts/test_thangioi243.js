@@ -1,5 +1,5 @@
 'use strict';
-// V22.4.3 — Thần Giới chưa mở (chặn Phi Thăng + tự hạ) và Lôi Kiếp Chứng Đạo nặng hơn.
+// Thần Giới chưa mở (chặn Phi Thăng + tự hạ) và Lôi Kiếp Chứng Đạo nặng hơn.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_tg243_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const D = require('../src/db'); D.initDb();
 const Cu = require('../src/game/cultivator'); const A = require('../src/game/ascension'); const R = require('../src/game/realm'); const ST = require('../src/game/settings'); const TG = require('../src/game/thanGioi');

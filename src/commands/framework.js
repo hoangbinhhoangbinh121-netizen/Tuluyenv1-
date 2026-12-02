@@ -16,7 +16,7 @@ const isAdminApprover = (id) => require('../game/constants').ADMIN_CODE_APPROVER
 function defineCommand(def) { registry.set(def.name, def); return def; }
 
 function buildSlashJson() {
-  // v19.0: Discord giới hạn 100 lệnh slash mỗi phạm vi → lệnh có cờ prefixOnly vẫn dùng được bằng tiền tố (?/!) nhưng không đăng ký slash.
+  // Discord giới hạn 100 lệnh slash mỗi phạm vi → lệnh có cờ prefixOnly vẫn dùng được bằng tiền tố (?/!) nhưng không đăng ký slash.
   return [...registry.values()].filter((c) => !c.prefixOnly).map((c) => {
     const b = new SlashCommandBuilder().setName(c.name).setDescription(String(c.description).slice(0, 100));
     for (const o of c.options || []) {
@@ -62,7 +62,7 @@ function prefixCtx(message, tokens, def) {
   return {
     message, user: message.author, guild: message.guild, channel: message.channel, args,
     attachments: [...message.attachments.values()],
-    send: async (p) => {                                                  // v21.6: DNS chập chờn (EAI_AGAIN…) ⇒ thử lại 2 lần (chỉ với lỗi chắc chắn chưa gửi được)
+    send: async (p) => {                                                  // DNS chập chờn (EAI_AGAIN…) ⇒ thử lại 2 lần (chỉ với lỗi chắc chắn chưa gửi được)
       const { isPreSend } = require('../errorlog'); const q = normalizePayload(p);
       for (let n = 0; ; n++) { try { return await message.reply(q); } catch (e) { if (!isPreSend(e) || n >= 2) throw e; await new Promise((r) => setTimeout(r, [300, 900][n])); } }
     },
@@ -70,7 +70,7 @@ function prefixCtx(message, tokens, def) {
 }
 
 async function runCommand(def, ctx) {
-  // v14.2: BẢO TRÌ TOÀN BOT — chặn mọi lệnh (trừ /baotri để tắt). Chạy TRƯỚC khi defer để người chơi thấy thông báo ngay.
+  // BẢO TRÌ TOÀN BOT — chặn mọi lệnh (trừ /baotri để tắt). Chạy TRƯỚC khi defer để người chơi thấy thông báo ngay.
   const M = require('../game/maintenance');
   if (M.isOn() && !def.maintenanceExempt) {
     const p = { embeds: [M.notice()] };
@@ -83,7 +83,7 @@ async function runCommand(def, ctx) {
   if (def.anyAdmin && !isAdminApprover(ctx.user.id) && !isGuildAdmin) return ctx.send({ embeds: [N.error('Lệnh này chỉ dành cho Admin (quyền Administrator hoặc admin của bot).', 'E006')] });
   if (def.guildAdmin && !isGuildAdmin) return ctx.send({ embeds: [N.error('Lệnh này chỉ dành cho Admin (quyền Administrator).', 'E006')] });
   if (def.needsCultivator && !Cu.getCultivator(ctx.user.id)) return ctx.send({ embeds: [N.error('Bạn chưa bắt đầu tu tiên, dùng `/batdau` trước.', 'E001')] });
-  // (v7) không còn chặn "bấm quá nhanh" với lệnh slash — mỗi hành động đã có cooldown/khoá riêng; chặn chung từng làm người chơi bị từ chối oan.
+  // không còn chặn "bấm quá nhanh" với lệnh slash — mỗi hành động đã có cooldown/khoá riêng; chặn chung từng làm người chơi bị từ chối oan.
   if (ctx.interaction && !def.noDefer && !ctx.interaction.deferred && !ctx.interaction.replied) {
     try { await ctx.interaction.deferReply(); } catch (_) { return null; }
   }
@@ -102,15 +102,21 @@ async function handleSlash(interaction) {
   return true;
 }
 
+const PREFIX_ONLY_ALWAYS = ['?', '!'];
 /** prefixes: mảng tiền tố (VD ['?', '!']). Chọn tiền tố khớp dài nhất. */
 async function handlePrefix(message, prefixes) {
   if (message.author.bot) return false;
   const list = (Array.isArray(prefixes) ? prefixes : [prefixes]).filter(Boolean).sort((x, y) => y.length - x.length);
-  const prefix = list.find((p) => message.content.startsWith(p));
-  if (!prefix) return false;
+  let prefix = list.find((p) => message.content.startsWith(p));
+  let viaExtra = false;
+  if (!prefix) {   // lệnh CHỈ-gõ-bằng-tiền-tố (prefixOnly) luôn nhận cả "?" lẫn "!" dù COMMAND_PREFIX chỉ đặt một loại (vd chỉ "!") — tài liệu ghi "?lenh" mà host đặt "!" thì lệnh im lặng.
+    prefix = PREFIX_ONLY_ALWAYS.find((p) => message.content.startsWith(p)); viaExtra = true;
+    if (!prefix) return false;
+  }
   const tokens = message.content.slice(prefix.length).trim().split(/\s+/);
   const def = registry.get((tokens.shift() || '').toLowerCase());
   if (!def) return false;
+  if (viaExtra && !def.prefixOnly) return false;   // lệnh khác vẫn đúng theo COMMAND_PREFIX của host
   try { await runCommand(def, prefixCtx(message, tokens, def)); }
   catch (e) {
     const code = logError(`lệnh ${prefix}${def.name}`, e);

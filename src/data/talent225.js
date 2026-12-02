@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.5 — DỮ LIỆU THUẦN: 20 Thể Chất Biến Dị mới · 20 Đạo Căn · 10 Cộng Hưởng mới.
+ * DỮ LIỆU THUẦN: 20 Thể Chất Biến Dị mới · 20 Đạo Căn · 10 Cộng Hưởng mới.
  * Không require game/* (tránh vòng lặp). Hiệu ứng CHỈ dùng các khoá đã có trong talent.CAPS ⇒ mọi hệ thống (tu luyện, đột phá, Đấu Pháp, Bí Cảnh,
  * Boss, Lôi Kiếp, chỉ số) vốn đã đọc `talent.bundle` sẽ nhận hiệu ứng mà KHÔNG cần sửa từng nơi, và đều bị chặn trần chung (CAPS).
  *

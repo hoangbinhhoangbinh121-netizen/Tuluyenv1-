@@ -1,5 +1,5 @@
 'use strict';
-// V22.0 — Combat Kernel: mặc định legacy (không đổi hành vi) · kernel bật từng hệ thống · 4 adapter Boss / Bí Cảnh / Chứng Đạo / Tông Chiến.
+// Combat Kernel: mặc định legacy (không đổi hành vi) · kernel bật từng hệ thống · 4 adapter Boss / Bí Cảnh / Chứng Đạo / Tông Chiến.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_k22_${Date.now()}.db`);
 process.env.BOSS_ACTION_COOLDOWN = '0';
 const assert = require('node:assert');

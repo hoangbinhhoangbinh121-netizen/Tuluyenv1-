@@ -28,7 +28,7 @@ const levelOf = (row, tier) => Math.min(D.MAX_LEVEL, parseLevels(row)[tier] || 0
 
 /** Giá trị fx của 1 quyển ở cấp `level` (chưa nhân tương hợp, chưa chặn trần tổng). */
 function fxAt(book, level) {
-  const g = book.group === 'de' ? D.deStage(Math.min(D.MAX_LEVEL, level)).mult : 1 + D.LEVEL_FX_GROWTH * Math.max(0, Math.min(D.MAX_LEVEL, level));   // v19: nhóm 'de' theo giai đoạn (100/110/120/135/150/170%)
+  const g = book.group === 'de' ? D.deStage(Math.min(D.MAX_LEVEL, level)).mult : 1 + D.LEVEL_FX_GROWTH * Math.max(0, Math.min(D.MAX_LEVEL, level));   // nhóm 'de' theo giai đoạn (100/110/120/135/150/170%)
   const out = {};
   for (const [k, v] of Object.entries(book.fx)) out[k] = v * g;
   return out;
@@ -51,7 +51,7 @@ function aggregate(row) {
   const hit = cache.get(row); if (hit) return hit;
   const tiers = parseSlots(row).filter((t) => D.BY_TIER.has(t));
   let res = EMPTY;
-  const bm = row.user_id ? require('./benmenh19').get(row.user_id) : null;   // v19: Công Pháp Bản Mệnh (cộng hưởng + thức tỉnh)
+  const bm = row.user_id ? require('./benmenh19').get(row.user_id) : null;   // Công Pháp Bản Mệnh (cộng hưởng + thức tỉnh)
   if (tiers.length || bm) {
     const lv = parseLevels(row);
     const sum = {}; let buff = 0; let debuff = 0; const books = [];
@@ -85,10 +85,10 @@ const EMPTY = Object.freeze({ n: 0, books: [], stat: Object.freeze({ atk: 0, def
 
 const statBonus = (row, stat) => (stat ? aggregate(row).stat[stat] || 0 : 0);
 const tuBonus = (row) => aggregate(row).tu;
-const bossBonus = (row) => aggregate(row).boss + require('./fx19').bossBonus(row);   // v19: + Đế Đạo (Hủy Diệt)
+const bossBonus = (row) => aggregate(row).boss + require('./fx19').bossBonus(row);   // + Đế Đạo (Hủy Diệt)
 const lucBonus = (row) => aggregate(row).luc;
 const routeFx = (row) => {
-  const a = aggregate(row).route; const f = require('./fx19').routeFx(row);   // v19: Đế Đạo + Đế Binh dùng chung kênh route (chung trần CAPS của talent.bundle)
+  const a = aggregate(row).route; const f = require('./fx19').routeFx(row);   // Đế Đạo + Đế Binh dùng chung kênh route (chung trần CAPS của talent.bundle)
   if (!Object.keys(f).length) return a;
   const out = { ...a }; for (const [k, v] of Object.entries(f)) out[k] = (out[k] || 0) + v; return out;
 };

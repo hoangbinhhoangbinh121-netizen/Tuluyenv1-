@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — CÔNG THỨC · LINH CHỦNG · BẢNG RƠI · KHU KHAI THÁC mở rộng, cắm vào data/craft_v17.js (install(ctx) chạy cuối craft_v17).
+ * CÔNG THỨC · LINH CHỦNG · BẢNG RƠI · KHU KHAI THÁC mở rộng, cắm vào data/craft_v17.js (install(ctx) chạy cuối craft_v17).
  * Nguyên tắc: không đổi công thức V17/V19; chỉ THÊM. Mọi công thức có nguyên liệu tồn tại + nguồn thật; sản phẩm có công dụng thật (đan→dan17, trận→tran17, trang bị→gear17).
  * Kinh tế: giá sản phẩm do catalog17 suy từ công thức ⇒ chế rồi bán NPC luôn lỗ; khai thác/đơn hàng có trần theo ngày.
  */
@@ -69,7 +69,7 @@ function install(ctx) {
   // Công thức THAY THẾ cho 8 trang bị V17 bằng Phôi Khí V20 (cùng sản phẩm; công thức gốc vẫn nguyên)
   for (const [gid, g] of Object.entries(GEAR)) {
     if (g.tier > 5) continue; const orig = ctx.RBY[`rc_${gid}`]; if (!orig) continue; const t = g.tier;
-    R(`rc20_alt_${gid}`, 'khi', orig.lv, `${g.name} (phôi V20)`, { [ID.pk(t)]: 1, [oB(t)]: 2, [bs(t)]: 2 }, [gid, 1], { gold: Math.round(orig.gold * 1.2), time: orig.time, rate: orig.rate, exp: orig.exp, q: true, kind: 'gear', fail: 0.4, realm: orig.realm, stage: LV_STAGE[orig.lv] || 1 });
+    R(`rc20_alt_${gid}`, 'khi', orig.lv, `${g.name} (phôi)`, { [ID.pk(t)]: 1, [oB(t)]: 2, [bs(t)]: 2 }, [gid, 1], { gold: Math.round(orig.gold * 1.2), time: orig.time, rate: orig.rate, exp: orig.exp, q: true, kind: 'gear', fail: 0.4, realm: orig.realm, stage: LV_STAGE[orig.lv] || 1 });
   }
 
   // ---------------------------------------------------------------- Linh Chủng 10 giai đoạn + Linh Điền mở rộng

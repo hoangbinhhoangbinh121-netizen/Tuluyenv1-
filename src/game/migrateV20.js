@@ -47,11 +47,11 @@ function run({ force = false } = {}) {
   if (!force && flagGet()) return { skipped: true };
   const at = Math.floor(Date.now() / 1000); const before = snapshot();
   const bk = backup(before.players);
-  if (!bk.path) { const msg = `⚠️ MIGRATION V20: không sao lưu được (${bk.errs.join(' | ')}) — chưa đặt cờ; V20 chỉ thêm bảng mới nên bot vẫn chạy.`; console.error(msg); return { skipped: false, aborted: true, ok: false, backup: null, error: msg }; }
-  try { D.transaction(() => { for (const sql of CREATE_V20) D.run(sql); }); } catch (e) { const msg = `⚠️ MIGRATION V20: tạo bảng lỗi — ${e.message}`; console.error(msg); return { skipped: false, aborted: true, ok: false, backup: bk.path, error: msg }; }
+  if (!bk.path) { const msg = `⚠️ MIGRATION NGHỀ NGHIỆP: không sao lưu được (${bk.errs.join(' | ')}) — chưa đặt cờ; migration này chỉ thêm bảng mới nên bot vẫn chạy.`; console.error(msg); return { skipped: false, aborted: true, ok: false, backup: null, error: msg }; }
+  try { D.transaction(() => { for (const sql of CREATE_V20) D.run(sql); }); } catch (e) { const msg = `⚠️ MIGRATION NGHỀ NGHIỆP: tạo bảng lỗi — ${e.message}`; console.error(msg); return { skipped: false, aborted: true, ok: false, backup: bk.path, error: msg }; }
   const bad = diff(before, snapshot());
   const missing = V20_TABLES.filter((t) => !cnt("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name = ?", t));
-  if (bad.length || missing.length) { const msg = `🚨 MIGRATION V20: đối chiếu lệch (${[...bad, ...missing.map((t) => `thiếu bảng ${t}`)].join(' | ')}). Bản sao: ${bk.path}`; console.error(msg); return { skipped: false, aborted: true, ok: false, backup: bk.path, error: msg }; }
+  if (bad.length || missing.length) { const msg = `🚨 MIGRATION NGHỀ NGHIỆP: đối chiếu lệch (${[...bad, ...missing.map((t) => `thiếu bảng ${t}`)].join(' | ')}). Bản sao: ${bk.path}`; console.error(msg); return { skipped: false, aborted: true, ok: false, backup: bk.path, error: msg }; }
   const info = { at, backup: bk.path, backupWarnings: bk.errs, players: before.players, tables: V20_TABLES, ok: true };
   D.run('INSERT OR REPLACE INTO bot_flags (key, value) VALUES (?, ?)', FLAG, JSON.stringify(info));
   return { skipped: false, ...info };
@@ -59,5 +59,5 @@ function run({ force = false } = {}) {
 function status() { const f = flagGet(); if (!f) return null; try { return JSON.parse(f.value); } catch (_) { return null; } }
 /** Rollback: xoá DỮ LIỆU các bảng v20_* (giữ bảng rỗng) + gỡ cờ. Không đụng dữ liệu V17–V19. */
 function rollback() { const st = status(); let cleared = 0; D.transaction(() => { for (const t of V20_TABLES) cleared += D.run(`DELETE FROM ${t}`).changes; D.run('DELETE FROM bot_flags WHERE key = ?', FLAG); }); return { cleared, backup: st && st.backup }; }
-const reportText = () => { const st = status(); return st ? `MIGRATION V20: đã chạy ${new Date(st.at * 1000).toISOString()} · ${st.players} người chơi giữ nguyên · ${st.tables.length} bảng mới · sao lưu ${st.backup}` : 'MIGRATION V20: chưa chạy'; };
+const reportText = () => { const st = status(); return st ? `MIGRATION NGHỀ NGHIỆP: đã chạy ${new Date(st.at * 1000).toISOString()} · ${st.players} người chơi giữ nguyên · ${st.tables.length} bảng mới · sao lưu ${st.backup}` : 'MIGRATION NGHỀ NGHIỆP: chưa chạy'; };
 module.exports = { run, rollback, status, snapshot, diff, backup, reportText, FLAG };

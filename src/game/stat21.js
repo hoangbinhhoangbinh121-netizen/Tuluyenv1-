@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.3 — STAT SNAPSHOT (nguồn sự thật DUY NHẤT để đọc chỉ số chiến đấu của 1 nhân vật).
+ * STAT SNAPSHOT (nguồn sự thật DUY NHẤT để đọc chỉ số chiến đấu của 1 nhân vật).
  *
  * Không đổi công thức gameplay: snapshot() chạy lại ĐÚNG các thành phần mà cultivator.js đang dùng
  * (công pháp cũ, pháp bảo, công pháp đặc biệt, công pháp mới cpfx, trang bị/đan/trận fx17, Đế Đạo/Đế Binh fx19,

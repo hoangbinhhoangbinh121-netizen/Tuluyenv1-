@@ -1,5 +1,5 @@
 'use strict';
-// V22.5 — Nâng cấp Linh Căn / Thể Chất: 20 Thể Chất Biến Dị · 20 Đạo Căn · 10 Cộng Hưởng · nerf Vô Cực Đạo Thể. Logic thật (SQLite thật; chỉ Math.random được điều khiển khi cần).
+// Nâng cấp Linh Căn / Thể Chất: 20 Thể Chất Biến Dị · 20 Đạo Căn · 10 Cộng Hưởng · nerf Vô Cực Đạo Thể. Logic thật (SQLite thật; chỉ Math.random được điều khiển khi cần).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_t225_${Date.now()}`, 'tutien.db');
 require('node:fs').mkdirSync(require('node:path').dirname(process.env.TULUYEN_DB_PATH), { recursive: true });
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');

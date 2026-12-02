@@ -1,5 +1,5 @@
 'use strict';
-// V16 — giảm mạnh EXP đột phá + nerf nhẹ khi Tu Luyện dồn dập.
+// giảm mạnh EXP đột phá + nerf nhẹ khi Tu Luyện dồn dập.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_fat_${Date.now()}.db`);
 const assert = require('node:assert'); const D = require('../src/db'); D.initDb();
 const A = require('../src/game/actionsBasic'); const BAL = require('../src/game/balance'); const R = require('../src/game/realm'); const K = require('../src/game/constants');

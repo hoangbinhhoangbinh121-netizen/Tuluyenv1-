@@ -134,7 +134,7 @@ PAGES.splice(6, 0, ...PAGES_V225);
 
 function pageEmbed(p) {
   const { d, f } = p.build();
-  const title = p.ico ? `${p.ico()} ${p.label.replace(/^\S+\s/, '')}` : p.label;   // v13.9: icon pixel ở tiêu đề (menu giữ emoji Unicode)
+  const title = p.ico ? `${p.ico()} ${p.label.replace(/^\S+\s/, '')}` : p.label;   // icon pixel ở tiêu đề (menu giữ emoji Unicode)
   const e = new EmbedBuilder().setTitle(title).setColor(COLOR).setDescription(d.slice(0, 4000));
   for (const [n, v] of f) e.addFields({ name: String(n).slice(0, 256), value: String(v).slice(0, 1024), inline: false });
   return e.setFooter({ text: 'Chọn trang khác trong menu · /thechat · /linhcan · /huongdantuchat' });

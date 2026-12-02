@@ -159,7 +159,7 @@ function renderShop(uid, st, row) {
   const g = GROUP_TABS.includes(st.g) ? st.g : 'nhan'; st = { ...st, g };
   const list = shopTiers(row, g, st.c); const pg = pageSlice(list, st.p, SHOP_PAGE); st = { ...st, p: pg.page };
   const e = new EmbedBuilder().setTitle(`${ic('shop', '🛒')} Tàng Kinh Các — Cửa Hàng · ${GROUP_META[g].label}`).setColor(COLORS[g])
-    .setDescription(`${balText(row)}\n${g === 'doc' ? '🌟 Nhóm **độc quyền**: KHÔNG bán — xem nguồn thu thập.' : g === 'de' ? '👑 Nhóm **Đế Cảnh (V19)**: 5 quyển đầu mua bằng Linh Tinh; các quyển còn lại rơi từ **Bí Cảnh Tiên Giới** (xem nguồn). Qua mốc cấp 10/30/50/70/90 cần vật liệu giai đoạn.' : 'Chọn quyển để xem chi tiết rồi **Mua**. Mỗi quyển chỉ mua 1 lần.'}`);
+    .setDescription(`${balText(row)}\n${g === 'doc' ? '🌟 Nhóm **độc quyền**: KHÔNG bán — xem nguồn thu thập.' : g === 'de' ? '👑 Nhóm **Đế Cảnh**: 5 quyển đầu mua bằng Linh Tinh; các quyển còn lại rơi từ **Bí Cảnh Tiên Giới** (xem nguồn). Qua mốc cấp 10/30/50/70/90 cần vật liệu giai đoạn.' : 'Chọn quyển để xem chi tiết rồi **Mua**. Mỗi quyển chỉ mua 1 lần.'}`);
   for (const t of pg.items) {
     const x = info(row, t);
     const price = x.shop ? `${fmtNum(x.price)} ${x.currency === 'linh_tinh' ? `${E.linhtinh} Linh Tinh` : `${E.linhthach} Linh Thạch`}` : '🔒 Độc quyền';
@@ -204,7 +204,7 @@ function renderDetail(uid, st, row, note) {
   }
   row1.push(btn(cid(uid, 'nav', stBack), 'Quay lại', '↩️', ButtonStyle.Secondary));
   const comps = [rowOf(...row1)];
-  if (x.owned && x.up) {      // v16.4: nâng nhanh nhiều cấp trong 1 lần bấm
+  if (x.owned && x.up) {      // nâng nhanh nhiều cấp trong 1 lần bấm
     const u = x.up; const exp = `${u[0]}:${u[1]}`;
     const pMax = C16.planUpgrade(row, x.tier, Infinity); const p10 = C16.planUpgrade(row, x.tier, 10);
     const lt = (p) => Object.entries(p.spent).map(([c, v]) => `${fmtNum(v)} ${c === 'linh_tinh' ? 'LT' : 'LThạch'}`).join('+');

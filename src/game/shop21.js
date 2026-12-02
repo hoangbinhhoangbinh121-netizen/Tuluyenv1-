@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V21.0 — CỬA HÀNG NGUYÊN BẢO + ĐƠN NẠP.
+ * CỬA HÀNG NGUYÊN BẢO + ĐƠN NẠP.
  *  • Nguyên Bảo (💠) là tiền nạp. Nạp = tạo đơn → chuyển khoản → ADMIN xác nhận ("done đơn") → cộng Nguyên Bảo. Bot KHÔNG tự biết tiền đã vào tài khoản.
  *  • Cửa hàng bán MỌI vật phẩm có thể nhận được trong game (kho đồ, Thiên Bảo/Truyền Thừa Ngọc Giản, vật phẩm Linh Thú, trang bị) TRỪ vật phẩm nhiệm vụ
  *    (is_quest_item: Thiên Đạo Thạch, Linh/Tiên Giới Lệnh, Mảnh Phi Thăng, Đế Đạo Chứng Nhận…) và những thứ admin ẩn đi.
@@ -78,7 +78,7 @@ const QMULT = [1, 0.7, 1, 1.6, 2.8, 5];   // Hạ / Trung / Thượng / Cực / 
 /** Công thức giá: tăng theo căn bậc hai của giá trị gốc (để đồ ở giai đoạn 10 không đắt gấp triệu lần đồ giai đoạn 1). */
 const nbFromBase = (base) => Math.max(1, Math.ceil(2 * Math.sqrt(Math.max(0, base) / 1000)));
 
-/** v21.5: Đan Tẩy Tủy (Trọng Sinh + Nửa Tác Dụng) giá Nguyên Bảo ×30 theo yêu cầu admin (giá cũ: 6.000 / 4.245 💠). Công thức √ giữ nguyên, hệ số này nhân thêm. */
+/** Đan Tẩy Tủy (Trọng Sinh + Nửa Tác Dụng) giá Nguyên Bảo ×30 theo yêu cầu admin (giá cũ: 6.000 / 4.245 💠). Công thức √ giữ nguyên, hệ số này nhân thêm. */
 const PRICE_MULT = { dan_tay_tuy_ts: 30, dan_tay_tuy_nua: 30 };
 
 let CACHE = null;
@@ -234,7 +234,7 @@ function confirm(admin, id, note = '') {
     return { ok: true, order: order(o.id), msg: `✅ Đã **done đơn #${o.id}**: <@${o.user_id}> +**${fmtNum(o.nb)}** 💠 (${vnd(o.vnd)}). Số dư mới **${fmtNum(balance(o.user_id))}** 💠.` };
   });
 }
-/** v21.2 — ĐƠN MUA TRỰC TIẾP (`.od`): khách trả tiền thật cho ĐÚNG 1 món (không qua ví). Admin Done → bot giao hàng. 1 Nguyên Bảo = 100đ, tối thiểu 1.000đ. */
+/** ĐƠN MUA TRỰC TIẾP (`.od`): khách trả tiền thật cho ĐÚNG 1 món (không qua ví). Admin Done → bot giao hàng. 1 Nguyên Bảo = 100đ, tối thiểu 1.000đ. */
 const NB_VND = 100; const MIN_ITEM_VND = 1000;
 function createItemOrder(customer, key, q, qty, { bypassLimit = false, by = '' } = {}) {
   if (!shopOn()) return { ok: false, msg: '🚧 Cửa hàng đang tạm đóng.' };

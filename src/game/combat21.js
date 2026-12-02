@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.3 — COMBAT ENGINE dùng chung cho Đấu Pháp (tương tác `pvp.js` VÀ tự động `pvpCore.doPvp`).
+ * COMBAT ENGINE dùng chung cho Đấu Pháp (tương tác `pvp.js` VÀ tự động `pvpCore.doPvp`).
  * Một công thức đánh duy nhất: roundAction() trong pvpCore (không đổi). Engine này chỉ quản lý VÒNG ĐẤU:
  *   • Không giới hạn số hiệp (kết thúc khi KO / đầu hàng / AFK / bế tắc). Không còn "hết 5 hiệp → so sinh lực → tung đồng xu".
  *   • AFK (không chọn hành động) = BỎ LƯỢT (không tự đánh). AFK liên tiếp ≥ PVP_AFK_FORFEIT → xử THUA bên AFK; cả hai cùng AFK liên tiếp → HÒA.
@@ -55,7 +55,7 @@ function createBattle(a, b, o = {}) {
   const [mAtkA, mAtkB] = P.statArrow(atkA, atkB); const [mDefA, mDefB] = P.statArrow(defA, defB);
   const [mSpdA, mSpdB] = P.statArrow(spdA, spdB); const [mPowA, mPowB] = P.statArrow(powerA, powerB);
   const pol = policy();
-  const cap = HB.bars(sa.maxHp, sb.maxHp, { mode: pol.hpMode, exp: pol.hpExp, lo: pol.hpLo, hi: pol.hpHi });   // v21.7: trần thanh mỗi bên (norm → 100/100)
+  const cap = HB.bars(sa.maxHp, sb.maxHp, { mode: pol.hpMode, exp: pol.hpExp, lo: pol.hpLo, hi: pol.hpHi });   // trần thanh mỗi bên (norm → 100/100)
   const hpMax = 100; const hpPool = HB.attach({ A: cap.A, B: cap.B }, cap);
   const regen = { A: Math.max(0, Math.min(1.5, T.bundle(a).regen || 0)), B: Math.max(0, Math.min(1.5, T.bundle(b).regen || 0)) };
   const hpNote = pol.hpMode === 'real' ? `\n❤️ Sinh lực thật: 🅰️ ${fmtHp(sa.maxHp)} · 🅱️ ${fmtHp(sb.maxHp)} (thanh ${cap.A} / ${cap.B})` : '';
@@ -86,7 +86,7 @@ function playRound(b, actions) {
   for (const side of ['A', 'B']) if (actions[side] === SURRENDER) { b.surrendered = b.surrendered || side; block.push(`🏳️ ${b.tag[side]} **đầu hàng**.`); }
   if (!b.surrendered) {
     for (const side of ['A', 'B']) { if (actions[side] === null || actions[side] === undefined) { b.afk[side] += 1; b.totals[side].afk += 1; } else b.afk[side] = 0; }
-    if (real) {                                                  // v21.6: sát thương theo thời gian ở ĐẦU hiệp (Trúng Độc / Xuất Huyết / Thiêu Đốt)
+    if (real) {                                                  // sát thương theo thời gian ở ĐẦU hiệp (Trúng Độc / Xuất Huyết / Thiêu Đốt)
       const st0 = FXE.startRound(b.fx);
       for (const s of ['A', 'B']) if (st0.dmg[s] > 0 && hp[s] > 0) { const d = Math.min(st0.dmg[s], hp[s]); hp[s] -= d; b.totals[s].taken += d; block.push(`${b.tag[s]}: ${st0.lines[s].join(' ')}`); }
     }
@@ -118,7 +118,7 @@ function playRound(b, actions) {
       const defending = actions[dk] === P.PVP_ACTION_DEFEND;
       const rp = raceAct ? RS.params(b, ak) : null;
       const fa = fm[ak] ? FXE.modifiers(b.fx, ak) : null; const fd = fm[dk] ? FXE.modifiers(b.fx, dk) : null;     // đọc lại: hiệu ứng có thể vừa đổi trong hiệp
-      const sa = SE.applyBattle({ atk: b.atk[ak], def: b.def_[ak], spd: b.spd[ak] }, b.mods[ak], fa);             // v21.6: StatEngine — chồng hiệu ứng trong trận lên chỉ số bền vững
+      const sa = SE.applyBattle({ atk: b.atk[ak], def: b.def_[ak], spd: b.spd[ak] }, b.mods[ak], fa);             // StatEngine — chồng hiệu ứng trong trận lên chỉ số bền vững
       const sd = SE.applyBattle({ atk: b.atk[dk], def: b.def_[dk], spd: b.spd[dk] }, b.mods[dk], fd);
       const att = { ...sa.mods, ...(rp ? { crit: (sa.mods.crit || 0) + rp.critAdd, skillDmg: rp.skillDmg } : {}) }; const dmod = sd.mods;
       const effects = real ? { proc: (name, dur) => { const id = LEGACY_NAME[name]; return id ? FXE.apply(b.fx, dk, id, { dur: id === 'stun' ? 1 : dur, source: ak }) : { applied: false, line: '' }; } } : null;
@@ -136,7 +136,7 @@ function playRound(b, actions) {
       if (rc.dodge) b.totals[dk].dodge += 1;
     }
     if (real) FXE.endRound(b.fx);
-    if (b.policy.hpMode === 'real' && b.policy.regenPm > 0) {              // v21.7: hồi phục theo hiệp (chỉ số `regen`) — trước đây vô tác dụng trong PvP
+    if (b.policy.hpMode === 'real' && b.policy.regenPm > 0) {              // hồi phục theo hiệp (chỉ số `regen`) — trước đây vô tác dụng trong PvP
       for (const s of ['A', 'B']) {
         if (hp[s] <= 0 || !b.regen[s]) continue; const c = HB.cap(hp, s);
         if (hp[s] >= c) { b.regen_carry[s] = 0; continue; }
@@ -226,7 +226,7 @@ function abortStale(t = require('../util').now()) {
 function getLog(id) { const r = D.get('SELECT * FROM v213_battles WHERE id = ?', id); if (!r) return null; let log = []; let sum = {}; try { log = JSON.parse(r.log || '[]'); } catch (_) { /* log hỏng */ } try { sum = JSON.parse(r.summary || '{}'); } catch (_) { /* summary hỏng */ } return { ...r, logRows: log, sum }; }
 const recent = (uid, n = 5) => D.all("SELECT id, a_id, b_id, status, result, reason, rounds, stake, ended_at FROM v213_battles WHERE (a_id = ? OR b_id = ?) AND status != 'active' ORDER BY ended_at DESC LIMIT ?", sid(uid), sid(uid), n);
 
-// ---------------------------------------------------------------- v21.7: lưu / khôi phục trận
+// ---------------------------------------------------------------- lưu / khôi phục trận
 const KEEP_LOG = 60;
 /** Ảnh chụp trạng thái động của trận (chỉ số tĩnh được đóng băng; công pháp/tộc/thú tĩnh dựng lại từ hồ sơ khi khôi phục). */
 function serialize(b) {

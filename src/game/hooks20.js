@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — Điểm móc DUY NHẤT giữa động cơ V17 (craft17/field17/dan17) và các hệ thống V20. Mọi hàm bọc try/catch ở nơi gọi:
+ * Điểm móc DUY NHẤT giữa động cơ V17 (craft17/field17/dan17) và các hệ thống V20. Mọi hàm bọc try/catch ở nơi gọi:
  * lỗi ở V20 không bao giờ làm hỏng việc nhận thành phẩm / thu hoạch của V17.
  */
 const D = require('../db');
@@ -32,5 +32,5 @@ function afterHarvest(user, X, seed) {
   msg += require('./donhang20').bump(user, 'harvest', 1, {}); msg += S.checkTitles(user);
   return msg;
 }
-const safe = (fn, ...a) => { try { return fn(...a) || ''; } catch (e) { try { require('../util').logger && require('../util').logger.warn && require('../util').logger.warn(`v20 hook: ${e.message}`); } catch (_) { /* bỏ qua */ } return ''; } };
+const safe = (fn, ...a) => { try { return fn(...a) || ''; } catch (e) { try { require('../util').logger && require('../util').logger.warn && require('../util').logger.warn(`hook nghề nghiệp: ${e.message}`); } catch (_) { /* bỏ qua */ } return ''; } };
 module.exports = { afterCraft: (...a) => safe(afterCraft, ...a), afterHarvest: (...a) => safe(afterHarvest, ...a) };

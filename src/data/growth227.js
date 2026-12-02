@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.7 — BẢNG HỆ SỐ TĂNG TRƯỞNG KHI ĐỘT PHÁ theo 10 nhóm cảnh giới (mỗi nhóm một hệ số riêng).
+ * BẢNG HỆ SỐ TĂNG TRƯỞNG KHI ĐỘT PHÁ theo 10 nhóm cảnh giới (mỗi nhóm một hệ số riêng).
  *
  *  tieuPct   : mỗi TIỂU cảnh giới thành công, mỗi chỉ số gốc tăng thêm `tieuPct` × (chỉ số gốc hiện có), có SÀN tuyệt đối `floorK`.
  *  majorPct0 + majorStep×(idx đại cảnh giới mới − from) : ĐẠI cảnh giới = + % Lực Chiến hiện tại, chia đều cho 4 chỉ số gốc (đúng cơ chế cũ, nhưng % tăng dần theo từng bậc).
@@ -39,8 +39,8 @@ const CHUNGDAO = { lcPct: 1.05, baseMult: 6 };
 /** Thế giới: cùng một cảnh giới, thế giới càng cao linh khí càng dày → gần như cùng nhịp nhưng nhỉnh hơn một chút. */
 const WORLD_FACTOR = [1.0, 1.1, 1.2, 1.35, 1.5, 1.7];
 
-/** Hạn mức an toàn: chỉ số GỐC tối đa (nhân hệ số công pháp/thể chất/rương vẫn dưới Number.MAX_SAFE_INTEGER ≈ 9,007e15). */
-const STAT_CAP = 1e13;
+/** Hạn mức an toàn: chỉ số GỐC tối đa. Người chơi cũ lên cao theo công thức cấp số nhân có thể đã có chỉ số gốc ≫ 1e13 — trần quá thấp (1e13) làm họ nhận +0 khi đột phá. 2e14 (gấp 20 lần trước) vẫn đảm bảo Lực Chiến cực đại (trần + mọi hệ số lớn nhất ≈ 8,2e15) còn nằm trong số nguyên an toàn của JS (< 9,007e15). */
+const STAT_CAP = 2e14;
 
 const BASE_GAIN = { hp: 20, atk: 5, def: 5, spd: 3 };
 

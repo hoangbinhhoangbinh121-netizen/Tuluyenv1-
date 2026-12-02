@@ -1,5 +1,5 @@
 'use strict';
-// V22.1 — mặc định kernel (Boss + Chứng Đạo) · nút Kỹ Năng Tộc ở 4 hệ thống · cpfx gộp vào kernel · Sổ Cái cho thưởng PvE.
+// mặc định kernel (Boss + Chứng Đạo) · nút Kỹ Năng Tộc ở 4 hệ thống · cpfx gộp vào kernel · Sổ Cái cho thưởng PvE.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_k221_${Date.now()}.db`);
 process.env.BOSS_ACTION_COOLDOWN = '0';
 const assert = require('node:assert');

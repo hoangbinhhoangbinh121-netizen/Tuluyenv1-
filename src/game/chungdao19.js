@@ -36,7 +36,7 @@ const LOI = [
   [7, 'Đế Uy Thiên Lôi', 16], [8, 'Vô Thượng Phá Đạo Lôi', 18], [9, 'Cửu Thiên Đế Kiếp', 20],
   [10, 'Hỗn Nguyên Diệt Thế Lôi', 23], [11, 'Vĩnh Hằng Phá Diệt Lôi', 26], [12, 'Chung Cực Chứng Đạo Lôi', 32],
 ].map(([n, name, pct]) => ({ n, name, pct: pct / 100, stage: Math.floor((n - 1) / 3), pierce: n === 12 ? 0.25 : (n >= 10 ? 0.15 : 0) }));
-// v22.4.3: Lôi Kiếp nặng hơn hẳn — đòn đau, có thể giáng chí mạng, tỉ lệ thất bại cao (xem scripts/sim_chungdao19.js). Núm chỉnh runtime: CFG.
+// Lôi Kiếp nặng hơn hẳn — đòn đau, có thể giáng chí mạng, tỉ lệ thất bại cao (xem scripts/sim_chungdao19.js). Núm chỉnh runtime: CFG.
 const CFG = { K: 1.6, PCT_MUL: 1.0, CRIT_P: 0.15, CRIT_M: 1.4, MIN_TAKE: 0.47, PIERCE_MUL: 2.2 };   // cũ (v22.4.2): K 1.25, MIN_TAKE 0.25, không chí mạng, đạo 1–12 = 8…25%
 const pierceOf = (L) => Math.min(0.9, L.pierce * CFG.PIERCE_MUL);
 const DEF_CAP = 70;   // sát thương tối thiểu = 25% sát thương cơ sở (giảm tổng hợp có trần → không bất tử)
@@ -48,7 +48,7 @@ const RESP = {
   bao: { name: 'Pháp Bảo Hộ Thể', icon: '🔰', desc: 'Kích hoạt trang bị/Đế Binh đang mang: dựng khiên 8% sinh mệnh (×1,5 nếu mang Hỗn Độn Chung / Vĩnh Hằng Thần Tháp). Hồi chiêu 4 đạo; hao 2 độ bền món trang bị.' },
   cp: { name: 'Công Pháp Chống Lôi', icon: '📖', desc: 'Vận công pháp đang trang bị: giảm 20% sát thương (+4% mỗi công pháp, tối đa 32%). Hồi chiêu 3 đạo.' },
   sk: { name: 'Kỹ Năng Phá Lôi', icon: '✨', desc: 'Tốn 30% Linh Lực: đánh tan 30% uy lực lôi (Vạn Cổ Đế Kiếm: 40%). Hồi chiêu 2 đạo.' },
-  race: { name: 'Kỹ Năng Tộc', icon: '🧬', desc: 'v22.1: thi triển kỹ năng chủng tộc loại tự thân (hồi / hộ thể / né…) rồi nhận lôi. Cần bật Combat Kernel Chứng Đạo; hồi chiêu theo đạo lôi.' },
+  race: { name: 'Kỹ Năng Tộc', icon: '🧬', desc: 'thi triển kỹ năng chủng tộc loại tự thân (hồi / hộ thể / né…) rồi nhận lôi. Cần bật Combat Kernel Chứng Đạo; hồi chiêu theo đạo lôi.' },
   dok: { name: 'Dốc Toàn Lực', icon: '🔥', desc: 'Dốc TOÀN BỘ Linh Lực (cần ≥ 30%): giảm tới 60% sát thương theo lượng Linh Lực. Linh Lực về 0.' },
 };
 const CD = { dan: DAN_CD, bao: 4, cp: 3, sk: 2 };
@@ -143,11 +143,11 @@ function strike(k, a, KL = null) {
     const rc = KN.race(KL, k.hp, k.maxHp, { selfOnly: true, request: a === 'race' });
     if (rc) { lines.push(...rc.lines.map((x) => String(x))); k.hp = rc.heal >= 0 ? Math.min(k.maxHp, k.hp + rc.heal) : Math.max(1, k.hp + rc.heal); }
   }
-  const crit = random() < CFG.CRIT_P;   // v22.4.3: lôi có thể giáng chí mạng
+  const crit = random() < CFG.CRIT_P;   // lôi có thể giáng chí mạng
   const base = L.pct * CFG.K * CFG.PCT_MUL * k.maxHp * randUniform(0.95, 1.05) * (crit ? CFG.CRIT_M : 1);
   const red = Math.min(0.5, k.dr + k.kiepRes);
   let dmg = base * (100 / (100 + defPctOf(k, n))) * (1 - red) * (1 - cut);
-  dmg = Math.floor(Math.max(base * CFG.MIN_TAKE * (1 - cut * 0.5), dmg)); if (KL) dmg = Math.floor(dmg * KN.takeMult(KL)); dmg = Math.max(1, Math.min(dmg, 9e15));   // v22.0: Hộ Thể (kỹ năng tộc) giảm uy lực lôi
+  dmg = Math.floor(Math.max(base * CFG.MIN_TAKE * (1 - cut * 0.5), dmg)); if (KL) dmg = Math.floor(dmg * KN.takeMult(KL)); dmg = Math.max(1, Math.min(dmg, 9e15));   // Hộ Thể (kỹ năng tộc) giảm uy lực lôi
   lines.push(`⚡ **Đạo ${n}/12 — ${L.name}** giáng xuống: ${fmt(dmg)} sát thương${crit ? ' 💢 **CHÍ MẠNG THIÊN LÔI!**' : ''}${L.pierce ? ` _(Phá Giáp Thiên Kiếp: bỏ qua ${Math.round(pierceOf(L) * 100)}% phòng ngự)_` : ''}.`);
   if (k.shield > 0) { const ab = Math.min(k.shield, dmg); k.shield -= ab; dmg -= ab; if (ab) lines.push(`🔰 Khiên hấp thụ ${fmt(ab)}.`); }
   if (dmg >= k.hp) {
@@ -218,7 +218,7 @@ function finish(userId, k, win, why = '') {
   const u = String(userId); const row = Cu.getCultivator(u);
   if (win) {
     const [nr, ns] = [TIEN_DE, 0];
-    // v22.7: thưởng Chứng Đạo RIÊNG (BT.plan kind='chungdao'): tiểu cảnh giới đúng 1 lần + nền tảng ×CHUNGDAO.baseMult + thưởng Lực Chiến CHUNGDAO.lcPct.
+    // thưởng Chứng Đạo RIÊNG (BT.plan kind='chungdao'): tiểu cảnh giới đúng 1 lần + nền tảng ×CHUNGDAO.baseMult + thưởng Lực Chiến CHUNGDAO.lcPct.
     // KHÔNG còn cộng riêng BAL.stageGain() rồi cộng thêm % Lực Chiến (tránh cộng trùng) — mọi thứ đi qua plan() một lần.
     const pl = BT.plan(row, [GATE_REALM, GATE_STAGE], [nr, ns], 'chungdao');
     const need = Math.min(row.tu_vi, k.tuNeed);
@@ -229,10 +229,10 @@ function finish(userId, k, win, why = '') {
     Inv.add(u, 'tdc19_de_an', 1, { why: 'chung dao 19' });
     D.run('UPDATE de19_state SET kiep = NULL, passed_at = ?, injured_until = 0, fail_until = 0 WHERE user_id = ?', now(), u); FX.invalidate(u);
     const rep = BT.report(row, Cu.getCultivator(u), pl);          // số liệu THẬT trước/sau (stat21.snapshot) — chỉ số thực tế đã cập nhật ngay
-    let achs = []; try { achs = require('./btstats227').record(u, 'chungdao', [GATE_REALM, GATE_STAGE], [nr, ns], row.world_tier, rep, pl.pct); } catch (e) { console.error('⚠️ v22.7: không ghi được thống kê Chứng Đạo:', e.message); }
+    let achs = []; try { achs = require('./btstats227').record(u, 'chungdao', [GATE_REALM, GATE_STAGE], [nr, ns], row.world_tier, rep, pl.pct); } catch (e) { console.error('⚠️ không ghi được thống kê Chứng Đạo:', e.message); }
     const gained = pl.gainedLc;
     hist(u, 'win', { luc: gained, turns: 12, hp: rep.gain.hp, atk: rep.gain.atk, def: rep.gain.def, spd: rep.gain.spd, lcGain: rep.gain.lc });
-    const emp = require('./emperor226').record(u, k.gid || '');   // v22.6: sổ Đế Giả (idempotent) — trong cùng transaction thắng Đế Kiếp
+    const emp = require('./emperor226').record(u, k.gid || '');   // sổ Đế Giả (idempotent) — trong cùng transaction thắng Đế Kiếp
     return { win: true, emperor: emp, lucGain: gained, report: rep, plan: pl, achs, before: row, after: Cu.getCultivator(u), text: `${BT.successText(rep, { achs })}\n\n👑 **CHỨNG ĐẠO THÀNH ĐẾ!** Bạn vượt qua cả 12 đạo Đế Kiếp, bước lên **${R.realmDisplay(nr, ns, true)}**.` };
   }
   const lose = randUniform(0.10, 0.20); const lost = int(row.tu_vi * lose);

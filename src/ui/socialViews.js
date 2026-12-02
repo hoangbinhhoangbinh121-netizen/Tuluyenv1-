@@ -170,7 +170,7 @@ function buildLeaderboardEmbed() {
   const e = new EmbedBuilder().setTitle(`${E.cup} Thiên Kiêu Bảng`).setColor(0xf1c40f);
   if (!rows.length) return e.setDescription('Chưa có ai bắt đầu tu tiên.');
   e.setDescription(rows.map((r, i) => `**#${i + 1}** <@${r.user_id}>${(() => { const h = require('../game/fx19').hieuOf(r.user_id); return h ? ` 「${h}」` : ''; })()} — ${r.world_tier ? `[${R.worldTierName(r.world_tier)}] ` : ''}${R.realmDisplay(r.realm_index, r.stage_index)} (${r.tu_vi} tu vi)`).join('\n'));
-  try {   // v22.6: Đế Giả Bảng — các vị chứng đạo thành Đế theo thứ tự chư thiên ghi nhận
+  try {   // Đế Giả Bảng — các vị chứng đạo thành Đế theo thứ tự chư thiên ghi nhận
     const EM = require('../game/emperor226'); const ds = EM.rankList(5);
     if (ds.length) e.addFields({ name: `👑 Đế Giả Bảng (${EM.total()} vị)`, value: ds.map((d) => `**#${d.seq}** <@${d.user_id}>${d.hieu ? ` 「${d.hieu}」` : ''}${d.dao ? ` · ${d.dao}` : ''}${d.first ? ' 🥇' : ''}`).join('\n').slice(0, 1000) });
   } catch (_) { /* không chặn bảng xếp hạng */ }

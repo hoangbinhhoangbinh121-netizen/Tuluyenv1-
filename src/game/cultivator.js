@@ -3,7 +3,7 @@ const K = require('../game/constants');
 const T = require('./talent');
 const CPX = require('./cpfx');
 const X17 = require('./fx17');
-const X19 = require('./fx19');   // v19: Đế Đạo + Đế Binh
+const X19 = require('./fx19');   // Đế Đạo + Đế Binh
 const R = require('./realm');
 const D = require('../db');
 const { now, int } = require('../util');
@@ -66,7 +66,7 @@ function enforceHoathanCap(row) {
   return row;
 }
 
-/** v22.4.3: Thần Giới chưa mở → ai đang ở bậc thế giới > mức đang mở thì tự hạ về Tiên Giới (bảo hiểm cho người lọt qua giữa 2 lần khởi động). */
+/** Thần Giới chưa mở → ai đang ở bậc thế giới > mức đang mở thì tự hạ về Tiên Giới (bảo hiểm cho người lọt qua giữa 2 lần khởi động). */
 function enforceWorldCap(row) {
   const mx = R.maxWorldTier();
   if (row.world_tier > mx) {
@@ -87,7 +87,7 @@ function createCultivator(userId) {
   const linhCan = R.rollWeighted(K.LINH_CAN).name;
   const theChat = R.rollWeighted(K.THE_CHAT).name;
   D.run('INSERT INTO cultivators (user_id, linh_can, the_chat) VALUES (?, ?, ?)', userId, linhCan, theChat);
-  // v13.6: hồ sơ Thể Chất / Linh Căn (hành, độ tinh khiết, giai đoạn thức tỉnh) — ngẫu nhiên thật cho nhân vật mới
+  // hồ sơ Thể Chất / Linh Căn (hành, độ tinh khiết, giai đoạn thức tỉnh) — ngẫu nhiên thật cho nhân vật mới
   updateCultivator(userId, { ...T.tcFields(theChat), ...T.lcFields(linhCan) });
   return [linhCan, theChat];
 }
@@ -97,7 +97,7 @@ const parseIntSet = (raw) => new Set(String(raw || '').split(',').map((x) => x.t
 const ownedPhapbaoTiers = (row) => parseIntSet(row.phap_bao_owned);
 const equippedPhapbaoTier = (row) => int(Number(row.phap_bao_equipped || 0)) || 0;
 const effectivePhapBaoBonus = (row) => Number(row.phap_bao_bonus || 0);
-// v13.6: độ hợp công pháp ↔ linh căn nhân lên bonus công pháp (0.92 – 1.12)
+// độ hợp công pháp ↔ linh căn nhân lên bonus công pháp (0.92 – 1.12)
 const effectiveCongPhapBonus = (row) => { const b = Number(row.cong_phap_bonus || 0); return b ? b * T.cpAffinity(row, equippedCongphapTiers(row)) : 0; };
 const ownedCongphapTiers = (row) => parseIntSet(row.cong_phap_owned);
 
@@ -133,13 +133,13 @@ function ngusuyStatMult(row) {
 }
 
 // ---------- chỉ số hiệu dụng ----------
-// v16: hệ số công pháp CỘNG THÊM theo từng chỉ số của 40 công pháp mới (game/cpfx.js) — cộng TRONG cùng ngoặc với cpScale cũ nên mỗi hiệu ứng chỉ tính 1 lần.
+// hệ số công pháp CỘNG THÊM theo từng chỉ số của 40 công pháp mới (game/cpfx.js) — cộng TRONG cùng ngoặc với cpScale cũ nên mỗi hiệu ứng chỉ tính 1 lần.
 const cpScaleFor = (row, stat) =>
-  (1 + effectiveCongPhapBonus(row) * 0.4 + effectivePhapBaoBonus(row) * 0.4 + specialCongphapBonus(row) * 0.4 + CPX.statBonus(row, stat) + X17.stat(row, stat) + X19.statBonus(row, stat)) * ngusuyStatMult(row);   // v17: + trang bị / đan / trận (đã chặn trần ở fx17)
+  (1 + effectiveCongPhapBonus(row) * 0.4 + effectivePhapBaoBonus(row) * 0.4 + specialCongphapBonus(row) * 0.4 + CPX.statBonus(row, stat) + X17.stat(row, stat) + X19.statBonus(row, stat)) * ngusuyStatMult(row);   // + trang bị / đan / trận (đã chặn trần ở fx17)
 const cpScale = (row) => cpScaleFor(row, null);
 /** Hệ số nhân tu vi nhận được từ công pháp: công pháp cũ (bonus) + công pháp mới (fx.tu). Thay cho `1 + effectiveCongPhapBonus` ở mọi nơi tính tu vi. */
-const cpTuMult = (row) => 1 + effectiveCongPhapBonus(row) + CPX.tuBonus(row) + X17.tuBonus(row) + X19.tuBonus(row);   // v17: trận Tụ Linh / Hộ Tông / Ngọc Bội
-// v13.6: Thể Chất + Linh Căn nhân thêm công/thủ/sinh mệnh (đã chặn trần ≤ +15% mỗi loại — xem game/talent.js CAPS)
+const cpTuMult = (row) => 1 + effectiveCongPhapBonus(row) + CPX.tuBonus(row) + X17.tuBonus(row) + X19.tuBonus(row);   // trận Tụ Linh / Hộ Tông / Ngọc Bội
+// Thể Chất + Linh Căn nhân thêm công/thủ/sinh mệnh (đã chặn trần ≤ +15% mỗi loại — xem game/talent.js CAPS)
 const effectiveAtk = (row) => int(row.atk * cpScaleFor(row, 'atk') * T.statMult(row, 'atk')) + int(row.ruong_bonus_atk || 0);
 const effectiveDef = (row) => int(row.def_ * cpScaleFor(row, 'def') * T.statMult(row, 'def')) + int(row.ruong_bonus_def || 0);
 const effectiveSpd = (row) => int(row.spd * cpScaleFor(row, 'spd')) + int(row.ruong_bonus_spd || 0);
@@ -150,7 +150,7 @@ const pvpDebuffPct = (row) => Number(row.cong_phap_pvp_debuff || 0);
 
 function calcLucChien(row) {
   let base = effectiveAtk(row) * 3 + effectiveDef(row) * 2 + effectiveSpd(row) * 1.5 + effectiveMaxHp(row) * 0.5 + row.tu_vi * 0.01;
-  base *= 1 + CPX.lucBonus(row) + X19.lucBonus(row);          // v16.4: công pháp mới cộng % Lực Chiến (đúng 1 lần, tính từ ô trang bị)
+  base *= 1 + CPX.lucBonus(row) + X19.lucBonus(row);          // công pháp mới cộng % Lực Chiến (đúng 1 lần, tính từ ô trang bị)
   base += int(row.ruong_bonus_lucchien || 0);
   return int(base);
 }

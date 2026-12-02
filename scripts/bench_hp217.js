@@ -1,5 +1,5 @@
 'use strict';
-// V21.7 — benchmark "HP thật có giới hạn" (pvp_hp_mode=real) so với chuẩn hoá 100 (norm).
+// benchmark "HP thật có giới hạn" (pvp_hp_mode=real) so với chuẩn hoá 100 (norm).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_bhp217_${Date.now()}.db`);
 const D = require('../src/db'); D.initDb();
 const Cu = require('../src/game/cultivator'); const ST = require('../src/game/settings'); const C21 = require('../src/game/combat21'); const RC = require('../src/game/race21');

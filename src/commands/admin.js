@@ -59,7 +59,7 @@ defineCommand({
 });
 
 defineCommand({
-  name: 'dungluong', description: '[Admin] Xem dung lượng DB / bản sao lưu / ổ đĩa và dọn bản sao lưu thừa', admin: true, prefixOnly: true,   // v21.5: nhường slot cho /chungtoc
+  name: 'dungluong', description: '[Admin] Xem dung lượng DB / bản sao lưu / ổ đĩa và dọn bản sao lưu thừa', admin: true, prefixOnly: true,   // nhường slot cho /chungtoc
   async run(ctx) {
     const G = require('../db/diskguard');
     const before = G.report();
@@ -82,11 +82,11 @@ defineCommand({
 });
 
 defineCommand({
-  name: 'kernel', description: '[Admin] Combat Kernel V22.0: bật/tắt hiệu ứng + kỹ năng tộc cho Boss / Bí Cảnh / Chứng Đạo / Tông Chiến', admin: true, prefixOnly: true,
+  name: 'kernel', description: '[Admin] Combat Kernel: bật/tắt hiệu ứng + kỹ năng tộc cho Boss / Bí Cảnh / Chứng Đạo / Tông Chiến', admin: true, prefixOnly: true,
   options: [{ name: 'he_thong', type: 'string', description: 'boss | bicanh | chungdao | tongchien | all | foe | race | cd_<hệ thống> (bỏ trống = xem)' }, { name: 'gia_tri', type: 'string', description: 'kernel | legacy (với all: on|off · foe: 0–50 · race: on|off)' }],
   async run(ctx) {
     const ST = require('../game/settings'); const KN = require('../game/combatKernel'); const k = String(ctx.args.he_thong || '').trim().toLowerCase(); const v = String(ctx.args.gia_tri || '').trim().toLowerCase();
-    const show = () => [`🧩 **Combat Kernel V22.1** (đổi: \`!kernel <hệ thống> kernel|legacy\`)`, ...KN.SYSTEMS.map((x) => `• ${KN.SYS_NAME[x]} (\`${x}\`): **${KN.mode(x)}**`),
+    const show = () => [`🧩 **Combat Kernel** (đổi: \`!kernel <hệ thống> kernel|legacy\`)`, ...KN.SYSTEMS.map((x) => `• ${KN.SYS_NAME[x]} (\`${x}\`): **${KN.mode(x)}**`),
       `• Cắt khẩn cấp \`all\`: **${ST.get('kernel_all', 'on')}** (off = mọi hệ thống về legacy)`, `• \`foe\` (Thiêu Đốt/độc lên kẻ địch PvE = % một đòn điển hình): **${KN.foePct()}**`, `• \`race\` (kỹ năng tộc tự phát): **${ST.get('kernel_race_auto', 'off')}** (off = người chơi bấm nút Kỹ Năng Tộc)`, `• Hồi chiêu kỹ năng tộc nhân (\`cd_<hệ thống>\`): ${KN.SYSTEMS.map((x) => `${x} ×${KN.cdMult(x)}`).join(' · ')}`].join('\n');
     if (!k) return ctx.send(show());
     if (KN.SYSTEMS.includes(k)) { if (!['kernel', 'legacy'].includes(v)) return ctx.send('❌ Giá trị: `kernel` hoặc `legacy`.'); ST.set(`kernel_${k}`, v); return ctx.send(`✅ ${KN.SYS_NAME[k]} = **${v}** (áp dụng ngay cho lượt đánh kế tiếp; trận đang dở giữ hiệu ứng đã có).`); }
@@ -233,7 +233,7 @@ defineCommand({
 });
 
 defineCommand({
-  name: 'phatcongphap', description: '[Admin] Sự Kiện Đặc Biệt: cấp 1 Công Pháp V16 (mã 1001–1055, mặc định 1039 Càn Khôn Trấn Giới Kinh) cho 1 thành viên', admin: true,
+  name: 'phatcongphap', description: '[Admin] Sự Kiện Đặc Biệt: cấp 1 Công Pháp (mã 1001–1055, mặc định 1039 Càn Khôn Trấn Giới Kinh) cho 1 thành viên', admin: true,
   options: [{ name: 'thanh_vien', type: 'user', required: true, description: 'Thành viên nhận' }, { name: 'ma', type: 'int', description: 'Mã công pháp 1001–1055 (bỏ trống = 1039)' }],
   async run(ctx) {
     const u = ctx.args.thanh_vien; const tier = ctx.args.ma || 1039;
@@ -250,9 +250,9 @@ defineCommand({
   async run(ctx) {
     const { getRecent } = require('../errorlog');
     const list = getRecent();
-    const st = require('../errorlog').getStale();   // v14.5: lượt bấm hết hạn (10062) — không tính là lỗi code
+    const st = require('../errorlog').getStale();   // lượt bấm hết hạn (10062) — không tính là lỗi code
     const staleNote = st.count ? `\n⏱️ Có **${st.count}** lượt bấm bị hết hạn (bot trả lời >3s, lần cuối <t:${Math.trunc(st.last / 1000)}:R>) — do host/mạng chậm hoặc vòng lặp bị chặn; xem console để biết "🐢 Vòng lặp bị chặn".` : '';
-    const nt = require('../errorlog').getNet();   // v21.6: lỗi mạng/DNS tạm thời — không phải lỗi code
+    const nt = require('../errorlog').getNet();   // lỗi mạng/DNS tạm thời — không phải lỗi code
     const dupN = require('../errorlog').getDup(); const dupNote = dupN.count ? `\n🚨 **${dupN.count}** lần "đã có bản bot khác trả lời trước" (40060) — nghi đang chạy 2 bản bot cùng token, gõ \`!phienban\` nhiều lần để kiểm tra.` : '';
     const upNote = dupNote + `\n🕒 Bot chạy liên tục từ <t:${require('../ui/kit').BOOT_AT}:R> (khởi động lại = mọi menu/biểu mẫu cũ báo "không còn").`;
     const netNote = upNote + (nt.count ? `\n🌐 Có **${nt.count}** lần mạng/DNS chập chờn (${nt.lastCode}, lần cuối <t:${Math.trunc(nt.last / 1000)}:R>) — do host/mạng, không phải lỗi game; bot tự thử lại khi gửi tin. Nếu liên tục: kiểm tra mạng của host (VibeHost) hoặc khởi động lại.` : '');
@@ -268,7 +268,7 @@ defineCommand({
 
 module.exports = { makeBackup, listBackups };
 
-// v22.2 — ẩn / xoá một người khỏi bảng xếp hạng + công tắc bật/tắt
+// ẩn / xoá một người khỏi bảng xếp hạng + công tắc bật/tắt
 defineCommand({
   name: 'bxh', description: '[Admin] Ẩn hoặc xoá một người khỏi bảng xếp hạng; bật/tắt tính năng ẩn (an | xoa | hien | ds | bat | tat)', anyAdmin: true, prefixOnly: true,
   options: [{ name: 'hanh_dong', type: 'string', description: 'an | xoa | hien | ds | bat | tat (bỏ trống = hướng dẫn)' }, { name: 'thanh_vien', type: 'user', description: 'Người chơi (@ hoặc ID)' }],
@@ -292,7 +292,7 @@ defineCommand({
   },
 });
 
-// v22.3 — tăng tu vi (Tu Luyện / Bế Quan / Bế Quan Treo) RIÊNG cho 1 người, hoặc cho tất cả
+// tăng tu vi (Tu Luyện / Bế Quan / Bế Quan Treo) RIÊNG cho 1 người, hoặc cho tất cả
 defineCommand({
   name: 'tangexp', description: '[Admin] Tăng tốc tu vi riêng cho 1 người (người khác giữ nguyên) hoặc cho tất cả (dat | xoa | ds | tat | bat | all)', anyAdmin: true, prefixOnly: true,
   options: [{ name: 'a', type: 'string', description: 'dat | xoa | ds | tat | bat | all | @người' }, { name: 'b', type: 'string', description: '@người/ID hoặc hệ số' }, { name: 'c', type: 'string', description: 'hệ số hoặc số phút' }, { name: 'd', type: 'string', description: 'số phút (0 = vĩnh viễn)' }],
@@ -339,7 +339,7 @@ defineCommand({
   },
 });
 
-// v22.7: [Admin] bù chỉ số theo chuẩn cảnh giới — gõ ID (có thể nhiều ID), chỉ NÂNG chỉ số đang thấp hơn chuẩn của cảnh giới + tầng hiện tại.
+// [Admin] bù chỉ số theo chuẩn cảnh giới — gõ ID (có thể nhiều ID), chỉ NÂNG chỉ số đang thấp hơn chuẩn của cảnh giới + tầng hiện tại.
 defineCommand({
   name: 'capchiso', description: '[Admin] Bù chỉ số gốc cho đủ chuẩn cảnh giới: ?capchiso <ID…> [xem] | all [xem] | auto bat|tat', admin: true, prefixOnly: true,
   options: [{ name: 'id', type: 'string', required: true, description: 'ID Discord (nhiều ID cách nhau bằng dấu cách); thêm "xem" để chỉ xem trước' }],
@@ -348,12 +348,12 @@ defineCommand({
     const rawText = ctx.message ? ctx.message.content.split(/\s+/).slice(1).join(' ') : String(ctx.args.id || '');
     const dry = /(^|\s)(xem|preview|thu)(\s|$)/i.test(rawText);
     const AC = require('../game/autocap227');
-    if (/(^|\s)auto(\s|$)/i.test(rawText)) {   // v22.7.2: bật/tắt tự bù khi khởi động
+    if (/(^|\s)auto(\s|$)/i.test(rawText)) {   // bật/tắt tự bù khi khởi động
       const S = require('../game/settings'); const off = /(^|\s)(tat|off)(\s|$)/i.test(rawText); const on = /(^|\s)(bat|on)(\s|$)/i.test(rawText);
       if (off) S.set('autocapchiso', 'off'); else if (on) S.set('autocapchiso', 'on');
       return ctx.send(`⚖️ Tự động bù chỉ số khi khởi động: **${AC.enabled() ? 'BẬT' : 'TẮT'}**. Đổi: \`?capchiso auto bat|tat\`.`);
     }
-    if (/(^|\s)(all|tatca)(\s|$)/i.test(rawText)) {   // v22.7.2: quét toàn bộ người chơi
+    if (/(^|\s)(all|tatca)(\s|$)/i.test(rawText)) {   // quét toàn bộ người chơi
       const r = AC.sweep({ dry, adminId: ctx.user.id });
       if (r.aborted) return ctx.send(r.error);
       return ctx.send(`🛠️ **Bù chỉ số toàn server**${dry ? ' _(chỉ xem trước — chưa ghi)_' : ''}\n${dry ? '🔎' : '✅'} ${r.total} người chơi · ${dry ? 'cần bù' : 'đã bù'}: **${dry ? r.need : r.fixed}**${r.backup ? `\n💾 Sao lưu: \`${r.backup}\`` : ''}\n_Chỉ nâng, không hạ. Chạy lại không cộng trùng._`);

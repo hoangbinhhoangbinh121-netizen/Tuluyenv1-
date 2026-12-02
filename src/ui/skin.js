@@ -60,19 +60,19 @@ function normalizePayload(payload, { edit = false } = {}) {
   } else if (hasEmbeds) {
     p.embeds = p.embeds.map(skinEmbed);
   }
-  require('./validate').check(p, 'send');   // v21.4: chặn lỗi component/embed trước khi lên Discord
+  require('./validate').check(p, 'send');   // chặn lỗi component/embed trước khi lên Discord
   return p;
 }
 
 // ---------------------------------------------------------------- bọc interaction
-const WATCHDOG_MS = 1800;   // v21.6.3: sớm hơn để còn dư biên trước mốc 3 giây của Discord (host chậm)
+const WATCHDOG_MS = 1800;   // sớm hơn để còn dư biên trước mốc 3 giây của Discord (host chậm)
 function wrapInteraction(i) {
   if (!i || i.__skinned) return i;
   i.__skinned = true;
   const acked = () => i.deferred || i.replied;
-  let ackKind = null;   // v21.6.3: 'update' (deferUpdate: sửa chính tin nhắn gốc) | 'reply' (deferReply: tin mới)
+  let ackKind = null;   // 'update' (deferUpdate: sửa chính tin nhắn gốc) | 'reply' (deferReply: tin mới)
   const orig = {};
-  // v21.6: DNS/mạng chập chờn (EAI_AGAIN…) ⇒ thử lại tối đa 2 lần, CHỈ với lỗi chắc chắn chưa gửi được yêu cầu (không sợ trả lời 2 lần) và chỉ khi còn trong hạn 3 giây của Discord.
+  // DNS/mạng chập chờn (EAI_AGAIN…) ⇒ thử lại tối đa 2 lần, CHỈ với lỗi chắc chắn chưa gửi được yêu cầu (không sợ trả lời 2 lần) và chỉ khi còn trong hạn 3 giây của Discord.
   const { isPreSend } = require('../errorlog'); const BACKOFF = [250, 700];
   const retry = (fn) => async (...a) => {
     for (let n = 0; ; n++) {
@@ -93,7 +93,7 @@ function wrapInteraction(i) {
   if (orig.reply) i.reply = async (p) => {
     stop(); await settle(); const q = normalizePayload(p);
     if (i.deferred && !i.replied) {
-      // v21.6.3: đã deferUpdate (nút/menu/modal từ tin nhắn) mà handler muốn reply → gửi tin MỚI, tuyệt đối không ghi đè bảng gốc.
+      // đã deferUpdate (nút/menu/modal từ tin nhắn) mà handler muốn reply → gửi tin MỚI, tuyệt đối không ghi đè bảng gốc.
       if (ackKind === 'update') return orig.followUp(q);
       return orig.editReply(noFlags(normalizePayload(p, { edit: true })));
     }
@@ -116,7 +116,7 @@ function wrapInteraction(i) {
   if (orig.showModal) i.showModal = async (m) => { stop(); return orig.showModal(m); };
 
   // Chậm >1,8s mà chưa phản hồi → ack tự động để Discord không báo 10062 / "ứng dụng không phản hồi".
-  // v21.6.3: trước đây MỌI loại interaction đều bị deferReply (kể cả nút/menu) → sau đó i.update() bị đổi thành editReply lên tin "đang xử lý"
+  // trước đây MỌI loại interaction đều bị deferReply (kể cả nút/menu) → sau đó i.update() bị đổi thành editReply lên tin "đang xử lý"
   // thay vì sửa bảng gốc. Nay: nút/menu/modal-từ-tin-nhắn → deferUpdate; lệnh slash/modal độc lập → deferReply ephemeral.
   {
     const is = (m) => typeof i[m] === 'function' && i[m]();

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.3 — KHẢM & THỨC TỈNH trang bị (chồng lên hệ trang bị V17: cường hoá / tinh luyện / sửa chữa vẫn do gear17 lo, KHÔNG đổi).
+ * KHẢM & THỨC TỈNH trang bị (chồng lên hệ trang bị V17: cường hoá / tinh luyện / sửa chữa vẫn do gear17 lo, KHÔNG đổi).
  *  • Ô khảm: mở bằng Linh Thạch + Kim Loại tinh luyện (tối đa 1 ô với trang bị bậc ≤5, 2 ô với bậc ≥6). Khảm Yêu Hạch (nguyên liệu yêu thú giai đoạn ≤ bậc trang bị): cộng 1 chỉ số cố định theo giai đoạn của hạch.
  *    Khảm đè = mất hạch cũ. Trang bị bị phân giải thì hạch trong ô mất.
  *  • Thức tỉnh (bậc ≥ 6, tinh luyện ≥ 3, tối đa 3 lần): tốn Linh Thạch + Bản Vẽ Hiếm + Kim Loại; tỉ lệ 70% / 50% / 30%, thất bại mất vật liệu nhưng trang bị an toàn. Mỗi lần: chỉ số chính ×(1 + 5%).

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.6 — Rương Tự Chọn Chứng Đạo (vật phẩm chính thức, nằm trong kho qua Inventory Service) + danh sách gói chọn.
+ * Rương Tự Chọn Chứng Đạo (vật phẩm chính thức, nằm trong kho qua Inventory Service) + danh sách gói chọn.
  *  • Mọi vật phẩm trong gói phải là ID CHÍNH THỨC của danh mục (data/items_v19 — nguyên liệu Chứng Đạo/Đế Đạo/Công Pháp); game/chest226.js kiểm tra lại khi khởi động.
  *  • Số lượng cố ý NHỎ: chỉ hỗ trợ, không thay thế việc đi Bí Cảnh Tiên Giới (điều kiện Chứng Đạo: 100 Đế Đạo Bản Nguyên · 10 Tiên Tôn Đạo Quả · 5 Bất Hủ Đế Cốt · 1 Chứng Nhận).
  */

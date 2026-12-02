@@ -18,7 +18,7 @@ function buildTiengioiEmbed(row) {
   return e.setFooter({ text: 'Đủ mọi điều kiện thì bấm Phi Thăng hoặc dùng /phithang. Muốn Phi Thăng âm thầm: nút 🤫 hoặc ?phithangamtham.' });
 }
 function buildAscensionStatusEmbed(row) {
-  if (row.world_tier >= R.maxWorldTier()) return new EmbedBuilder().setTitle(`${E.phithang} Thần Giới — chưa mở`).setColor(0x7f8c8d).setDescription(R.THAN_GIOI_MSG);   // v22.4.3
+  if (row.world_tier >= R.maxWorldTier()) return new EmbedBuilder().setTitle(`${E.phithang} Thần Giới — chưa mở`).setColor(0x7f8c8d).setDescription(R.THAN_GIOI_MSG);
   if (row.world_tier >= 1) return buildTiengioiEmbed(row);
   const gateOk = A.isAtAscensionGate(row);
   const lc = Cu.calcLucChien(row); const lcol = R.lenhCol(row.world_tier); const pcol = R.phuCol(row.world_tier);
@@ -65,7 +65,7 @@ function phiThangGroupView(userId) {
   v.button({ key: 'dk', label: 'Điều Kiện', emoji: E.dieukien, style: 'grey' }, (i) => i.reply({ embeds: [buildAscensionStatusEmbed(Cu.getCultivator(userId))], flags: EPHEMERAL }));
   v.button({ key: 'pt', label: 'Phi Thăng', emoji: E.phithang, style: 'blurple' }, async (i) => {
     const res = A.doPhithangEx(userId, i.guildId || 0);
-    if (require('./ascendFx').isTienGioi(res)) return require('./ascendFx').playForButton(i, res, { quiet: A.isQuiet(userId) });   // v17.2: hiệu ứng phi thăng Tiên Giới
+    if (require('./ascendFx').isTienGioi(res)) return require('./ascendFx').playForButton(i, res, { quiet: A.isQuiet(userId) });   // hiệu ứng phi thăng Tiên Giới
     return eph(i, res.text);
   });
   v.button({ key: 'tk', label: 'Vượt Thiên Kiếp', emoji: E.thienkiep, style: 'red' }, (i) => i.reply({ content: `${E.thienkiep} Chọn Thiên Kiếp muốn vượt:`, components: chooserView(userId, 'thienkiep').components(), flags: EPHEMERAL }));

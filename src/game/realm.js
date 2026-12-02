@@ -5,7 +5,7 @@ const { realmEmoji } = require('./emoji');
 
 const realmSpeedMult = (realmIdx) => {
   if (Object.prototype.hasOwnProperty.call(K.REALM_SPEED_MULT, realmIdx)) return K.REALM_SPEED_MULT[realmIdx];
-  // v18.0: tới Đại La Kim Tiên (13) giữ nguyên ×1,35/bậc như v17; sau đó chậm hơn (K.HIGH_REALM_SPEED_STEP) để 29 cảnh giới không lạm phát linh thạch/tu vi.
+  // tới Đại La Kim Tiên (13) giữ nguyên ×1,35/bậc như v17; sau đó chậm hơn (K.HIGH_REALM_SPEED_STEP) để 29 cảnh giới không lạm phát linh thạch/tu vi.
   const lowTop = Math.min(realmIdx, K.DAILA_REALM_IDX);
   const atDaila = K.REALM_SPEED_MULT[K._REALM_SPEED_MAX_KNOWN] * (K._REALM_SPEED_EXTRAPOLATE_STEP ** (lowTop - K._REALM_SPEED_MAX_KNOWN));
   return realmIdx <= K.DAILA_REALM_IDX ? atDaila : atDaila * (K.HIGH_REALM_SPEED_STEP ** (realmIdx - K.DAILA_REALM_IDX));
@@ -31,7 +31,7 @@ function tuViRequiredBase(realmIdx, stageIdx, worldTier = 0) {
     const worldScale = 50 ** extraTier;
     return int(base * K.REALM_STAGE_EXP_REDUCTION_MULT * worldScale);
   }
-  // v18.0: tới Đại La Kim Tiên giữ ×3/bậc như v17; các đại cảnh giới sau đó tăng ×K.HIGH_REALM_GROWTH/bậc (xem constants.js). Chặn trần để không tràn số.
+  // tới Đại La Kim Tiên giữ ×3/bậc như v17; các đại cảnh giới sau đó tăng ×K.HIGH_REALM_GROWTH/bậc (xem constants.js). Chặn trần để không tràn số.
   const base = realmIdx <= K.DAILA_REALM_IDX ? 100 * (3 ** realmIdx) : 100 * (3 ** K.DAILA_REALM_IDX) * (K.HIGH_REALM_GROWTH ** (realmIdx - K.DAILA_REALM_IDX));
   const worldScale = 50 ** worldTier;
   return Math.min(K.TU_VI_REQUIRED_CAP, int(base * (1 + stageIdx * 0.4) * worldScale));
@@ -44,13 +44,13 @@ function tuViRequiredBase(realmIdx, stageIdx, worldTier = 0) {
 /** Mốc cũ (trước v14.0, chưa áp hệ số ĐẠI/TIỂU cảnh giới) — chỉ dùng để tính mốc Lực Chiến Thiên Kiếp cho khỏi lệch. */
 const tuViRequiredLegacy = (realmIdx, stageIdx, worldTier = 0) => int(tuViRequiredBase(realmIdx, stageIdx, worldTier) * K.EXP_REQUIRED_MULT);
 const isMajorGate = (realmIdx, stageIdx) => stageIdx >= K.totalStageCount(realmIdx) - 1;      // tầng cuối của cảnh giới = cửa ải sang ĐẠI cảnh giới kế
-/** v17.1: đột phá TRÊN Độ Kiếp Viên Mãn (cửa ải Độ Kiếp Viên Mãn → Chân Tiên và mọi tiểu cảnh giới của Chân Tiên … Siêu Thoát) cần tu vi x K.TIEN_EXP_MULT (7). v18.2: từ Chuẩn Tiên Vương (idx ≥ 14) nhân thêm K.HIGH_TIEN_EXP_MULT (5) → tổng x35. */
+/** đột phá TRÊN Độ Kiếp Viên Mãn (cửa ải Độ Kiếp Viên Mãn → Chân Tiên và mọi tiểu cảnh giới của Chân Tiên … Siêu Thoát) cần tu vi x K.TIEN_EXP_MULT (7). v18.2: từ Chuẩn Tiên Vương (idx ≥ 14) nhân thêm K.HIGH_TIEN_EXP_MULT (5) → tổng x35. */
 const tienExpMult = (realmIdx, stageIdx) => {
   if (!(realmIdx > K.DOKIEP_REALM_IDX || (realmIdx === K.DOKIEP_REALM_IDX && stageIdx >= K.DOKIEP_VIENMAN_STAGE))) return 1;
-  const extra = realmIdx >= K.HIGH_TIEN_START_IDX ? K.TIEN_HIGH_EXTRA_MULT : (realmIdx >= K.TIEN_START_IDX ? K.TIEN_MID_EXTRA_MULT : 1);   // v19.5: Chân Tiên→Đại La ×3, Tiên cao ×4 (nhân chồng)
-  return K.TIEN_EXP_MULT * (realmIdx >= K.HIGH_TIEN_START_IDX ? K.HIGH_TIEN_EXP_MULT : 1) * extra;   // v18.2: Tiên cao (từ Chuẩn Tiên Vương) thêm x5 nhân chồng
+  const extra = realmIdx >= K.HIGH_TIEN_START_IDX ? K.TIEN_HIGH_EXTRA_MULT : (realmIdx >= K.TIEN_START_IDX ? K.TIEN_MID_EXTRA_MULT : 1);   // Chân Tiên→Đại La ×3, Tiên cao ×4 (nhân chồng)
+  return K.TIEN_EXP_MULT * (realmIdx >= K.HIGH_TIEN_START_IDX ? K.HIGH_TIEN_EXP_MULT : 1) * extra;   // Tiên cao (từ Chuẩn Tiên Vương) thêm x5 nhân chồng
 };
-/** v19.5: trần mềm. Mốc ≤ SOFT_START giữ nguyên; trên đó tăng dần nhưng TIỆM CẬN K.TU_VI_REQUIRED_CAP (9e15, sát giới hạn số nguyên an toàn của JS) → các cảnh giới đỉnh vẫn LUÔN tăng dần, không bị phẳng bằng nhau dù đã nhân ×4. */
+/** trần mềm. Mốc ≤ SOFT_START giữ nguyên; trên đó tăng dần nhưng TIỆM CẬN K.TU_VI_REQUIRED_CAP (9e15, sát giới hạn số nguyên an toàn của JS) → các cảnh giới đỉnh vẫn LUÔN tăng dần, không bị phẳng bằng nhau dù đã nhân ×4. */
 const SOFT_START = 6e15;
 function softCap(x) {
   const cap = K.TU_VI_REQUIRED_CAP;
@@ -59,7 +59,7 @@ function softCap(x) {
   return Math.min(cap, SOFT_START + int(room * (1 - Math.exp(-(x - SOFT_START) / room))));
 }
 const tuViRequired = (realmIdx, stageIdx, worldTier = 0) => softCap(int(tuViRequiredBase(realmIdx, stageIdx, worldTier) * K.EXP_REQUIRED_MULT * (isMajorGate(realmIdx, stageIdx) ? K.EXP_GATE_MAJOR_MULT : K.EXP_GATE_MINOR_MULT) * tienExpMult(realmIdx, stageIdx)));
-/** v22.4: yêu cầu tu vi đột phá THEO NGƯỜI (admin chia riêng cho 1 người: `!tangexp yeucau`). Không đặt gì = đúng bằng tuViRequired. */
+/** yêu cầu tu vi đột phá THEO NGƯỜI (admin chia riêng cho 1 người: `!tangexp yeucau`). Không đặt gì = đúng bằng tuViRequired. */
 function tuViRequiredFor(row, realmIdx = row.realm_index, stageIdx = row.stage_index, worldTier = row.world_tier) {
   const base = tuViRequired(realmIdx, stageIdx, worldTier);
   const d = row && row.user_id ? require('./playerBoost').needDiv(row.user_id) : 1;
@@ -81,7 +81,7 @@ const getMult = (table, name) => {
 };
 
 // ---- Thế giới ----
-/** v22.4.3: Thần Giới CHƯA xây xong → mặc định đóng. Bậc thế giới tối đa đang mở = Tiên Giới (2). Admin mở lại: bot_settings `thangioi` = on. */
+/** Thần Giới CHƯA xây xong → mặc định đóng. Bậc thế giới tối đa đang mở = Tiên Giới (2). Admin mở lại: bot_settings `thangioi` = on. */
 const OPEN_WORLD_TIER = 2;
 const thanGioiOpen = () => { try { return String(require('./settings').get('thangioi', 'off')) === 'on'; } catch (_) { return false; } };
 const maxWorldTier = () => (thanGioiOpen() ? K.WORLD_TIERS.length - 1 : OPEN_WORLD_TIER);

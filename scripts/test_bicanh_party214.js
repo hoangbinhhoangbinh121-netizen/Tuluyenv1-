@@ -1,5 +1,5 @@
 'use strict';
-// V21.4 — Bí Cảnh: LẬP ĐỘI qua nút thật (menu → Tổ Đội → Tham Gia → Bắt Đầu). Bắt lỗi "không lập được đội":
+// Bí Cảnh: LẬP ĐỘI qua nút thật (menu → Tổ Đội → Tham Gia → Bắt Đầu). Bắt lỗi "không lập được đội":
 // phòng chờ có 2 nút trùng custom_id → Discord từ chối cả tin nhắn. Mọi payload đều qua bộ kiểm tra Discord (ui/validate.js).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_bcparty_${Date.now()}.db`);
 process.env.TG_STRICT_UI = '1';

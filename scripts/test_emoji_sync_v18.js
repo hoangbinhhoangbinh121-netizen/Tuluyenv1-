@@ -1,5 +1,5 @@
 'use strict';
-// V18 — đồng bộ emoji với Discord GIẢ: tg7_canhgioi_14 (vương miện Tiên Đế cũ) ĐÃ có sẵn trên Discord → cảnh giới 14 mới phải lên dưới tên *_v18,
+// đồng bộ emoji với Discord GIẢ: tg7_canhgioi_14 (vương miện Tiên Đế cũ) ĐÃ có sẵn trên Discord → cảnh giới 14 mới phải lên dưới tên *_v18,
 // Tiên Đế (19) tải lên bản vương miện cũ, emoji đã có (0–13) không bị tải lại; chạy lần 2 không tải thêm gì.
 const http = require('node:http'); const assert = require('node:assert'); const os = require('node:os'); const path = require('node:path');
 const posted = []; let id = 1000; const existing = [{ id: '111', name: 'tg7_canhgioi_14' }, { id: '112', name: 'tg7_canhgioi_13' }];

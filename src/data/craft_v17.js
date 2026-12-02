@@ -342,7 +342,7 @@ const SOURCE_NOTES = {
 };
 const CAP_DAY_GLOBAL = { 5: 6, 6: 3, 7: 1 };      // tối đa số vật phẩm phẩm cấp 5/6/7 nhận từ BẤT KỲ nguồn rơi trong 1 ngày (chặn cày vô hạn)
 
-// V20.0 — mở rộng 10 giai đoạn sản xuất (công thức, Linh Chủng, khai thác, bảng rơi, thành tựu) — chỉ THÊM, không đổi dữ liệu cũ
+// mở rộng 10 giai đoạn sản xuất (công thức, Linh Chủng, khai thác, bảng rơi, thành tựu) — chỉ THÊM, không đổi dữ liệu cũ
 const X20 = require('./craft_v20').install({ R, RECIPES, RBY, PILLS, TRANS, GEAR, SEEDS, FIELD, DROPS, NPC_SHOP, ACH, SOURCE_NOTES });
 
 module.exports = {

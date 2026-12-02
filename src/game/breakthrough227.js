@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v22.7 — TĂNG TRƯỞNG KHI ĐỘT PHÁ (nguồn DUY NHẤT tính chỉ số cộng khi đột phá).
+ * TĂNG TRƯỞNG KHI ĐỘT PHÁ (nguồn DUY NHẤT tính chỉ số cộng khi đột phá).
  *
  *   plan(row, from, to, kind) → gain { hp, atk, def, spd } (chỉ số GỐC cộng vào cultivators) + parts + gainedLc …
  *   • TIỂU cảnh giới  : minor  = max(sàn tuyệt đối, tieuPct × chỉ số gốc hiện có) × thể chất × thế giới
@@ -115,7 +115,7 @@ function buildReference() {
   for (;;) {
     const nxt = R.nextStage(r, st); if (!nxt) break;
     row.world_tier = wtOfRealm(r);
-    // v22.7.1: cửa ải Chuẩn Tiên Đế Viên Mãn → Tiên Đế BẮT BUỘC đi qua Chứng Đạo (dotpha.js chặn đột phá thường) → chuẩn phải dùng thưởng Chứng Đạo.
+    // cửa ải Chuẩn Tiên Đế Viên Mãn → Tiên Đế BẮT BUỘC đi qua Chứng Đạo (dotpha.js chặn đột phá thường) → chuẩn phải dùng thưởng Chứng Đạo.
     const CD = require('./chungdao19'); const isGate = r === CD.GATE_REALM && st === CD.GATE_STAGE;
     const pl = plan(row, [r, st], nxt, isGate ? 'chungdao' : 'dotpha', { L: lcOf() });
     row.hp += pl.total.hp; row.atk += pl.total.atk; row.def_ += pl.total.def; row.spd += pl.total.spd;
@@ -172,6 +172,7 @@ function successText(rep, opts = {}) {
   const row = (ic, nm, k) => `${ic} ${nm}: **${sg(rep.gain[k])}** (${fmtNum(rep.before[k])} → ${fmtNum(rep.after[k])})`;
   L.push(row('❤️', 'HP', 'hp'), row('⚔️', 'ATK', 'atk'), row('🛡️', 'DEF', 'def'), row('⚡', 'SPD', 'spd'), row('🔥', 'Lực Chiến', 'lc'));
   if (opts.flatLc) L.push(`   ↳ trong đó **+${fmtNum(opts.flatLc)}** là thưởng cộng thẳng khi chạm Độ Kiếp.`);
+  if (pl && pl.capped) L.push(`⚠️ Chỉ số gốc đã chạm **trần an toàn (${fmtNum(G.STAT_CAP)})** nên phần tăng bị cắt bớt.`);
   if (pl && pl.major) {
     const p = pl.parts; const h = (k) => fmtNum(p[k].hp);
     L.push('', `👑 Hệ số **${pl.groupNew.name}** · thưởng Lực Chiến **+${Math.round(pl.pct * 100)}%** (HP gồm: tầng +${h('minor')} · nền tảng đại cảnh giới +${h('base')} · thưởng Lực Chiến +${h('lc')}).`);

@@ -1,5 +1,5 @@
 'use strict';
-// V22.0/22.1 — benchmark Combat Kernel: legacy vs kernel, theo tộc (+ Tông Chiến từ v22.1). Người chơi mô phỏng BẤM kỹ năng tộc ngay khi hồi xong (kernel_race_auto=on) = cận trên. Số liệu hiệu ứng/kỹ năng tộc là ĐỀ XUẤT chờ duyệt.
+// benchmark Combat Kernel: legacy vs kernel, theo tộc (+ Tông Chiến từ v22.1). Người chơi mô phỏng BẤM kỹ năng tộc ngay khi hồi xong (kernel_race_auto=on) = cận trên. Số liệu hiệu ứng/kỹ năng tộc là ĐỀ XUẤT chờ duyệt.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_bk22_${Date.now()}.db`); process.env.BOSS_ACTION_COOLDOWN = '0';
 const D = require('../src/db'); D.initDb();
 const Cu = require('../src/game/cultivator'); const ST = require('../src/game/settings'); const RC = require('../src/game/race21'); const Inv = require('../src/game/invsvc');

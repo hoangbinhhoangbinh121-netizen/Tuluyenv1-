@@ -1,5 +1,5 @@
 'use strict';
-// V17 — kinh tế & đồng bộ: danh mục, công thức không lời vô hạn, rơi có trần, Linh Điền lỗ ở giá NPC, nghề chế đúng 1 lần, kho/khoá/NPC, đan, trang bị, trận pháp, trần hiệu ứng.
+// kinh tế & đồng bộ: danh mục, công thức không lời vô hạn, rơi có trần, Linh Điền lỗ ở giá NPC, nghề chế đúng 1 lần, kho/khoá/NPC, đan, trang bị, trận pháp, trần hiệu ứng.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_eco_${Date.now()}.db`);
 const assert = require('node:assert'); const D = require('../src/db'); D.initDb();
 const Cu = require('../src/game/cultivator'); const Inv = require('../src/game/invsvc'); const Cat = require('../src/game/catalog17'); const X = require('../src/game/craft17');

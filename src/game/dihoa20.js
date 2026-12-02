@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — DỊ HỎA của Đan Sư (10 ngọn theo 10 giai đoạn). Thu phục bằng Hỏa Chủng (vật phẩm hiếm, không bán/giao dịch).
+ * DỊ HỎA của Đan Sư (10 ngọn theo 10 giai đoạn). Thu phục bằng Hỏa Chủng (vật phẩm hiếm, không bán/giao dịch).
  * Mỗi lần chế đan thành công/thất bại cho Dị Hỏa đang dùng EXP; lên cấp tăng tỉ lệ thành công + giảm thời gian; cấp 3/6/9 mở kĩ năng; cấp 10 có thể Tiến Hoá (tốn Linh Thạch, tối đa 3 lần).
  * Dị Hỏa chỉ phụ trợ chế ĐAN có giai đoạn ≤ giai đoạn của ngọn lửa. Đan Hỏa Tinh (tdc_dan_hoa_tinh) vẫn chỉ là nguyên liệu xúc tác — không đổi.
  */
@@ -56,7 +56,7 @@ function setActive(user, n) {
   });
 }
 /** Cộng EXP cho ngọn đang dùng (gọi khi nhận đan). Trả thông điệp nếu lên cấp. */
-function addExp(user, amount, fire = null) {   // v21.6.4: tham số fire (hàng v20_dihoa) để admin cộng cho từng ngọn; mặc định = ngọn đang dùng
+function addExp(user, amount, fire = null) {   // tham số fire (hàng v20_dihoa) để admin cộng cho từng ngọn; mặc định = ngọn đang dùng
   const f = fire || active(user); if (!f || amount <= 0) return '';
   let { lv, exp } = f; exp += Math.round(amount); let up = 0;
   while (lv < V.FIRE_MAXLV && exp >= V.fireExpNeed(lv)) { exp -= V.fireExpNeed(lv); lv += 1; up += 1; }

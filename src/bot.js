@@ -23,7 +23,7 @@ require('./commands/nghe');
 require('./commands/quantri');
 require('./commands/pets');
 require('./commands/kho');
-require('./commands/gifcode226');   // v22.6: GIFCODE (/nhapgifcode + lệnh quản trị/tiền tố) + Rương Chứng Đạo
+require('./commands/gifcode226');   // GIFCODE (/nhapgifcode + lệnh quản trị/tiền tố) + Rương Chứng Đạo
 require('./ui/chest226Views');
 require('./commands/chiendau');
 require('./commands/phithang');
@@ -33,8 +33,8 @@ require('./commands/pvp');
 require('./commands/sectwar');
 require('./commands/daiphu');
 require('./commands/guide');
-require('./commands/shop21');   // v21.0: Cửa Hàng Nguyên Bảo + Nạp
-require('./commands/tiengioi19');   // v19.0: Bí Cảnh Tiên Giới · Chứng Đạo · Bản Mệnh · Sự kiện thế giới
+require('./commands/shop21');   // Cửa Hàng Nguyên Bảo + Nạp
+require('./commands/tiengioi19');   // Bí Cảnh Tiên Giới · Chứng Đạo · Bản Mệnh · Sự kiện thế giới
 const { startBackground } = require('./background');
 
 const TOKEN = process.env.DISCORD_TOKEN;
@@ -86,22 +86,22 @@ function buildClient({ content: withContent, members: USE_MEMBERS }) {
   if (USE_MEMBERS) intents.push(GatewayIntentBits.GuildMembers);
   const client = new Client({ intents, partials: [Partials.Channel] });
 
-  client.on(Events.Error, (e) => require('./errorlog').logError('discord.js client', e));            // v21.6: không để lỗi mạng của gateway làm sập tiến trình
+  client.on(Events.Error, (e) => require('./errorlog').logError('discord.js client', e));            // không để lỗi mạng của gateway làm sập tiến trình
   client.on(Events.ShardError, (e) => require('./errorlog').logError('gateway shard', e));
   client.once(Events.ClientReady, async (c) => {
     console.log(`🤖 Đăng nhập: ${c.user.tag} (bản #${require('./instance').ID}) — nếu thấy tên bot này đăng nhập ở NƠI KHÁC với cùng token thì sẽ trả lời trùng/xen kẽ.`);
     await applyEmojiFallbacks(c);
     continuePixelSyncInBackground();
     installErrorReporter(c);
-    try { const n = await require('./game/pvp').recoverStale(c); const rv = require('./game/pvp').recoverStale.last || {}; if (n) console.log(`⚔️ PvP: huỷ ${n} trận đang dở do khởi động lại (không ai mất gì).`); if (rv.resumed) console.log(`⚔️ PvP: khôi phục ${rv.resumed} trận đang dở.`); } catch (e) { console.warn('⚠️ PvP recoverStale:', e.message); }   // v21.3
-    try { const B19 = require('./game/bicanh19'); B19.sweepLobbies(); B19.sweepStale(); setInterval(() => { try { B19.sweepLobbies(); B19.sweepStale(); } catch (e) { console.warn('⚠️ bc19 sweep:', e.message); } }, 5 * 60 * 1000).unref(); } catch (e) { console.warn('⚠️ bc19 sweep init:', e.message); }   // v21.4: dọn phòng chờ/lần vào treo → không ai bị kẹt
+    try { const n = await require('./game/pvp').recoverStale(c); const rv = require('./game/pvp').recoverStale.last || {}; if (n) console.log(`⚔️ PvP: huỷ ${n} trận đang dở do khởi động lại (không ai mất gì).`); if (rv.resumed) console.log(`⚔️ PvP: khôi phục ${rv.resumed} trận đang dở.`); } catch (e) { console.warn('⚠️ PvP recoverStale:', e.message); }
+    try { const B19 = require('./game/bicanh19'); B19.sweepLobbies(); B19.sweepStale(); setInterval(() => { try { B19.sweepLobbies(); B19.sweepStale(); } catch (e) { console.warn('⚠️ bc19 sweep:', e.message); } }, 5 * 60 * 1000).unref(); } catch (e) { console.warn('⚠️ bc19 sweep init:', e.message); }   // dọn phòng chờ/lần vào treo → không ai bị kẹt
     try { if (require('./game/maintenance').isOn()) { c.user.setPresence({ status: 'dnd', activities: [{ name: '🛠️ Đang bảo trì' }] }); console.log('🛠️ Bot đang ở chế độ BẢO TRÌ (admin gõ /baotri để tắt).'); } } catch (_) { /* bỏ qua */ }
     await detectOwner(c);
-    try {   // v22.6: mã hệ thống (DEDAO2026, THIENAN2026 — mỗi mã tạo ĐÚNG 1 lần) · kiểm tra gói Rương Chứng Đạo · bù thông báo Đế Giả còn treo (không gửi lại cái đã gửi)
+    try {   // mã hệ thống (DEDAO2026, THIENAN2026 — mỗi mã tạo ĐÚNG 1 lần) · kiểm tra gói Rương Chứng Đạo · bù thông báo Đế Giả còn treo (không gửi lại cái đã gửi)
       const bad = require('./game/chest226').validatePacks(); if (bad.length) console.error('❌ Rương Chứng Đạo: gói lỗi —', bad.join(' | '));
       else require('./game/gifcode').ensureSystemCodes();
       const pend = await require('./game/emperor226').announcePending(c); if (pend.length) console.log(`🌌 Đế Giả: xử lý ${pend.length} thông báo còn treo.`);
-    } catch (e) { console.error('⚠️ v22.6 khởi động:', e.message); }
+    } catch (e) { console.error('⚠️ khởi động Gifcode/Đế Giả:', e.message); }
     try { await registerSlash(c); } catch (e) { console.error('❌ Đăng ký slash lỗi:', e.message, '— kiểm tra bot đã được mời với quyền "applications.commands" (và GUILD_ID nếu có đặt).'); }
     startBackground(client);
   });
@@ -113,12 +113,12 @@ function buildClient({ content: withContent, members: USE_MEMBERS }) {
   });
   client.on(Events.InteractionCreate, async (i) => {
     try {
-      // v14.5: đo độ trễ nhận lượt bấm (Discord cho đúng 3 giây). Trễ nhiều = host/mạng chậm hoặc vòng lặp bị chặn.
+      // đo độ trễ nhận lượt bấm (Discord cho đúng 3 giây). Trễ nhiều = host/mạng chậm hoặc vòng lặp bị chặn.
       { const age = Date.now() - i.createdTimestamp; if (age > 2000) console.warn(`⏱️ Nhận lượt bấm trễ ${age}ms (${i.isChatInputCommand() ? '/' + i.commandName : i.customId || i.type}) — host/mạng chậm hoặc bot đang bận.`); }
-      wrapInteraction(i);   // v7: phản hồi luôn đi qua lớp đồng bộ giao diện + chống lỗi "đã trả lời"
+      wrapInteraction(i);   // phản hồi luôn đi qua lớp đồng bộ giao diện + chống lỗi "đã trả lời"
       if (i.isChatInputCommand()) await F.handleSlash(i);
       else if ((i.isModalSubmit() || i.isMessageComponent()) && require('./game/maintenance').isOn()) {
-        // v14.2: bảo trì toàn bot — nút bấm / menu / modal cũ cũng bị chặn
+        // bảo trì toàn bot — nút bấm / menu / modal cũ cũng bị chặn
         const M = require('./game/maintenance');
         try { await i.reply({ embeds: [M.notice()], flags: MessageFlags.Ephemeral }); } catch (_) { try { await i.followUp({ embeds: [M.notice()], flags: MessageFlags.Ephemeral }); } catch (_2) { /* hết hạn */ } }
       }
@@ -138,7 +138,7 @@ function buildClient({ content: withContent, members: USE_MEMBERS }) {
   if (withContent) client.on(Events.MessageCreate, async (m) => {
     try {
       if (await require('./commands/hiddenAdmin').handleHiddenAdmin(m)) return;
-      // v21.2: `.od <vật phẩm>` luôn dùng được với tiền tố "." dù COMMAND_PREFIX chỉ đặt "!" hoặc "?" (chỉ lệnh od, không mở tiền tố "." cho lệnh khác)
+      // `.od <vật phẩm>` luôn dùng được với tiền tố "." dù COMMAND_PREFIX chỉ đặt "!" hoặc "?" (chỉ lệnh od, không mở tiền tố "." cho lệnh khác)
       if (/^\.od(\s|$)/i.test(m.content || '')) { await F.handlePrefix(m, ['.']); return; }
       await F.handlePrefix(m, PREFIXES);
     } catch (e) { require('./errorlog').logError('messageCreate', e); }
@@ -155,25 +155,26 @@ async function main() {
   if (/\s|^["']|["']$/.test(TOKEN)) console.warn('⚠️ DISCORD_TOKEN có dấu cách/dấu nháy thừa — hãy xoá đi nếu bot không đăng nhập được.');
   const driver = D.initDb();
   console.log(`🗄️ SQLite: ${D.DB_PATH} (driver: ${driver})`);
-  // v18.0: PHẢI chạy đầu tiên (trước mọi thao tác đọc nhân vật): chuyển Tiên Đế cũ (cảnh giới 14) → Tiên Đế mới (cảnh giới 19, Viên Mãn). Có sao lưu + chống chạy lặp.
+  // PHẢI chạy đầu tiên (trước mọi thao tác đọc nhân vật): chuyển Tiên Đế cũ (cảnh giới 14) → Tiên Đế mới (cảnh giới 19, Viên Mãn). Có sao lưu + chống chạy lặp.
   try {
     const m = require('./game/migrateV18').run();
     if (m.aborted) { console.error(m.error); console.error('⛔ Dừng khởi động để bảo vệ dữ liệu: hãy kiểm tra dung lượng ổ đĩa/quyền ghi thư mục db_backups rồi chạy lại.'); process.exit(1); }
-    console.log(m.skipped ? '🌌 Cảnh giới v18: đã migrate trước đó.' : `🌌 Cảnh giới v18: chuyển ${m.moved} người Tiên Đế cũ → Tiên Đế (Viên Mãn)${m.assumed ? ' [dữ liệu đã ở dạng mới]' : ''}. Sao lưu: ${m.backup || '—'}`);
-  } catch (e) { console.error('🚨 migrate cảnh giới v18 lỗi — dừng để bảo vệ dữ liệu:', e); process.exit(1); }
-  try { const m = require('./game/talentOps').migrateAll(); console.log(`🧬 Thể Chất/Linh Căn v13.9: ${m.total} nhân vật, đã đồng bộ hồ sơ cho ${m.written} người.`); } catch (e) { console.error('⚠️ migrate Thể Chất/Linh Căn:', e); }
-  try { const m = require('./game/talentOps').seedResonances(); console.log(m.skipped ? '🧬 Cộng Hưởng v22.5: đã ghi nhớ trước đó.' : `🧬 Cộng Hưởng v22.5: ghi nhớ ${m.n} cộng hưởng đang hoạt động (không thông báo lại).`); } catch (e) { console.error('⚠️ seed cộng hưởng v22.5:', e); }
-  try { const n = require('./game/pets').migrateAll(); console.log(`🐾 Linh Thú v14.0: đã chuyển đổi ${n} Linh Thú kiểu cũ sang hệ thống mới.`); } catch (e) { console.error('⚠️ migrate Linh Thú:', e.message); }
-  try { const m = require('./game/migrateV16').run(); console.log(m.skipped ? '📜 Công Pháp v16: đã migrate trước đó.' : `📜 Công Pháp v16: chuẩn hoá ${m.fixed}/${m.players} người có công pháp (bỏ ô lỗi: ${m.cleaned}). Sao lưu: ${m.backup || 'KHÔNG sao lưu được — xem log'}`); } catch (e) { console.error('⚠️ migrate Công Pháp v16:', e.message); }
-  try { const m = require('./game/migrateV17').run(); console.log(m.skipped ? '🏮 Bách Nghề v17: đã migrate trước đó.' : `🏮 Bách Nghề v17: ${m.players} người chơi, dữ liệu V16 nguyên vẹn (${m.ok ? 'đối chiếu KHỚP' : 'LỆCH — xem log'}). Sao lưu: ${m.backup || 'KHÔNG sao lưu được — xem log'}`); } catch (e) { console.error('⚠️ migrate v17:', e.message); }
-  try { const m = require('./game/migrateV20').run(); console.log(m.skipped ? '🏮 Đại Hoàn Thiện Nghề Nghiệp v20: đã migrate trước đó.' : m.aborted ? m.error : `🏮 Đại Hoàn Thiện Nghề Nghiệp v20: thêm ${m.tables.length} bảng mới, ${m.players} người chơi giữ nguyên (sao lưu ${m.backup}).`); } catch (e) { console.error('⚠️ migrate v20 (bot vẫn chạy — V20 chỉ thêm bảng):', e.message); }
-  try { const m = require('./game/thanGioi').run(); if (m.aborted) console.error(m.error); else if (m.moved) console.log(`🚧 Thần Giới chưa mở: đã hạ ${m.moved} người từ Thần Giới xuống Tiên Giới (sao lưu ${m.backup}).`); } catch (e) { console.error('⚠️ hạ Thần Giới v22.4.3:', e.message); }
-  try { const m = require('./game/autocap227').run(); if (m.aborted) console.error(m.error); else if (!m.skipped) console.log(`⚖️ Tự bù chỉ số v22.7.2: đã nâng ${m.fixed}/${m.total} người chơi lên đúng chuẩn cảnh giới (chỉ nâng, không hạ). Sao lưu: ${m.backup || '—'}`); } catch (e) { console.error('⚠️ tự bù chỉ số v22.7.2 (bot vẫn chạy):', e.message); }
-  try { require('./game/admin17').applyEco(); } catch (e) { console.error('⚠️ áp hệ số kinh tế /quantri:', e.message); }   // v17.2: nạp hệ số EXP admin đã chỉnh
+    console.log(m.skipped ? '🌌 Cảnh giới: đã migrate trước đó.' : `🌌 Cảnh giới: chuyển ${m.moved} người Tiên Đế cũ → Tiên Đế (Viên Mãn)${m.assumed ? ' [dữ liệu đã ở dạng mới]' : ''}. Sao lưu: ${m.backup || '—'}`);
+  } catch (e) { console.error('🚨 migrate cảnh giới lỗi — dừng để bảo vệ dữ liệu:', e); process.exit(1); }
+  try { const m = require('./game/talentOps').migrateAll(); console.log(`🧬 Thể Chất/Linh Căn: ${m.total} nhân vật, đã đồng bộ hồ sơ cho ${m.written} người.`); } catch (e) { console.error('⚠️ migrate Thể Chất/Linh Căn:', e); }
+  try { const m = require('./game/talentOps').seedResonances(); console.log(m.skipped ? '🧬 Cộng Hưởng: đã ghi nhớ trước đó.' : `🧬 Cộng Hưởng: ghi nhớ ${m.n} cộng hưởng đang hoạt động (không thông báo lại).`); } catch (e) { console.error('⚠️ seed cộng hưởng:', e); }
+  try { const n = require('./game/pets').migrateAll(); console.log(`🐾 Linh Thú: đã chuyển đổi ${n} Linh Thú kiểu cũ sang hệ thống mới.`); } catch (e) { console.error('⚠️ migrate Linh Thú:', e.message); }
+  try { const m = require('./game/migrateV16').run(); console.log(m.skipped ? '📜 Công Pháp: đã migrate trước đó.' : `📜 Công Pháp: chuẩn hoá ${m.fixed}/${m.players} người có công pháp (bỏ ô lỗi: ${m.cleaned}). Sao lưu: ${m.backup || 'KHÔNG sao lưu được — xem log'}`); } catch (e) { console.error('⚠️ migrate Công Pháp:', e.message); }
+  try { const m = require('./game/migrateV17').run(); console.log(m.skipped ? '🏮 Bách Nghề: đã migrate trước đó.' : `🏮 Bách Nghề: ${m.players} người chơi, dữ liệu gốc nguyên vẹn (${m.ok ? 'đối chiếu KHỚP' : 'LỆCH — xem log'}). Sao lưu: ${m.backup || 'KHÔNG sao lưu được — xem log'}`); } catch (e) { console.error('⚠️ migrate Bách Nghề:', e.message); }
+  try { const m = require('./game/migrateV20').run(); console.log(m.skipped ? '🏮 Đại Hoàn Thiện Nghề Nghiệp: đã migrate trước đó.' : m.aborted ? m.error : `🏮 Đại Hoàn Thiện Nghề Nghiệp: thêm ${m.tables.length} bảng mới, ${m.players} người chơi giữ nguyên (sao lưu ${m.backup}).`); } catch (e) { console.error('⚠️ migrate nghề nghiệp (bot vẫn chạy — chỉ thêm bảng):', e.message); }
+  try { const m = require('./game/thanGioi').run(); if (m.aborted) console.error(m.error); else if (m.moved) console.log(`🚧 Thần Giới chưa mở: đã hạ ${m.moved} người từ Thần Giới xuống Tiên Giới (sao lưu ${m.backup}).`); } catch (e) { console.error('⚠️ hạ Thần Giới:', e.message); }
+  try { const AC227 = require('./game/autocap227'); setInterval(() => { try { const r = AC227.tick(); if (r && r.aborted) console.warn(r.error); else if (r && r.fixed) console.log(`🛠️ Tự bù đột phá +0 (định kỳ): đã bù cho ${r.fixed} người.${r.backup ? ` Sao lưu: ${r.backup}` : ''}`); } catch (e) { console.warn('⚠️ quét bù đột phá:', e.message); } }, 10 * 60 * 1000).unref(); } catch (e) { console.warn('⚠️ quét bù đột phá init:', e.message); }   // quét định kỳ: ai còn bị +0 thì tự bù
+  try { const m = require('./game/autocap227').run(); if (m.budotpha && m.budotpha.fixed) console.log(`🛠️ Bù chỉ số đột phá: đã bù cho ${m.budotpha.fixed} người (các lần đột phá bị +0). Sao lưu: ${m.budotpha.backup || '—'}`); if (m.aborted) console.error(m.error); else if (!m.skipped) console.log(`⚖️ Tự bù chỉ số: đã nâng ${m.fixed}/${m.total} người chơi lên đúng chuẩn cảnh giới (chỉ nâng, không hạ). Sao lưu: ${m.backup || '—'}`); } catch (e) { console.error('⚠️ tự bù chỉ số (bot vẫn chạy):', e.message); }
+  try { require('./game/admin17').applyEco(); } catch (e) { console.error('⚠️ áp hệ số kinh tế /quantri:', e.message); }   // nạp hệ số EXP admin đã chỉnh
   await syncPixelEmoji();
 
   process.on('unhandledRejection', (e) => { const L = require('./errorlog'); if (L.isNetwork(e)) L.logError('unhandledRejection', e); else console.error('⚠️ unhandledRejection:', e); });
-  // v21.6.1: lỗi bất ngờ (kể cả lỗi mạng ném ra từ bộ đếm giờ/sự kiện) KHÔNG được làm sập tiến trình — sập = host khởi động lại = mọi menu/biểu mẫu đang mở báo "hết hạn".
+  // lỗi bất ngờ (kể cả lỗi mạng ném ra từ bộ đếm giờ/sự kiện) KHÔNG được làm sập tiến trình — sập = host khởi động lại = mọi menu/biểu mẫu đang mở báo "hết hạn".
   const crashes = []; process.on('uncaughtException', (e) => {
     const L = require('./errorlog'); const now = Date.now(); crashes.push(now); while (crashes.length && now - crashes[0] > 60000) crashes.shift();
     if (L.isNetwork(e)) { L.logError('uncaughtException', e); return; }
@@ -192,7 +193,7 @@ async function main() {
   steps.push({ content: false, members: false });
   let step;
   try {
-    // v21.6.1: lỗi MẠNG khi đăng nhập (DNS `EAI_AGAIN`, mất mạng thoáng qua…) ⇒ chờ rồi thử lại, KHÔNG thoát (trước đây thoát → host khởi động lại liên tục).
+    // lỗi MẠNG khi đăng nhập (DNS `EAI_AGAIN`, mất mạng thoáng qua…) ⇒ chờ rồi thử lại, KHÔNG thoát (trước đây thoát → host khởi động lại liên tục).
     ({ step } = await AC.retryOnNetwork(() => AC.loginCascade({
       build: buildClient, steps, login: (c) => c.login(TOKEN),
       isIntentError: (e) => /disallowed intents|used disallowed|4014/i.test(String(e && e.message || e)),

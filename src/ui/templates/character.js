@@ -3,7 +3,7 @@
 const K = require('../../game/constants');
 const R = require('../../game/realm');
 const { stageEmoji } = require('../../game/emoji');
-const stageIco = (row) => { const e = stageEmoji(row.realm_index, row.stage_index); return e ? ` ${e}` : ''; };   // v18.0: emoji tiểu cảnh giới (Sơ/Trung/Hậu Kỳ/Viên Mãn)
+const stageIco = (row) => { const e = stageEmoji(row.realm_index, row.stage_index); return e ? ` ${e}` : ''; };   // emoji tiểu cảnh giới (Sơ/Trung/Hậu Kỳ/Viên Mãn)
 const Cu = require('../../game/cultivator');
 const CP = require('../../game/congphap');
 const D = require('../../db');
@@ -25,7 +25,7 @@ const TABS = [
 ];
 const TAB_KEYS = TABS.map((t) => t[0]);
 
-const nameOf = (u) => { const base = safe(u.displayName || u.globalName || u.username, 'Đạo hữu'); try { const h = u.id && require('../../game/fx19').hieuOf(u.id); return h ? `「${h}」${base}` : base; } catch (_) { return base; } };   // v19.0: kèm Đế Hiệu
+const nameOf = (u) => { const base = safe(u.displayName || u.globalName || u.username, 'Đạo hữu'); try { const h = u.id && require('../../game/fx19').hieuOf(u.id); return h ? `「${h}」${base}` : base; } catch (_) { return base; } };   // kèm Đế Hiệu
 
 function tongquan(user, row) {
   const required = R.tuViRequiredFor(row);
@@ -60,7 +60,7 @@ function thuoctinh(user, row) {
   });
 }
 
-/** v22.7: dự kiến chỉ số đột phá kế tiếp + cảnh giới cao nhất từng đạt (không làm hỏng tab nếu lỗi). */
+/** dự kiến chỉ số đột phá kế tiếp + cảnh giới cao nhất từng đạt (không làm hỏng tab nếu lỗi). */
 function btFields(row) {
   try {
     const V = require('../btViews227'); const BS = require('../../game/btstats227'); const s = BS.get(row.user_id); const b = V.bestOf(row);

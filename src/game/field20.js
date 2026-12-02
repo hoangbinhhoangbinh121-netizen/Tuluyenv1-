@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.3 — LINH ĐIỀN MỞ RỘNG: Linh Thổ (nâng đất) · Ghép Giống · Lai Tạo (chồng lên field17).
+ * LINH ĐIỀN MỞ RỘNG: Linh Thổ (nâng đất) · Ghép Giống · Lai Tạo (chồng lên field17).
  *  • Linh Thổ cấp 0–5: mỗi cấp +0,04 sản lượng trung bình mỗi lần thu hoạch (cộng vào yAvg → test kinh tế "trồng không có lời" vẫn áp dụng). Nâng cấp tốn Linh Thạch + Linh Dược giai đoạn tương ứng; cần Linh Điền cấp ≥ cấp mới.
  *  • Ghép Giống: 4 Linh Chủng (a) cùng giai đoạn + Linh Thạch → 1 Linh Chủng (b) cùng giai đoạn. Luôn lỗ về giá trị — chỉ để gom hạt.
  *  • Lai Tạo: 1 Linh Chủng (a) + 1 (b) + 1 Linh Dược (b) cùng giai đoạn + Linh Thạch → 25% (+2%/cấp Linh Thực Sư) ra Linh Chủng (a) giai đoạn kế; thất bại mất hết.

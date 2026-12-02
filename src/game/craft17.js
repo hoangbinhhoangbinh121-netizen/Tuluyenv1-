@@ -78,7 +78,7 @@ const MASTERY_NAMES = ['Mới học', 'Quen tay', 'Thuần thục', 'Tinh thông
 const catalystOf = { dan: 'tdc_dan_hoa_tinh', khi: 'nl_manh_phap_bao', tran: 'td_thien_dien_sa' };
 function calc(user, rid, { boost = false } = {}) {
   const r = C.RBY[rid]; const st = state(user, r.prof); const tf = { ...techFx(user, r.prof) }; const mt = masteryTier(masteryN(user, rid));
-  try { for (const [k, v] of Object.entries(require('./dihoa20').fxFor(user, r))) tf[k] = (tf[k] || 0) + v; } catch (_) { /* Dị Hỏa lỗi → bỏ qua */ }   // v20
+  try { for (const [k, v] of Object.entries(require('./dihoa20').fxFor(user, r))) tf[k] = (tf[k] || 0) + v; } catch (_) { /* Dị Hỏa lỗi → bỏ qua */ }
   const surplus = Math.max(0, st.level - r.lv);
   let rate = r.rate >= 1 ? 1 : clamp(r.rate + (tf.succ || 0) + 0.01 * mt + Math.min(0.05, 0.01 * surplus) + (boost ? 0.06 : 0), 0.05, 0.98);
   const cut = clamp((tf.time || 0) + 0.02 * mt, 0, 0.35);
@@ -107,7 +107,7 @@ function check(user, rid, qty = 1, { boost = false } = {}) {
   if (!me) return { ok: false, reasons: ['Bạn chưa bắt đầu tu tiên.'] };
   if (st.level < r.lv) reasons.push(`Cần ${C.PROFS[r.prof].name} cấp **${levelName(r.lv)}** (hiện ${levelName(st.level)})`);
   if (me.realm_index < r.realm) reasons.push(`Cần cảnh giới ≥ **${require('./constants').REALMS[r.realm].name}**`);
-  if (r.rare && !require('./learn20').learned(user, rid)) reasons.push('Chưa **học** công thức thất truyền này — dùng cuộn tương ứng ở **Sổ Tay**');   // v20
+  if (r.rare && !require('./learn20').learned(user, rid)) reasons.push('Chưa **học** công thức thất truyền này — dùng cuộn tương ứng ở **Sổ Tay**');
   const maxB = levelDef(st.level).batch; if (qty > maxB) reasons.push(`Cấp hiện tại chỉ chế tối đa ${maxB} mỗi lần`);
   if (r.cd && qty > 1) reasons.push('Công thức có hồi chiêu: chỉ chế 1 mỗi lần');
   const cl = cdLeft(user, rid); if (cl > 0) reasons.push(`Đang hồi chiêu ${require('./format').fmtTime(cl)}`);
@@ -164,13 +164,13 @@ function claim(user, jobId) {
     const back = Inv.addMany(user, refund, `hoàn ${r.id}`);
     // EXP + thống kê
     const st = cal.st; const d = Math.max(0, st.level - r.lv); const dm = [1, 0.8, 0.6, 0.4, 0.2][Math.min(4, d)];
-    const gain = Math.max(1, Math.round(r.exp * dm * (ok + bad * 0.3)));   // v22.4.2: tối thiểu +1 EXP mỗi lần nhận
+    const gain = Math.max(1, Math.round(r.exp * dm * (ok + bad * 0.3)));   // tối thiểu +1 EXP mỗi lần nhận
     const real = addExp(user, r.prof, gain);
     D.run('UPDATE prof_state SET crafts = crafts + ?, successes = successes + ?, fails = fails + ?, best_q = MAX(best_q, ?) WHERE user_id = ? AND prof_id = ?', job.qty, ok, bad, bestQ, uid(user), r.prof);
     D.run('INSERT INTO prof_mastery (user_id, recipe_id, n) VALUES (?,?,?) ON CONFLICT(user_id, recipe_id) DO UPDATE SET n = n + excluded.n', uid(user), r.id, job.qty);
     D.run('INSERT INTO craft_log (ts, user_id, prof_id, recipe_id, qty, ok, bad, best_q, note) VALUES (?,?,?,?,?,?,?,?,?)', now(), uid(user), r.prof, r.id, job.qty, ok, bad, bestQ, '');
     if (r.id === 'rc_dan_tay_tuy_nua' || true) D.run('UPDATE craft_jobs SET result = ? WHERE job_id = ?', JSON.stringify({ ok, bad, bestQ }), job.job_id);
-    const v20Msg = require('./hooks20').afterCraft(user, module.exports, r, { ok, bad, bestQ, made });   // v20
+    const v20Msg = require('./hooks20').afterCraft(user, module.exports, r, { ok, bad, bestQ, made });
     const achMsg = checkAch(user, r.prof) + v20Msg;
     // dựng thông báo
     const lines = [];
@@ -187,7 +187,7 @@ function claimAll(user, prof = null) {
   const out = []; for (const j of activeJobs(user, prof)) if (j.ready_at <= now()) { const c = claim(user, j.job_id); if (c.msg) out.push(c.msg); }
   return out;
 }
-// ---- v22.4.3: TỰ ĐỘNG NHẬN thành phẩm khi lò xong (trước đây phải bấm "Nhận thành phẩm" → người chơi tưởng "luyện xong không cộng")
+// ---- TỰ ĐỘNG NHẬN thành phẩm khi lò xong (trước đây phải bấm "Nhận thành phẩm" → người chơi tưởng "luyện xong không cộng")
 const NOTICES = new Map();   // user_id → [thông báo chờ hiện lần mở bảng kế tiếp] (bộ nhớ; kết quả đã nằm trong kho/EXP/lịch sử nên mất khi restart cũng không mất đồ)
 const autoOn = () => { try { return String(require('./settings').get('autoclaim', 'on')) !== 'off'; } catch (_) { return true; } };
 function autoClaimReady(limit = 200) {

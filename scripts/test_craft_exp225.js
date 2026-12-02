@@ -1,5 +1,5 @@
 'use strict';
-// V22.4.2 — hồi quy luyện đan: EXP nghề không bị chặn trần (không còn "+0 EXP"), tên buff đan đúng, thông báo nhận đan.
+// hồi quy luyện đan: EXP nghề không bị chặn trần (không còn "+0 EXP"), tên buff đan đúng, thông báo nhận đan.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_cx_${Date.now()}.db`);
 const assert = require('node:assert'); const D = require('../src/db'); D.initDb();
 const Cu = require('../src/game/cultivator'); const Inv = require('../src/game/invsvc'); const Cat = require('../src/game/catalog17'); const X = require('../src/game/craft17');
@@ -43,7 +43,7 @@ for (const id of pillIds) { const name = Cat.I.BY_ID[id].name; ok(view.includes(
 if (kinds[0]) ok(view.includes(Cat.I.BY_ID[kinds[0]].name), 'đan tâm cảnh (khoá mặc định) hiện đúng tên');
 // 6. admin quà nghề không còn báo "chạm ngưỡng"
 const AG = require('../src/game/adminGift21'); ok(!/chạm ngưỡng/.test(require('node:fs').readFileSync(require.resolve('../src/game/adminGift21'), 'utf8')), 'admin gift không còn text cũ');
-// 7. v22.4.3: TỰ ĐỘNG NHẬN thành phẩm khi lò xong (không cần bấm "Nhận")
+// 7. TỰ ĐỘNG NHẬN thành phẩm khi lò xong (không cần bấm "Nhận")
 {
   const w = 7002; Cu.createCultivator(w); D.run('UPDATE cultivators SET realm_index = 9, world_tier = 2, linh_thach = 900000000000 WHERE user_id = ?', w);
   const rr = C.RECIPES.find((x) => x.prof === 'dan' && x.lv === 1);
@@ -68,7 +68,7 @@ const AG = require('../src/game/adminGift21'); ok(!/chạm ngưỡng/.test(requi
   ok(X.start(w, rr.id, 1).ok, 'start đợt 4'); D.run('UPDATE craft_jobs SET ready_at = 0 WHERE user_id = ?', String(w)); ok(X.autoClaimReady() === 0, 'autoclaim=off → không tự nhận');
   ok(X.claimAll(w).length === 1, 'nhận thủ công vẫn dùng được'); require('../src/game/settings').set('autoclaim', 'on');
 }
-// 8. v22.4.3: màn Dùng Đan phân trang — đan thường mới luyện không bị cắt khỏi danh sách (>25 loại)
+// 8. màn Dùng Đan phân trang — đan thường mới luyện không bị cắt khỏi danh sách (>25 loại)
 {
   const w = 7003; Cu.createCultivator(w); D.run('UPDATE cultivators SET realm_index = 9, world_tier = 2 WHERE user_id = ?', w);
   const pills = Cat.I.ITEMS.filter((it) => it.cat === 'DAN_DUOC' && Dan.isPill(it.id)); ok(pills.length > 25, `đủ loại đan để thử (${pills.length})`);

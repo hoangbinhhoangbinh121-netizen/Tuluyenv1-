@@ -22,11 +22,15 @@
       ],
       [
         "dotpha",
-        "Đột phá lên cảnh giới kế tiếp khi đã đủ tu vi. Có 29 đại cảnh giới (Phàm Nhân → Siêu Thoát); từ Chân Tiên trở lên mỗi cảnh giới có 4 tiểu cảnh giới Sơ Kỳ · Trung Kỳ · Hậu Kỳ · Viên Mãn. Chỉ đột phá sang đại cảnh giới kế khi đã Viên Mãn; Siêu Thoát Viên Mãn là đỉnh cao nhất hiện tại. V22.7: đột phá nay tăng chỉ số THẬT — tiểu cảnh giới cộng % chỉ số hiện có (hệ số riêng mỗi nhóm: Phàm/Tiên/Vương/Tôn/Đế/Tổ/Đạo Tổ/Thiên Đạo/Chí Tôn/Siêu Thoát, nhân thể chất + thế giới); đại cảnh giới (qua Cửu Lôi Kiếp) thưởng thêm nền tảng cảnh giới mới + % Lực Chiến tăng dần theo từng bậc, kèm ảnh/thông báo riêng; cột mốc Tiên Vương, Tiên Tôn, Tiên Đế, Tiên Tổ, Đạo Tổ, Siêu Thoát báo toàn server. Bảng kết quả hiện HP/ATK/DEF/SPD/Lực Chiến trước → sau lấy từ giao dịch thật."
+        "Đột phá lên cảnh giới kế tiếp khi đã đủ tu vi. Có 29 đại cảnh giới (Phàm Nhân → Siêu Thoát); từ Chân Tiên trở lên mỗi cảnh giới có 4 tiểu cảnh giới Sơ Kỳ · Trung Kỳ · Hậu Kỳ · Viên Mãn. Chỉ đột phá sang đại cảnh giới kế khi đã Viên Mãn; Siêu Thoát Viên Mãn là đỉnh cao nhất hiện tại. Đột phá nay tăng chỉ số THẬT — tiểu cảnh giới cộng % chỉ số hiện có (hệ số riêng mỗi nhóm: Phàm/Tiên/Vương/Tôn/Đế/Tổ/Đạo Tổ/Thiên Đạo/Chí Tôn/Siêu Thoát, nhân thể chất + thế giới); đại cảnh giới (qua Cửu Lôi Kiếp) thưởng thêm nền tảng cảnh giới mới + % Lực Chiến tăng dần theo từng bậc, kèm ảnh/thông báo riêng; cột mốc Tiên Vương, Tiên Tôn, Tiên Đế, Tiên Tổ, Đạo Tổ, Siêu Thoát báo toàn server. Bảng kết quả hiện HP/ATK/DEF/SPD/Lực Chiến trước → sau lấy từ giao dịch thật."
       ],
       [
         "thongkedotpha",
-        "(?thongkedotpha, V22.7) Xem số lần đột phá, cảnh giới cao nhất từng đạt, thành tựu đột phá, lịch sử gần đây và dự kiến chỉ số đột phá kế tiếp."
+        "(?thongkedotpha) Xem số lần đột phá, cảnh giới cao nhất từng đạt, thành tựu đột phá, lịch sử gần đây và dự kiến chỉ số đột phá kế tiếp."
+      ],
+      [
+        "budotpha",
+        "(?budotpha [xem]) Bù chỉ số cho các lần đột phá đã bị +0 (do trần chỉ số cũ chặn). Mỗi lần đột phá chỉ được bù một lần. Admin: ?budotpha <ID…> hoặc ?budotpha all (thêm xem để chỉ xem trước). Bot tự quét & bù khi khởi động, mỗi 10 phút và ngay sau đột phá bị +0. Admin: ?budotpha auto bat|tat."
       ],
       [
         "canngo",
@@ -199,7 +203,7 @@
   {
     "key": "luyendan",
     "label": "⚒️ Nghề Nghiệp, Chế Tạo & NPC",
-    "desc": "Bách nghề V17: Đan Sư · Luyện Khí Sư · Trận Pháp Sư · Linh Thực Sư; kho đồ phân loại; NPC thu mua.",
+    "desc": "Bách nghề: Đan Sư · Luyện Khí Sư · Trận Pháp Sư · Linh Thực Sư; kho đồ phân loại; NPC thu mua.",
     "commands": [
       [
         "nghenghiep",
@@ -332,7 +336,7 @@
   {
     "key": "khodo",
     "label": "🎁 Kho Đồ & Code",
-    "desc": "Xem vật phẩm, nhập code và mở rương. Nút Công Pháp mở Tàng Kinh Các (V16): kho + cửa hàng 5 nhóm, 40 công pháp mới, mảnh bí tịch. V22.6: GIFCODE do Admin tạo + Rương Tự Chọn Chứng Đạo. Lệnh có dấu (tiền tố) gõ `?` hoặc `!` trước tên lệnh, VD `?lichsugifcode`.",
+    "desc": "Xem vật phẩm, nhập code và mở rương. Nút Công Pháp mở Tàng Kinh Các: kho + cửa hàng 5 nhóm, 40 công pháp mới, mảnh bí tịch. GIFCODE do Admin tạo + Rương Tự Chọn Chứng Đạo. Lệnh có dấu (tiền tố) gõ `?` hoặc `!` trước tên lệnh, VD `?lichsugifcode`.",
     "commands": [
       [
         "khodo",
@@ -340,7 +344,7 @@
       ],
       [
         "nhapcode",
-        "Nhập mã code để nhận thưởng (V22.6: dùng chung một cửa với /nhapgifcode — mã cũ vẫn dùng được)."
+        "Nhập mã code để nhận thưởng (dùng chung một cửa với /nhapgifcode — mã cũ vẫn dùng được)."
       ],
       [
         "nhapgifcode",
@@ -407,7 +411,7 @@
       ],
       [
         "phatcongphap",
-        "[Admin] Sự Kiện Đặc Biệt: cấp 1 Công Pháp V16 (mã 1001–1040, mặc định 1039) cho 1 thành viên."
+        "[Admin] Sự Kiện Đặc Biệt: cấp 1 Công Pháp (mã 1001–1040, mặc định 1039) cho 1 thành viên."
       ],
       [
         "xemnguoichoi",
@@ -443,7 +447,7 @@
       ],
       [
         "doichieuv17",
-        "[Admin] Bảng đối chiếu V16→V17: tình trạng migration + tổng số từng loại vật phẩm (xuất file)."
+        "[Admin] Bảng đối chiếu Bách Nghề: tình trạng migration + tổng số từng loại vật phẩm (xuất file)."
       ],
       [
         "trieuhoiboss",
@@ -487,7 +491,7 @@
       ],
       [
         "capchiso",
-        "(Admin, ?capchiso <ID…> [xem] | all [xem] | auto bat|tat, V22.7) Bù chỉ số gốc cho đủ chuẩn cảnh giới + tầng hiện tại (chỉ nâng, không hạ; thể chất thường, không tính công pháp/trang bị). Thêm xem để xem trước; all = cả server; từ V22.7.2 bot TỰ bù cho mọi người khi khởi động (tắt bằng auto tat). Ghi nhật ký admin."
+        "(Admin, ?capchiso <ID…> [xem] | all [xem] | auto bat|tat) Bù chỉ số gốc cho đủ chuẩn cảnh giới + tầng hiện tại (chỉ nâng, không hạ; thể chất thường, không tính công pháp/trang bị). Thêm xem để xem trước; all = cả server; bot TỰ bù cho mọi người khi khởi động (tắt bằng auto tat). Ghi nhật ký admin."
       ],
       [
         "pvpset",
@@ -529,7 +533,7 @@
   },
   {
     "key": "v19",
-    "label": "👑 Tiên Giới V19",
+    "label": "👑 Tiên Giới",
     "desc": "Bí Cảnh Tiên Giới, Chứng Đạo Thành Đế, Đế Đạo/Đế Binh/Đế Hiệu, Công Pháp Bản Mệnh và sự kiện thế giới.",
     "commands": [
       [
@@ -538,7 +542,7 @@
       ],
       [
         "chungdao",
-        "Chứng Đạo Thành Đế: vượt 12 đạo Đế Kiếp (v22.4.3: lôi rất đau, có chí mạng, đạo cuối xuyên giáp — thiếu đồ gần như chắc chắn thất bại) khi đạt Chuẩn Tiên Đế · Viên Mãn (cần Đế Đạo Bản Nguyên ×100, Chứng Nhận ×1, Bất Hủ Đế Cốt ×5, Tiên Tôn Đạo Quả ×10). Sau khi thành Đế mở Đế Đạo, Đế Binh, Đế Hiệu. Nút **Hướng dẫn lụm vật phẩm** trong menu chỉ chỗ nhặt từng món. V22.6: chứng đạo thành công → thông báo toàn server (đúng mẫu \"Đế Giả Giáng Lâm\", kèm GIF), ghi vào sổ Đế Giả + mục Đế Giả Bảng trong bảng xếp hạng; chỉ thông báo 1 lần."
+        "Chứng Đạo Thành Đế: vượt 12 đạo Đế Kiếp (lôi rất đau, có chí mạng, đạo cuối xuyên giáp — thiếu đồ gần như chắc chắn thất bại) khi đạt Chuẩn Tiên Đế · Viên Mãn (cần Đế Đạo Bản Nguyên ×100, Chứng Nhận ×1, Bất Hủ Đế Cốt ×5, Tiên Tôn Đạo Quả ×10). Sau khi thành Đế mở Đế Đạo, Đế Binh, Đế Hiệu. Nút **Hướng dẫn lụm vật phẩm** trong menu chỉ chỗ nhặt từng món. Chứng đạo thành công → thông báo toàn server (đúng mẫu \"Đế Giả Giáng Lâm\", kèm GIF), ghi vào sổ Đế Giả + mục Đế Giả Bảng trong bảng xếp hạng; chỉ thông báo 1 lần."
       ],
       [
         "benmenh",

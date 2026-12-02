@@ -1,5 +1,5 @@
 'use strict';
-// V22.2 — !bxh: ẩn / xoá khỏi bảng xếp hạng + công tắc bật/tắt.
+// !bxh: ẩn / xoá khỏi bảng xếp hạng + công tắc bật/tắt.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_lb22_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

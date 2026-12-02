@@ -1,5 +1,5 @@
 'use strict';
-// V21.6 — lỗi mạng/DNS tạm thời (EAI_AGAIN…): không sinh mã lỗi, không báo admin, thử lại khi gửi tin, thông báo thân thiện.
+// lỗi mạng/DNS tạm thời (EAI_AGAIN…): không sinh mã lỗi, không báo admin, thử lại khi gửi tin, thông báo thân thiện.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_net216_${Date.now()}.db`);
 const assert = require('node:assert'); let n = 0; const ok = (c, m) => { assert.ok(c, m); n += 1; };
 const D = require('../src/db'); D.initDb();

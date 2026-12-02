@@ -1,5 +1,5 @@
 'use strict';
-// v14.5 — lượt bấm hết hạn (Discord 10062/40060) không được sinh mã lỗi/báo kênh admin, và router không gửi thêm "Có lỗi xảy ra".
+// lượt bấm hết hạn (Discord 10062/40060) không được sinh mã lỗi/báo kênh admin, và router không gửi thêm "Có lỗi xảy ra".
 const assert = require('node:assert'); const EL = require('../src/errorlog');
 let reported = 0; EL.setReporter(() => { reported += 1; });
 const stale = Object.assign(new Error('Unknown interaction'), { code: 10062 });

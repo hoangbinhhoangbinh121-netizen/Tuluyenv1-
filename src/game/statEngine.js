@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.6 — STAT ENGINE: chồng "chỉ số trong trận" lên nguồn sự thật có sẵn, KHÔNG tính lại công thức đã có.
+ * STAT ENGINE: chồng "chỉ số trong trận" lên nguồn sự thật có sẵn, KHÔNG tính lại công thức đã có.
  *
  *   Giai đoạn 1  BỀN VỮNG   = stat21.snapshot(row)  (công pháp, pháp bảo, trang bị/đan/trận, Ngũ Suy, thể chất, rương, CHỦNG TỘC qua talent.bundle) — đã gồm
  *                             Cu.effective*; `check.ok` đối chiếu hai đường. StatEngine KHÔNG cộng lại bất cứ thứ gì ở giai đoạn này (tránh double-count).

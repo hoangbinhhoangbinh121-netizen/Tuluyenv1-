@@ -1,5 +1,5 @@
 'use strict';
-// V17 — kiểm tra MỌI màn hình Nghề Nghiệp / Kho Đồ / NPC ở tình huống xấu nhất (emoji tùy chỉnh dài, kho đầy, trang bị đầy) + bấm từng nút/menu tĩnh `ng|...`.
+// kiểm tra MỌI màn hình Nghề Nghiệp / Kho Đồ / NPC ở tình huống xấu nhất (emoji tùy chỉnh dài, kho đầy, trang bị đầy) + bấm từng nút/menu tĩnh `ng|...`.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_ng_${Date.now()}.db`);
 const fs = require('node:fs'); const path = require('node:path'); const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

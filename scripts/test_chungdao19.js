@@ -1,5 +1,5 @@
 'use strict';
-// V19 — Chứng Đạo: chặn đột phá thường, điều kiện, tiêu hao, 12 đạo lôi có lưu trạng thái, thắng/thua, hoàn tài nguyên, khoá 24h, Đế Đạo/Đế Binh/Đế Hiệu, grandfather.
+// Chứng Đạo: chặn đột phá thường, điều kiện, tiêu hao, 12 đạo lôi có lưu trạng thái, thắng/thua, hoàn tài nguyên, khoá 24h, Đế Đạo/Đế Binh/Đế Hiệu, grandfather.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_cd19_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

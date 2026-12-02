@@ -1,5 +1,5 @@
 'use strict';
-// V19.1 — emoji pixel mới: đủ file 128x128, có emoji dự phòng, tên hợp lệ, KHÔNG ghi đè emoji cũ, mọi khóa V19 trong UI đều có tranh.
+// emoji pixel mới: đủ file 128x128, có emoji dự phòng, tên hợp lệ, KHÔNG ghi đè emoji cũ, mọi khóa V19 trong UI đều có tranh.
 const fs = require('node:fs'); const path = require('node:path'); const assert = require('node:assert'); const cp = require('node:child_process');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n += 1; };
 const dir = path.join(__dirname, '..', 'assets', 'emoji'); const fb = require('../src/data/emoji_fallback.json');
@@ -23,7 +23,7 @@ ok(fs.existsSync(path.join(dir, 'linhngo.png')) && fs.existsSync(path.join(dir, 
 ok(all.length <= 2000, 'không vượt 2000 emoji ứng dụng'); for (const f of all) ok(fs.statSync(path.join(dir, f)).size <= 256 * 1024, `${f} ≤ 256KB`);
 // script an toàn: chạy lại KHÔNG đổi emoji cũ (băm trước/sau)
 const crypto = require('node:crypto'); const hash = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(dir, f))).digest('hex');
-const old = all; const before   // v19.2: gồm cả 51 emoji V19 do người dùng tự vẽ — script vẽ bằng code không được ghi đè
+const old = all; const before   // gồm cả 51 emoji V19 do người dùng tự vẽ — script vẽ bằng code không được ghi đè
    = Object.fromEntries(old.map((f) => [f, hash(f)]));
 const r = cp.spawnSync('python3', [path.join(__dirname, 'make_pixel_emoji_v19.py')], { encoding: 'utf8' }); ok(r.status === 0, `script vẽ chạy được: ${r.stderr}`);
 ok(old.every((f) => hash(f) === before[f]), 'chạy lại script vẽ không đổi bất kỳ emoji nào (kể cả 51 emoji tranh người dùng)');

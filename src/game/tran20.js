@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.3 — TRẬN PHÁP: Nâng Phẩm · Thu Hồi · Gia Cố (chồng lên tran17, không đổi cách triển khai/duy trì).
+ * TRẬN PHÁP: Nâng Phẩm · Thu Hồi · Gia Cố (chồng lên tran17, không đổi cách triển khai/duy trì).
  *  • Nâng Phẩm: 3 trận bàn cùng loại + cùng phẩm → 1 trận bàn phẩm +1 (tối đa 5) + phí Linh Thạch. Luôn lỗ so với chế mới (là chỗ tiêu hao).
  *  • Thu Hồi: dỡ 1 trận cá nhân đang chạy, hoàn 50% phí duy trì theo thời gian còn lại (không trả trận bàn).
  *  • Gia Cố: khi trận (không giới hạn lượt) còn < 50% thời gian, trả 60% phí duy trì để kéo về đủ thời gian — không tốn trận bàn, tối đa 1 lần/ngày/trận.

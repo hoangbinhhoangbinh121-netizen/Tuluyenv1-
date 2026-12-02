@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.6 — KỸ NĂNG CHỦ ĐỘNG CỦA CHỦNG TỘC (PvP). Dữ liệu: data/effects21.js RACE_SKILLS. Hiệu ứng: game/effectEngine.js.
+ * KỸ NĂNG CHỦ ĐỘNG CỦA CHỦNG TỘC (PvP). Dữ liệu: data/effects21.js RACE_SKILLS. Hiệu ứng: game/effectEngine.js.
  * Mở khoá khi thức tỉnh ≥ unlockAwaken. Hồi chiêu (cd) tính theo hiệp, tiến hóa −1. Tiêu hao: sinh lực (Ma Tộc — không bao giờ tự giết).
  * Luồng: combat21.playRound → RS.isAction? → self: castSelf() (cờ `free` = vẫn ra đòn thường trong hiệp, mặc định cho mọi kỹ năng tự thân ở v21.6 — benchmark: tốn cả lượt thì 4 tộc tự thân thua nặng) | attack: params() cho roundAction + after() áp hiệu ứng lên đối thủ.
  */

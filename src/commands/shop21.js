@@ -1,5 +1,5 @@
 'use strict';
-// V21.0 — Cửa Hàng Nguyên Bảo + Nạp. Một lệnh slash (/cuahang); `nap` là lệnh chữ (?nap / !nap) mở thẳng màn nạp — không tốn thêm chỗ trong 100 lệnh slash.
+// Cửa Hàng Nguyên Bảo + Nạp. Một lệnh slash (/cuahang); `nap` là lệnh chữ (?nap / !nap) mở thẳng màn nạp — không tốn thêm chỗ trong 100 lệnh slash.
 const { defineCommand, isAdminApprover } = require('./framework');
 const S = require('../game/shop21');
 const V = require('../ui/shop21Views');
@@ -8,7 +8,7 @@ const open = (ctx, view) => (ctx.interaction ? V.open(ctx.interaction, ctx.user.
 defineCommand({ name: 'cuahang', description: 'Cửa Hàng Nguyên Bảo: mua mọi vật phẩm, trang bị, Truyền Thừa Ngọc Giản · nạp 10k/20k/50k/100k', needsCultivator: true, run: (ctx) => open(ctx, 'home') });
 defineCommand({ name: 'nap', description: 'Nạp Nguyên Bảo (gói 10k / 20k / 50k / 100k)', needsCultivator: true, prefixOnly: true, run: (ctx) => open(ctx, 'topup') });
 
-// v21.2 — `.od <tên vật phẩm> [xSL] [p1-5] [@khách]`: tạo ĐƠN MUA TRỰC TIẾP. Khách tự tạo cho mình; admin tạo hộ khách bằng cách @mention.
+// `.od <tên vật phẩm> [xSL] [p1-5] [@khách]`: tạo ĐƠN MUA TRỰC TIẾP. Khách tự tạo cho mình; admin tạo hộ khách bằng cách @mention.
 // Thẻ đơn hiện QR + số tiền + mã TG<số>; admin bấm "Done đơn" → bot giao vật phẩm thẳng vào túi khách (không qua ví Nguyên Bảo).
 const USAGE = [
   '**Cách dùng:** `.od <tên vật phẩm> [xSL] [p1-5] [@khách]`',

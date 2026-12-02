@@ -14,7 +14,7 @@ defineCommand({
     const row = Cu.getCultivator(ctx.user.id);
     if (!row.sect_id) return ctx.send('❌ Bạn cần gia nhập 1 tông môn trước (`/giatongmon` hoặc `/laptongmon`) mới có thể tham gia Tông Môn Chiến.');
     if (!ctx.guild) return ctx.send('❌ Lệnh này chỉ dùng được trong server.');
-    const world = W.worldOf(row);                               // v14.0: mỗi thế giới một chiến trường riêng
+    const world = W.worldOf(row);                               // mỗi thế giới một chiến trường riêng
     if (W.getOtherActiveWarForUser(ctx.user.id, ctx.guild.id)) return ctx.send('❌ Bạn đang tham gia 1 Tông Môn Chiến khác ở server khác rồi, không thể tham chiến 2 trận cùng lúc. Hãy đợi trận đó kết thúc trước.');
     const war = W.getActiveWar(ctx.guild.id, world);
     if (war && war.status === 'active') {

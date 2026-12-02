@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.7 — SỔ CÁI tiền tệ (Linh Thạch / Linh Tinh). Chỉ GHI THÊM; mỗi dòng có `idem_key` DUY NHẤT.
+ * SỔ CÁI tiền tệ (Linh Thạch / Linh Tinh). Chỉ GHI THÊM; mỗi dòng có `idem_key` DUY NHẤT.
  *   apply(user, delta, o) : đổi số dư + ghi sổ trong 1 transaction; cùng idem_key chạy lần 2 ⇒ KHÔNG đổi số dư (trả dup:true); trừ quá số dư ⇒ short:true.
  *   note(user, delta, o)  : chỉ ghi sổ SAU khi nơi gọi đã tự đổi số dư (trong cùng transaction); khoá trùng ⇒ ném lỗi ⇒ transaction ngoài ROLLBACK (chặn xử lý lặp).
  * KHÔNG phải mọi dòng tiền của bot đều qua sổ cái — danh sách phần đã nối ở docs/audit_v21_3/14_SO_CAI_V21_7.md. summary()/recent() chỉ phản ánh phần đã nối.

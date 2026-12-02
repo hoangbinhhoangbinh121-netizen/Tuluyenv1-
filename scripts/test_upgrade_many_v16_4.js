@@ -1,5 +1,5 @@
 'use strict';
-// V16.4 — nút Nâng Tối Đa / +10 cấp (tự dừng khi hết tiền), hiệu ứng Lực Chiến, đà tăng trưởng cấp cao.
+// nút Nâng Tối Đa / +10 cấp (tự dừng khi hết tiền), hiệu ứng Lực Chiến, đà tăng trưởng cấp cao.
 const os = require('node:os'); const path = require('node:path'); const assert = require('node:assert');
 process.env.TULUYEN_DB_PATH = path.join(os.tmpdir(), `tg_um164_${Date.now()}.db`);
 const D = require('../src/db'); D.initDb();

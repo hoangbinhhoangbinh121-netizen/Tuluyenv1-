@@ -129,7 +129,7 @@ const SHOP_DAILY_LIMIT = { ban_menh_huyet: 2, than_thu_dan: 20 };    // mỗi ng
 
 // ------------------------------------------------------------------ thức ăn cơ bản bằng nguyên liệu (không cần mua)
 const BASIC_FEED = { nguyen_lieu: 5, exp: 120, bond: 1, cooldown: 20 };
-// v17: nguyên liệu Yêu Thú dùng làm thức ăn (đi qua Inventory Service)
+// nguyên liệu Yêu Thú dùng làm thức ăn (đi qua Inventory Service)
 const MAT_FEED = { yt_yeu_dan: { exp: 500, bond: 1 } };
 
 // ------------------------------------------------------------------ kỹ năng

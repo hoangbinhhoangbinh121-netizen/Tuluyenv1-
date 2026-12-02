@@ -1,5 +1,5 @@
 'use strict';
-// V19 — Công Pháp Bản Mệnh + Sự kiện thế giới (Dị Biến, Truyền Thừa, Boss Đế Cảnh / Siêu Thoát).
+// Công Pháp Bản Mệnh + Sự kiện thế giới (Dị Biến, Truyền Thừa, Boss Đế Cảnh / Siêu Thoát).
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_ev19_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();

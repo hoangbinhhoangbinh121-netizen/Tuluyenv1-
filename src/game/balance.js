@@ -32,17 +32,17 @@ const B = {
   PACE_PER_STAGE_MIN: 0.2,       // mỗi tầng cao hơn trong cùng cảnh giới: +0,2 phút
   DONGQUAN_PCT: 0.12,            // một lần Bế Quan = 12% tu vi cần cho tầng kế (tư chất chuẩn)
   // ---- Bế Quan Treo Máy (v12.4.2) ----
-  TULUYEN_SPEED_MULT: 3,         // v13.5: tăng tốc độ Tu Luyện + Bế Quan bấm tay x3 (KHÔNG áp dụng cho Bế Quan Treo, Bí Cảnh, Động Phủ... và Linh Thạch)
-  // v16: Tu Luyện bấm tay dồn dập bị giảm NHẸ. Trong 60 phút: ≤ FREE lần bấm → không giảm; từ FREE đến 360 lần (bấm kín mỗi 10 giây) giảm dần tuyến tính, tối đa MAX (−15%). Không đụng Bế Quan Treo.
+  TULUYEN_SPEED_MULT: 3,         // tăng tốc độ Tu Luyện + Bế Quan bấm tay x3 (KHÔNG áp dụng cho Bế Quan Treo, Bí Cảnh, Động Phủ... và Linh Thạch)
+  // Tu Luyện bấm tay dồn dập bị giảm NHẸ. Trong 60 phút: ≤ FREE lần bấm → không giảm; từ FREE đến 360 lần (bấm kín mỗi 10 giây) giảm dần tuyến tính, tối đa MAX (−15%). Không đụng Bế Quan Treo.
   TULUYEN_FATIGUE_WINDOW: 3600, TULUYEN_FATIGUE_FREE: 120, TULUYEN_FATIGUE_MAX: 0.15,
-  TREO_EFFICIENCY: 0.10, // v15: treo = 10% tốc độ Tu Luyện bấm tay, KHÔNG nhân đôi, tích lũy tuyến tính theo thời gian. Chỉnh số này để đổi độ mạnh của treo.         // v14.2: ĐÚNG 5% tốc độ Tu Luyện bấm tay ở mọi cảnh giới (đã sửa lỗi tính thiếu). v13.3: treo máy chỉ bằng 5% tốc độ Tu Luyện bấm tay (giảm từ 10%); bấm tay không đổi
-  TREO_MAX_HOURS: 0,             // v14.2: KHÔNG giới hạn thời gian treo (trước: 4 giờ rồi xuất quan cưỡng chế). Đặt >0 để bật lại giới hạn.
+  TREO_EFFICIENCY: 0.10, // treo = 10% tốc độ Tu Luyện bấm tay, KHÔNG nhân đôi, tích lũy tuyến tính theo thời gian. Chỉnh số này để đổi độ mạnh của treo.         // v14.2: ĐÚNG 5% tốc độ Tu Luyện bấm tay ở mọi cảnh giới (đã sửa lỗi tính thiếu). v13.3: treo máy chỉ bằng 5% tốc độ Tu Luyện bấm tay (giảm từ 10%); bấm tay không đổi
+  TREO_MAX_HOURS: 0,             // KHÔNG giới hạn thời gian treo (trước: 4 giờ rồi xuất quan cưỡng chế). Đặt >0 để bật lại giới hạn.
   CHUOI_DAILY_PCT: 0.04,         // v12.5 Chuỗi Đồng Tu: thưởng mỗi ngày hoàn thành = 4% tu vi gốc của tầng hiện tại, x(1 + min(chuỗi,30)/15) => tối đa 12%
   CHUOI_MAX_REWARD_PAIRS: 3,     // mỗi người chỉ nhận thưởng từ tối đa 3 chuỗi/ngày (chuỗi thừa vẫn tăng nhưng không có thưởng) — chống cày nick phụ
   CHUOI_MILESTONES: { 3: 0.10, 7: 0.20, 14: 0.40, 30: 0.80, 60: 1.20, 100: 2.0, 200: 3.0, 365: 5.0 },   // mốc chuỗi → thưởng thêm (x tu vi gốc của tầng)
   TREO_MIN_SECONDS: 60,          // treo tối thiểu 1 phút mới xuất quan được
   TALENT_CAP: 8.1,               // trần Linh Căn × Thể Chất (Hỗn Độn 6.0 × Vô Cực 1.35 (v22.5; trước 1.5 ⇒ 9.0))
-  TALENT_EXP: 1.3,               // v13.6: hệ số tư chất hiệu dụng = (Linh Căn × Thể Chất)^1.3 — tư chất cao nhanh hơn rõ rệt, Ngũ Linh Căn + Phàm Thể (×1.0) KHÔNG đổi
+  TALENT_EXP: 1.3,               // hệ số tư chất hiệu dụng = (Linh Căn × Thể Chất)^1.3 — tư chất cao nhanh hơn rõ rệt, Ngũ Linh Căn + Phàm Thể (×1.0) KHÔNG đổi
 };
 
 // ------------------------------------------------------------------ chỉ số theo cảnh giới
@@ -52,7 +52,7 @@ const mult = (table, name) => { for (const t of table || []) if (t.name === name
 const physiqueStatMult = (row) => mult(K.THE_CHAT, row && row.the_chat);
 
 /**
- * v22.7: chỉ số cộng cho 1 TIỂU cảnh giới — ủy quyền cho game/breakthrough227.js (bảng hệ số 10 nhóm, % chỉ số hiện có + sàn tuyệt đối,
+ * chỉ số cộng cho 1 TIỂU cảnh giới — ủy quyền cho game/breakthrough227.js (bảng hệ số 10 nhóm, % chỉ số hiện có + sàn tuyệt đối,
  * × thể chất × thế giới). Giữ nguyên chữ ký cũ để mọi nơi gọi stageGain() vẫn chạy. Công thức tuyến tính cũ nằm ở stageGainLegacy (chỉ để đối chiếu/test).
  */
 function stageGain(realmIdx, worldTier = 0, row = null) { return require('./breakthrough227').minorGain(row, realmIdx, worldTier); }
@@ -77,8 +77,8 @@ function pvpPowers(a, b, Cu, opts = {}) {
   const fb = Math.max(0.5, 1 - B.PVP_REALM_GAP * gap);
   const bA = Cu.pvpBuffPct(a) * B.PVP_CP_BUFF_SCALE; const dA = Cu.pvpDebuffPct(a) * B.PVP_CP_BUFF_SCALE;
   const bB = Cu.pvpBuffPct(b) * B.PVP_CP_BUFF_SCALE; const dB = Cu.pvpDebuffPct(b) * B.PVP_CP_BUFF_SCALE;
-  const eA = 1 + T.elementAdv(a, b); const eB = 1 + T.elementAdv(b, a);      // v13.6: tương khắc linh căn (+4%, loãng theo số hành)
-  // v17: Phong Ấn Phù (chỉ Đấu Pháp, opts.foe) làm yếu sức mạnh đối thủ
+  const eA = 1 + T.elementAdv(a, b); const eB = 1 + T.elementAdv(b, a);      // tương khắc linh căn (+4%, loãng theo số hành)
+  // Phong Ấn Phù (chỉ Đấu Pháp, opts.foe) làm yếu sức mạnh đối thủ
   const foeA = opts.foe ? require('./fx17').stat(a, 'foe') : 0; const foeB = opts.foe ? require('./fx17').stat(b, 'foe') : 0;
   const powerA = Math.max(1, Cu.calcLucChien(a) * fa * (1 + bA) * (1 - dB) * eA * (1 - foeB));
   const powerB = Math.max(1, Cu.calcLucChien(b) * fb * (1 + bB) * (1 - dA) * eB * (1 - foeA));
@@ -133,7 +133,7 @@ function talentTables() {
 }
 
 module.exports = {
-  get pets() { return require('./petBalance'); },   // v14.0: cân bằng Linh Thú tập trung tại game/petBalance.js
+  get pets() { return require('./petBalance'); },   // cân bằng Linh Thú tập trung tại game/petBalance.js
   B, growthMult, physiqueStatMult, stageGain, stageGainLegacy, scaledFlat, realmProgress, pvpPowers, pvpStake, warHitFrac,
   paceMinutes, tuluyenBase, dongquanBase, paceFactor, talentMult, talentBase, effectiveTalent, talentTables,
 };

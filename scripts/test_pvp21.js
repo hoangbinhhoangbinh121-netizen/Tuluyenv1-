@@ -1,5 +1,5 @@
 'use strict';
-// V21.3 — PvP engine mới: không giới hạn hiệp, AFK=bỏ lượt, hòa (KO đôi/bế tắc/AFK đôi), đầu hàng, chốt trận 1 lần (idempotent), nhật ký, huỷ khi restart, embed không vượt giới hạn.
+// PvP engine mới: không giới hạn hiệp, AFK=bỏ lượt, hòa (KO đôi/bế tắc/AFK đôi), đầu hàng, chốt trận 1 lần (idempotent), nhật ký, huỷ khi restart, embed không vượt giới hạn.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_pvp21_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();
@@ -101,7 +101,7 @@ const NOERR = (fn, m) => { try { fn(); ok(true, m); } catch (e) { assert.fail(`$
 
   // ---------------------------------------------------------------- 6) restart: huỷ trận dở, không ai mất gì
   D.run('UPDATE cultivators SET last_pvp = 0'); s = Pvp._test.buildSession('g1', 'c1', A, B); s.message = mkMsg(); C21.setMessage(s.id, '555');
-  Pvp.SESSIONS.clear(); Pvp.BUSY.clear(); require('../src/game/settings').set('pvp_resume_window', '0');   // v21.7: mô phỏng tiến trình mới + tắt khôi phục → hành vi huỷ cũ
+  Pvp.SESSIONS.clear(); Pvp.BUSY.clear(); require('../src/game/settings').set('pvp_resume_window', '0');   // mô phỏng tiến trình mới + tắt khôi phục → hành vi huỷ cũ
   const tr = [tuvi(A), tuvi(B)]; const cnt = await Pvp.recoverStale({ channels: { fetch: async () => ({ messages: { fetch: async () => ({ edit: async () => {} }) } }) } });
   ok(cnt >= 1, 'recoverStale huỷ trận active'); ok(D.get('SELECT status, reason FROM v213_battles WHERE id = ?', s.id).reason === 'restart', 'lý do restart'); ok(tuvi(A) === tr[0] && tuvi(B) === tr[1], 'huỷ do restart: tu vi không đổi'); ok(await Pvp.recoverStale(null) === 0, 'chạy lại không huỷ gì thêm');
   Pvp.SESSIONS.clear(); Pvp.BUSY.clear();

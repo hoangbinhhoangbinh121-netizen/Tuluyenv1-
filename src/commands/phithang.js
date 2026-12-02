@@ -11,7 +11,7 @@ c('vuotthienkiep', 'Thử vượt qua Thiên Kiếp (Linh Giới hoặc Tiên Gi
 c('danhphithangsugia', 'Khiêu chiến Sứ Giả (Linh Giới hoặc Tiên Giới) để nhận Lệnh Phi Thăng', (x) => A.doDanhPhithangSugia(x.user.id));
 c('danhthuongcothuho', 'Khiêu chiến Thượng Cổ Thủ Hộ (điều kiện Phi Thăng Tiên Giới)', (x) => A.doDanhThuongcoThuho(x.user.id));
 c('thiennhanngusuy', 'Đối mặt Thiên Nhân Ngũ Suy — 5 giai đoạn (Thọ/Thân/Hồn/Đạo/Thiên), chỉ mở ở Độ Kiếp Viên Mãn', (x) => A.doVuotThiennhanngusuy(x.user.id));
-/** v19.7: gửi kết quả CHỈ cho người chơi (Phi Thăng âm thầm). Slash → ephemeral; tiền tố → nhắn riêng, không được thì mới đăng công khai để không mất kết quả. */
+/** gửi kết quả CHỈ cho người chơi (Phi Thăng âm thầm). Slash → ephemeral; tiền tố → nhắn riêng, không được thì mới đăng công khai để không mất kết quả. */
 async function sendQuiet(ctx, text) {
   if (ctx.interaction) { const i = ctx.interaction; const p = { content: text, flags: MessageFlags.Ephemeral }; return (i.deferred || i.replied) ? i.followUp(p) : i.reply(p); }
   try { await ctx.user.send(text); return ctx.message.react('🤫').catch(() => null); }

@@ -1,5 +1,5 @@
 'use strict';
-// V19.0 — Bí Cảnh Tiên Giới · Chứng Đạo Thành Đế · Đế Đạo/Đế Binh/Đế Hiệu · Công Pháp Bản Mệnh · Sự Kiện Thế Giới
+// Bí Cảnh Tiên Giới · Chứng Đạo Thành Đế · Đế Đạo/Đế Binh/Đế Hiệu · Công Pháp Bản Mệnh · Sự Kiện Thế Giới
 const { defineCommand } = require('./framework');
 const N = require('../ui/notifications');
 const B19 = require('../ui/bicanh19Views');

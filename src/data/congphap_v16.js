@@ -17,7 +17,7 @@ const GROUPS = {
   linh: { key: 'linh', label: 'Công Pháp Linh Giới', short: 'Linh Giới', icon: '🔮', world: 1 },
   tien: { key: 'tien', label: 'Công Pháp Tiên Giới', short: 'Tiên Giới', icon: '☁️', world: 2 },
   doc: { key: 'doc', label: 'Công Pháp Đặc Biệt (độc quyền)', short: 'Đặc Biệt', icon: '🌟', world: 0 },
-  de: { key: 'de', label: 'Công Pháp Đế Cảnh (V19)', short: 'Đế Cảnh', icon: '👑', world: 2 },   // v19.0: 15 công pháp Tiên Giới cao cấp (tier 1041–1055)
+  de: { key: 'de', label: 'Công Pháp Đế Cảnh', short: 'Đế Cảnh', icon: '👑', world: 2 },   // 15 công pháp Tiên Giới cao cấp (tier 1041–1055)
 };
 const GROUP_ORDER = ['nhan', 'linh', 'tien', 'doc', 'de'];
 
@@ -39,7 +39,7 @@ const CATS = {
 const CAT_ORDER = Object.keys(CATS);
 
 /** Phẩm cấp hiển thị (quy ước mới của V16). */
-const PHAM = ['Hoàng Phẩm', 'Huyền Phẩm', 'Địa Phẩm', 'Thiên Phẩm', 'Tiên Phẩm', 'Thần Phẩm', 'Hỗn Độn Phẩm', 'Tiên Vương Phẩm', 'Tiên Tôn Phẩm', 'Đế Phẩm', 'Tổ Phẩm', 'Đạo Phẩm', 'Siêu Thoát Phẩm'];   // v19.0: + 6 phẩm cấp (chỉ số 7–12)
+const PHAM = ['Hoàng Phẩm', 'Huyền Phẩm', 'Địa Phẩm', 'Thiên Phẩm', 'Tiên Phẩm', 'Thần Phẩm', 'Hỗn Độn Phẩm', 'Tiên Vương Phẩm', 'Tiên Tôn Phẩm', 'Đế Phẩm', 'Tổ Phẩm', 'Đạo Phẩm', 'Siêu Thoát Phẩm'];   // + 6 phẩm cấp (chỉ số 7–12)
 
 const FX_LABEL = {
   atk: 'Công kích', def: 'Phòng ngự', hp: 'Sinh mệnh', spd: 'Thân pháp (tốc độ)', tu: 'Tu vi nhận được', boss: 'Sát thương lên Boss',
@@ -52,7 +52,7 @@ const FX_LABEL = {
 const STAT_KEYS = ['atk', 'def', 'hp', 'spd'];
 const ROUTE_KEYS = ['absorb', 'ngo', 'regen', 'loot', 'bt', 'dodge', 'dr', 'pierce', 'crit', 'critMult', 'lifesteal', 'proc', 'failKeep', 'kiepDmg', 'kiepDodge', 'thach'];
 /** Trần của TỔNG hiệu ứng công pháp mới (cộng cả 3 quyển, đã nhân cấp). */
-const FX_CAP = {   // v16.2: nâng trần chỉ số/tu vi (để 3 quyển mới thực sự vượt công pháp cũ); các hiệu ứng route còn bị chặn thêm bởi CAPS của talent.js
+const FX_CAP = {   // nâng trần chỉ số/tu vi (để 3 quyển mới thực sự vượt công pháp cũ); các hiệu ứng route còn bị chặn thêm bởi CAPS của talent.js
   atk: 4.5, def: 4.5, hp: 5.4, spd: 4.0, tu: 8.0, boss: 2.5, luc: 3.0,
   absorb: 0.30, ngo: 0.06, regen: 1.2, loot: 0.15, bt: 0.04, dodge: 0.08, dr: 0.08, pierce: 0.10, crit: 0.07, critMult: 0.15, lifesteal: 0.06,
   proc: 0.08, failKeep: 0.10, kiepDmg: 0.45, kiepDodge: 0.12, thach: 0.60,
@@ -225,15 +225,15 @@ function upBase(price, currency) {
 
 // Công pháp độc quyền không có giá bán → chi phí nâng cấp tính theo "giá tham chiếu" tương đương cấp bậc của nó (không để quyển hiếm nâng cấp rẻ hơn quyển thường).
 const EXCL_REF = { 1031: 800000, 1032: 1000000, 1033: 90, 1034: 100, 1035: 110, 1036: 200, 1037: 400, 1038: 500, 1039: 90, 1040: 1200,
-  1046: 2500, 1047: 2800, 1048: 3000, 1049: 3200, 1050: 3500, 1051: 5000, 1052: 7000, 1053: 9000, 1054: 14000, 1055: 20000 };   // v19.0
-// ----- v16.2: tăng chỉ số / tốc độ tu luyện / thêm loại hiệu ứng -----
+  1046: 2500, 1047: 2800, 1048: 3000, 1049: 3200, 1050: 3500, 1051: 5000, 1052: 7000, 1053: 9000, 1054: 14000, 1055: 20000 };
+// ----- tăng chỉ số / tốc độ tu luyện / thêm loại hiệu ứng -----
 // Bảng RAW giữ số gốc; hệ số dưới đây nhân lên khi dựng sách (đổi 1 chỗ, không phải sửa 40 dòng). stat = atk/def/hp/spd · tu = tu vi nhận được · route = các hiệu ứng khác.
 const GROUP_SCALE = {
   nhan: { stat: 2.2, tu: 2.8, route: 1.5, pvp: 2.2 },
   linh: { stat: 2.0, tu: 3.2, route: 1.5, pvp: 2.2 },
-  tien: { stat: 2.5, tu: 3.3, route: 1.6, pvp: 3.0 },   // v22.7: 1,9/2,9/1,4/2,6 → 2,5/3,3/1,6/3,0 (Tiên Giới còn yếu hơn Tầng 201)
+  tien: { stat: 2.5, tu: 3.3, route: 1.6, pvp: 3.0 },   // 1,9/2,9/1,4/2,6 → 2,5/3,3/1,6/3,0 (Tiên Giới còn yếu hơn Tầng 201)
   doc: { stat: 2.0, tu: 2.6, route: 1.4, pvp: 2.6 },
-  de: { stat: 3.0, tu: 3.0, route: 1.5, pvp: 2.8 },   // v19.0
+  de: { stat: 3.0, tu: 3.0, route: 1.5, pvp: 2.8 },
 };
 const MULTI_STAT_BONUS = 2.8;      // quyển cộng đều ≥ 3 chỉ số (Ngũ Hành / Toàn diện): nhân thêm để vượt các công pháp cũ cộng đều (Tầng 7, 101, 102, 201)
 const MULTI_TU_BONUS = 3.0;        // …và tu vi nhận được của quyển đa chỉ số
@@ -267,12 +267,12 @@ function buffFx(fx, cat, group, pham) {
 // stat = sàn cho MỖI chỉ số mà quyển có cộng · tu = sàn tu vi (quyển Tu Luyện đã cao hơn nên không bị ảnh hưởng) · buff/debuff = sàn Đấu Pháp · sk = cộng thêm sức mạnh chiêu.
 const FLOORS = {
   linh: { stat: () => 0.54, tu: () => 0, buff: () => 0, debuff: () => 0, sk: 0 },
-  // v22.7: Tiên Giới trước đây sàn 0,66–0,98 (có quyển ≤ Tầng 201 = 0,80), tu vi 0,6–1,7 (< 2,0 của Tầng 201), buff/debuff Đấu Pháp 0,36/0,26 (< 0,55/0,42 của công pháp cũ).
+  // Tiên Giới trước đây sàn 0,66–0,98 (có quyển ≤ Tầng 201 = 0,80), tu vi 0,6–1,7 (< 2,0 của Tầng 201), buff/debuff Đấu Pháp 0,36/0,26 (< 0,55/0,42 của công pháp cũ).
   //        Nay: chỉ số sàn 1,00–1,36 (≥ 1,25× Tầng 201), tu vi sàn 2,2–3,1 (> 2,0), buff 0,58–0,67 / debuff 0,45–0,54 (> trần cũ), vẫn dưới nhóm Độc Quyền.
   tien: { stat: (i) => 1.00 + 0.04 * i, tu: (i) => 2.2 + 0.1 * i, buff: (i) => 0.58 + 0.01 * i, debuff: (i) => 0.45 + 0.01 * i, sk: 0.10 },
   doc: { stat: (i, ph) => 0.88 + 0.05 * ph + 0.03 * i, tu: (i, ph) => 2.15 + 0.1 * ph + 0.05 * i, buff: (i, ph) => 0.60 + 0.02 * ph, debuff: (i, ph) => 0.45 + 0.02 * ph, sk: 0.12 },
-  // v19.0: nhóm Đế Cảnh — sàn tăng dần theo thứ tự (i = 0..14): sàn 0,9 → 2,3 (quyển độc quyền V16 tối đa ≈ 1,6 ở sàn) nhưng vẫn dưới FX_CAP
-  // v22.7: nâng sàn khởi điểm 0,9 → 1,4 để Đế Cảnh vẫn luôn mạnh hơn Tiên Giới sau khi Tiên Giới được buff (sàn Tiên Giới tối đa 1,36)
+  // nhóm Đế Cảnh — sàn tăng dần theo thứ tự (i = 0..14): sàn 0,9 → 2,3 (quyển độc quyền V16 tối đa ≈ 1,6 ở sàn) nhưng vẫn dưới FX_CAP
+  // nâng sàn khởi điểm 0,9 → 1,4 để Đế Cảnh vẫn luôn mạnh hơn Tiên Giới sau khi Tiên Giới được buff (sàn Tiên Giới tối đa 1,36)
   de: { stat: (i) => 1.4 + 0.09 * i, tu: (i) => 3.0 + 0.2 * i, buff: (i) => 0.70 + 0.012 * i, debuff: (i) => 0.55 + 0.01 * i, sk: 0.14 },
 };
 const idxInGroup = {};
@@ -290,7 +290,7 @@ const BOOKS = RAW.map((r) => {
     pvp_buff = r3(Math.max(pvp_buff, F.buff(gi, pham))); pvp_debuff = r3(Math.max(pvp_debuff, F.debuff(gi, pham)));
     sk = r3(sk + F.sk);
   }
-  // v16.4: hiệu ứng LỰC CHIẾN (+% vào Lực Chiến tổng, tính 1 lần trong calcLucChien) — theo trung bình các chỉ số quyển cộng (quyển Tu Luyện thuần: theo tu vi)
+  // hiệu ứng LỰC CHIẾN (+% vào Lực Chiến tổng, tính 1 lần trong calcLucChien) — theo trung bình các chỉ số quyển cộng (quyển Tu Luyện thuần: theo tu vi)
   { const sv = STAT_KEYS.filter((k) => fx[k]).map((k) => fx[k]); const mean = sv.length ? sv.reduce((x, y) => x + y, 0) / sv.length : 0;
     fx.luc = r3((mean > 0 ? 0.5 * mean : 0.18 * (fx.tu || 0)) * (group === 'doc' ? 1.25 : group === 'tien' ? 1.1 : 1)); }
   return Object.freeze({
@@ -313,7 +313,7 @@ const FRAGMENTS = [
   { id: 'manh_diet_hon', name: 'Mảnh Cửu U Diệt Hồn Kinh', book: 1035, need: 20, icon: '🌙' },
   { id: 'manh_vo_thuong', name: 'Mảnh Vô Thượng Kiếm Đạo Kinh', book: 1037, need: 30, icon: '🗡️' },
   { id: 'manh_thien_ha', name: 'Mảnh Thiên Hà Tinh Thần Quyết', book: 1038, need: 25, icon: '🌌' },
-  // v19.0 — mảnh Công Pháp Đế Cảnh (rơi từ Bí Cảnh Tiên Giới, xem game/bicanh19.js)
+  // mảnh Công Pháp Đế Cảnh (rơi từ Bí Cảnh Tiên Giới, xem game/bicanh19.js)
   { id: 'manh19_de_kinh', name: 'Mảnh Vô Thượng Đế Kinh', book: 1046, need: 30, icon: '👑', v19: true },
   { id: 'manh19_tran_the', name: 'Mảnh Thiên Đế Trấn Thế Quyết', book: 1047, need: 30, icon: '🛡️', v19: true },
   { id: 'manh19_bat_hu', name: 'Mảnh Vĩnh Hằng Bất Hủ Kinh', book: 1048, need: 30, icon: '♾️', v19: true },

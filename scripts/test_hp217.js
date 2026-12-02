@@ -1,5 +1,5 @@
 'use strict';
-// V21.7 — (1) HP thật có giới hạn (hpbar) (2) lưu/khôi phục trận sau restart (3) hồi phục theo hiệp, trần thanh khi hồi máu.
+// (1) HP thật có giới hạn (hpbar) (2) lưu/khôi phục trận sau restart (3) hồi phục theo hiệp, trần thanh khi hồi máu.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_hp217_${Date.now()}.db`);
 const assert = require('node:assert'); const fs = require('node:fs'); const path = require('node:path');
 const D = require('../src/db'); D.initDb();

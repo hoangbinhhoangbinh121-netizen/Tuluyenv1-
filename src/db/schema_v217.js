@@ -1,5 +1,5 @@
 'use strict';
-/** v21.7 — Khôi phục trận PvP + Sổ cái. Chỉ THÊM bảng. */
+/** Khôi phục trận PvP + Sổ cái. Chỉ THÊM bảng. */
 const CREATE_V217 = [
   // Ảnh chụp trạng thái 1 trận đang dở (ghi sau MỖI hiệp). Xoá khi trận chốt/huỷ. state = JSON (combat21.serialize).
   `CREATE TABLE IF NOT EXISTS v217_battle_state (battle_id TEXT PRIMARY KEY, a_id TEXT NOT NULL, b_id TEXT NOT NULL, round INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL, saved_at INTEGER NOT NULL)`,

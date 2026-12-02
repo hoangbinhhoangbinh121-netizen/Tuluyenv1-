@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — KHAI THÁC (mỏ khoáng vật & khu thu thập). Mỗi lượt có thời gian thật; nhận thưởng bằng 1 UPDATE có điều kiện nên bấm dồn không nhân đôi.
+ * KHAI THÁC (mỏ khoáng vật & khu thu thập). Mỗi lượt có thời gian thật; nhận thưởng bằng 1 UPDATE có điều kiện nên bấm dồn không nhân đôi.
  * Giới hạn: tối đa 2 lượt đang chạy · số lượt/ngày theo từng khu · cảnh giới tối thiểu · (vài khu) phí Linh Thạch. Vật phẩm hiếm có trần ngày/tuần trong bảng rơi.
  */
 const D = require('../db');

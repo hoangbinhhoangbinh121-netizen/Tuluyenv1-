@@ -1,5 +1,5 @@
 'use strict';
-const E9 = require('./emo19');   // v19.1: emoji pixel riêng của V19
+const E9 = require('./emo19');   // emoji pixel riêng của V19
 /**
  * Giao diện Chứng Đạo Thành Đế V19 + Đế Đạo / Đế Binh / Đế Hiệu + Công Pháp Bản Mệnh.
  * Nút tĩnh: `cd19|<uid>|<act>|<arg>` (Chứng Đạo / Đế) và `bm19|<uid>|<act>|<arg>` (Bản Mệnh) — sống sót qua restart; trạng thái nằm trong DB.
@@ -11,7 +11,7 @@ const R = require('../game/realm');
 const Cu = require('../game/cultivator');
 const CD = require('../game/chungdao19');
 const FX = require('../game/fx19');
-const CFX = require('./chungdaoFx');   // v19.3: hiệu ứng ảnh/GIF (thuần trình diễn, có dự phòng chữ)
+const CFX = require('./chungdaoFx');   // hiệu ứng ảnh/GIF (thuần trình diễn, có dự phòng chữ)
 const BM = require('../game/benmenh19');
 const D16 = require('../data/congphap_v16');
 const { registerStatic, showModal, safeReply } = require('./kit');
@@ -41,7 +41,7 @@ function preView(uid) {
     ).setFooter({ text: why ? why.replace(/\*\*/g, '').slice(0, 200) : 'Đủ điều kiện — bắt đầu sẽ trừ tài nguyên ngay' });
   return CFX.dressPre({ embeds: [emb], components: [rowOf(btn(cid(uid, 'begin'), 'Bắt Đầu Đại Kiếp', E9.comp('dekiep', '⚡'), DG, !!why), btn(cid(uid, 'hist'), 'Lịch Sử Chứng Đạo', '📖', GR), btn(cid(uid, 'rf'), 'Làm mới', '🔄', GR)), rowOf(btn(cid(uid, 'guide', 'ov'), 'Hướng dẫn lụm vật phẩm', E9.comp('chungdao', '📘'), SU))] });
 }
-/** v19.10: Bản hướng dẫn lụm vật phẩm Chứng Đạo (dữ liệu thật từ game/chungdaoGuide.js). */
+/** Bản hướng dẫn lụm vật phẩm Chứng Đạo (dữ liệu thật từ game/chungdaoGuide.js). */
 function guideView(uid, page = 'ov') {
   const G = require('../game/chungdaoGuide'); const all = G.pages(uid); const key = G.PAGE_KEYS.some(([k]) => k === page) ? page : 'ov'; const pg = all[key];
   const emb = new EmbedBuilder().setColor(0xf1c40f).setTitle(pg.title.slice(0, 250)).addFields(...(pg.fields || []).map((f) => ({ name: f.name.slice(0, 250), value: String(f.value).slice(0, 1020) })))
@@ -72,7 +72,7 @@ function deView(uid, tab = 'ov', note = '') {
   const rows = [tabRow(uid, tab)];
   if (tab === 'ov') {
     const hieu = FX.hieuOf(uid); const dao = s.de_dao ? FX.DE_DAO[s.de_dao] : null; const eq = s.binh_eq ? FX.DE_BINH[s.binh_eq] : null;
-    emb.setTitle(`${E9.k('dean', '👑')} ${hieu ? `「${hieu}」` : 'Tiên Đế'}`).setDescription(`**${R.realmDisplay(row.realm_index, row.stage_index, true)}** ${s.grand ? '_(Tiên Đế từ trước V19)_' : `· Chứng Đạo lúc <t:${Math.floor(s.passed_at)}:D>`}`)
+    emb.setTitle(`${E9.k('dean', '👑')} ${hieu ? `「${hieu}」` : 'Tiên Đế'}`).setDescription(`**${R.realmDisplay(row.realm_index, row.stage_index, true)}** ${s.grand ? '_(Tiên Đế từ trước khi có Chứng Đạo)_' : `· Chứng Đạo lúc <t:${Math.floor(s.passed_at)}:D>`}`)
       .addFields({ name: `${E9.k('dedao', '☯️')} Đế Đạo chính`, value: dao ? `${E9.dao(s.de_dao, dao.icon)} **${dao.name}** · cấp **${s.de_dao_lv}/${FX.DAO_MAX_LEVEL}** · thức tỉnh ${s.de_dao_awake}/2\n${dao.desc}` : '_Chưa lĩnh ngộ — vào tab **Đế Đạo**_' },
         { name: `${E9.k('debinh', '🗡️')} Đế Binh đang mang`, value: eq ? `${E9.binh(s.binh_eq, eq.icon)} **${eq.name}** +${binh[s.binh_eq] || 0}\n${fxText(eq.fx)}\n_${eq.skill}: ${eq.skillDesc}_` : '_Chưa có — vào tab **Đế Binh** để chế tạo_' },
         { name: `${E9.k('dehieu', '🏷️')} Đế Hiệu`, value: hieu || '_Chưa đặt — tab **Đế Hiệu**_' });
@@ -104,7 +104,7 @@ function open(uid) {
 }
 const resultEmbed = (r) => new EmbedBuilder().setColor(r.win ? 0x2ecc71 : 0xe74c3c).setTitle(r.win ? `${E9.k('dean', '👑')} CHỨNG ĐẠO THÀNH ĐẾ!` : '💥 CHỨNG ĐẠO THẤT BẠI').setDescription(r.text + (r.win && r.emperor && r.emperor.seq ? `\n\n👑 Bạn là Đế Giả thứ **${r.emperor.seq}** của chư thiên${r.emperor.first ? ' — **Người Đầu Tiên Chứng Đạo**' : ''}. Danh xưng đã khắc vào Đế Đạo Thiên Bi.` : '') + (!r.win && r.refund && Object.keys(r.refund).length ? `\n\n♻️ Hoàn: ${Object.entries(r.refund).map(([id, n]) => `${n} ${CD.itemName(id)}`).join(' · ')}` : ''));
 async function announceWin(i, r) {
-  // v22.6: thông báo toàn server đúng mẫu "Đế Giả Giáng Lâm" — ghi sổ + gửi idempotent (emperor226): mở lại giao diện / tải lại bot KHÔNG gửi lần hai.
+  // thông báo toàn server đúng mẫu "Đế Giả Giáng Lâm" — ghi sổ + gửi idempotent (emperor226): mở lại giao diện / tải lại bot KHÔNG gửi lần hai.
   try {
     const EM = require('../game/emperor226');
     if (i.guildId) D.run("UPDATE de226_emperors SET guild_id = ? WHERE user_id = ? AND guild_id = '' AND ann_state = 0", String(i.guildId), String(i.user.id));
@@ -173,7 +173,7 @@ function bmView(uid, note = '') {
     emb.addFields({ name: `${bm.book.icon || '📖'} ${bm.book.name} — cấp ${lv}`, value: `Phẩm: ${bm.book.phamName || ''} · thức tỉnh **${bm.awaken}/3**\nLĩnh ngộ: ${bar(bm.exp, 100, 12)} **${bm.exp}/100**${next ? '' : ' _(đã tối đa)_'}` },
       { name: `${E9.k('thucngo19', '🌟')} Thức tỉnh`, value: BM.AWAKEN.map((a, i) => `${bm.awaken > i ? '✅' : '🔒'} **Cấp ${a.level} — ${a.name}:** ${a.desc}`).join('\n') },
       { name: '💰 Chi phí', value: `Lĩnh ngộ: ${fmt(BM.insightCost(bm.awaken))} Linh Thạch (+${BM.INSIGHT_GAIN}, tối đa ${BM.DAILY_INSIGHT} lần/ngày)\n${next ? `Thức tỉnh ${bm.awaken + 1}: ${BM.costText(BM.awakenCost(bm.awaken))}` : ''}\nĐổi Bản Mệnh: ${BM.costText(BM.changeCost(bm.changes))}` });
-  } else emb.addFields({ name: 'Chưa có Bản Mệnh', value: 'Chọn một công pháp mới (V16/V19) đã sở hữu bên dưới. **Lần đầu miễn phí.**' });
+  } else emb.addFields({ name: 'Chưa có Bản Mệnh', value: 'Chọn một công pháp mới đã sở hữu bên dưới. **Lần đầu miễn phí.**' });
   emb.addFields({ name: `${E9.k('linhngo19', '🪷')} Nguồn lĩnh ngộ`, value: 'Bí Cảnh Tiên Giới (+1/tầng, +4 tầng cuối), Boss Thế Giới Đế Cấp (+3), nút Lĩnh Ngộ.' });
   if (note) emb.setFooter({ text: note.replace(/\*\*/g, '').slice(0, 200) });
   const rows = [];

@@ -51,12 +51,12 @@ function run({ force = false } = {}) {
   try { Inv.prune(); } catch (_) { /* bỏ qua */ }
   if (!force && flagGet()) return { skipped: true };
   let bk = null; let bkErr = null;
-  try { bk = backup(); } catch (e) { bkErr = e.message; console.error('⚠️ Không sao lưu được trước migration v17:', e.message); }
+  try { bk = backup(); } catch (e) { bkErr = e.message; console.error('⚠️ Không sao lưu được trước migration:', e.message); }
   const before = snapshot();
   // Chỉ buộc tính lại bộ nhớ đệm hiệu ứng (V17 chưa có hiệu ứng nào) — không đụng dữ liệu người chơi.
   let reset = 0; try { reset = D.run("UPDATE cultivators SET fx17 = '' WHERE fx17 IS NOT NULL AND fx17 != ''").changes; } catch (_) { /* cột chưa có → không sao */ }
   const after = snapshot(); const bad = diff(before, after);
-  if (bad.length) console.error(`🚨 MIGRATION V17 LỆCH SỐ LIỆU (${bad.length}): ${bad.slice(0, 10).join(' | ')} — khôi phục từ ${bk}`);
+  if (bad.length) console.error(`🚨 MIGRATION BÁCH NGHỀ LỆCH SỐ LIỆU (${bad.length}): ${bad.slice(0, 10).join(' | ')} — khôi phục từ ${bk}`);
   const info = { at: Math.floor(Date.now() / 1000), backup: bk, backupError: bkErr, players: before.players, fxReset: reset, ok: bad.length === 0, diff: bad.slice(0, 50), totals: { linh_thach: after.linh_thach, pets: after.pets, itemKinds: Object.keys(after.items).length, itemQty: Object.values(after.items).reduce((s, x) => s + x, 0) } };
   D.run('INSERT OR REPLACE INTO bot_flags (key, value) VALUES (?, ?)', FLAG, JSON.stringify(info));
   return { skipped: false, ...info };
@@ -77,7 +77,7 @@ function rollback({ dropV17Data = false } = {}) {
 /** Bảng đối chiếu thực tế trên máy chủ (admin): mỗi vật phẩm — kho lưu, số người giữ, tổng số lượng — + tình trạng migration. */
 function reportText() {
   const { I } = require('./catalog17'); const T = Inv.totals(); const st = status(); const L = [];
-  L.push(`MIGRATION V17: ${st ? `đã chạy ${new Date(st.at * 1000).toISOString()} · ${st.ok ? 'đối chiếu KHỚP' : `LỆCH ${st.diff.length} mục`} · sao lưu ${st.backup || '—'}` : 'CHƯA chạy'}`);
+  L.push(`MIGRATION BÁCH NGHỀ: ${st ? `đã chạy ${new Date(st.at * 1000).toISOString()} · ${st.ok ? 'đối chiếu KHỚP' : `LỆCH ${st.diff.length} mục`} · sao lưu ${st.backup || '—'}` : 'CHƯA chạy'}`);
   const snap = snapshot(); L.push(`Người chơi ${snap.players} · Linh Thạch ${snap.linh_thach} · Linh Thú ${snap.pets} · Mảnh bí tịch ${snap.congphap_frag}`);
   L.push('', 'id | tên | danh mục | kho lưu | số người giữ | tổng');
   for (const it of I.ITEMS) { const rows = Object.values(T).filter((x) => x.id === it.id); const q = rows.reduce((a, x) => a + x.qty, 0); const h = rows.reduce((a, x) => a + x.holders, 0);

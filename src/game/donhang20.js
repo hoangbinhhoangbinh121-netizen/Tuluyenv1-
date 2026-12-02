@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V20.0 — ĐƠN HÀNG NGHỀ NGHIỆP: mỗi ngày 3 đơn (sinh theo ngày + người chơi, ổn định trong ngày), làm theo giai đoạn cao nhất bạn đã đạt.
+ * ĐƠN HÀNG NGHỀ NGHIỆP: mỗi ngày 3 đơn (sinh theo ngày + người chơi, ổn định trong ngày), làm theo giai đoạn cao nhất bạn đã đạt.
  * Loại đơn: chế N sản phẩm · khai thác N lượt · thu hoạch N cây · giao nguyên liệu. Mỗi đơn nhận thưởng đúng 1 lần. Thưởng là Linh Thạch + EXP nghề (+ nguyên liệu); trần cố định 3 đơn/ngày.
  */
 const crypto = require('crypto');

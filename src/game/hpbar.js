@@ -1,6 +1,6 @@
 'use strict';
 /**
- * v21.7 — Thanh sinh lực PvP theo "HP thật có giới hạn" (xem docs/audit_v21_3/13_HP_THAT_PVP_V21_7.md).
+ * Thanh sinh lực PvP theo "HP thật có giới hạn" (xem docs/audit_v21_3/13_HP_THAT_PVP_V21_7.md).
  * hpPool vẫn là { A, B } (đơn vị = điểm thanh) nhưng mỗi bên có TRẦN riêng, gắn vào hpPool dưới thuộc tính không liệt kê `max`.
  * Mọi chỗ hồi sinh lực dùng cap(hp, side) thay cho số 100 cố định. Chế độ cũ ('norm') → cả hai trần = 100 (hành vi y như trước).
  */

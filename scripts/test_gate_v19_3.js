@@ -1,5 +1,5 @@
 'use strict';
-// V19.3 — (1) Thiên Nhân Ngũ Suy hồi chiêu 12 giờ/giai đoạn (v19.8); (2) Bí Cảnh Tiên Giới: thông báo nêu RÕ điều kiện Phi Thăng Tiên Giới còn thiếu, và vào được ngay sau khi phi thăng.
+// (1) Thiên Nhân Ngũ Suy hồi chiêu 12 giờ/giai đoạn (v19.8); (2) Bí Cảnh Tiên Giới: thông báo nêu RÕ điều kiện Phi Thăng Tiên Giới còn thiếu, và vào được ngay sau khi phi thăng.
 process.env.TULUYEN_DB_PATH = require('node:path').join(require('node:os').tmpdir(), `tg_gate193_${Date.now()}.db`);
 const assert = require('node:assert');
 const D = require('../src/db'); D.initDb();
@@ -23,7 +23,7 @@ const FULL = (id, tier) => { const lcol = R.lenhCol(tier); D.run(`UPDATE cultiva
   const s2 = mk(802, 9, 22, 1); FULL(s2, 1); D.run('UPDATE cultivators SET thiennhanngusuy_passed = 0, ngusuy_stage = 2, ngusuy_started = 1, last_thiennhanngusuy = ?, tu_vi = 1e9 WHERE user_id = ?', now() - 13 * 3600, s2);
   ok(!/tích tụ thêm ý chí/.test(A.doVuotThiennhanngusuy(s2)), 'người đang chịu suy từ 13 giờ trước không còn bị khóa');
 
-  // ---- 1b) v20.4: tỉ lệ thành công MỖI giai đoạn Ngũ Suy = 99% (người yếu cũng vậy)
+  // ---- 1b) tỉ lệ thành công MỖI giai đoạn Ngũ Suy = 99% (người yếu cũng vậy)
   ok(K.NGUSUY_SUCCESS_RATE === 0.99, 'NGUSUY_SUCCESS_RATE mặc định 0.99');
   let pass = 0; const N = 600;
   for (let i = 0; i < N; i += 1) {
