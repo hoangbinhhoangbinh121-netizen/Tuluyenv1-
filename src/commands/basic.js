@@ -90,6 +90,35 @@ defineCommand({
     return ctx.send(one(ctx.user.id));
   },
 });
+defineCommand({
+  name: 'chandoandotpha', description: 'Chẩn đoán vì sao đột phá không tăng chỉ số: ?chandoandotpha · Admin: ?chandoandotpha <ID>', needsCultivator: true, prefixOnly: true,
+  options: [{ name: 'id', type: 'string', required: false, description: 'Admin: ID Discord cần chẩn đoán' }],
+  async run(ctx) {
+    const BP = require('../game/budotpha227'); const AC = require('../game/autocap227'); const G = require('../data/growth227'); const Cu = require('../game/cultivator'); const SS = require('../game/stat21'); const D = require('../db'); const { fmtNum } = require('../util'); const { isAdminApprover } = require('./framework');
+    const raw = ctx.message ? ctx.message.content.split(/\s+/).slice(1).join(' ') : String((ctx.args && ctx.args.id) || '');
+    const other = (raw.match(/\d{15,}/g) || [])[0]; if (other && other !== ctx.user.id && !isAdminApprover(ctx.user.id)) return ctx.send('❌ Chỉ Admin được chẩn đoán người khác.');
+    const uid = other || ctx.user.id; const row = Cu.getCultivator(uid); if (!row) return ctx.send('❌ Không tìm thấy nhân vật.');
+    let ver = '?'; try { ver = require('../../package.json').version; } catch (_) { /* bỏ qua */ }
+    const cap = G.STAT_CAP; const st = [['❤️ HP', 'hp'], ['⚔️ ATK', 'atk'], ['🛡️ DEF', 'def_'], ['⚡ SPD', 'spd']];
+    const over = st.filter(([, c]) => Number(row[c]) >= cap);
+    const logs = D.all('SELECT * FROM bt227_log WHERE user_id = ? ORDER BY id DESC LIMIT 5', String(uid)); const nLog = (D.get('SELECT COUNT(*) AS c FROM bt227_log WHERE user_id = ?', String(uid)) || {}).c || 0;
+    const nComp = (D.get('SELECT COUNT(*) AS c FROM bt227_comp WHERE user_id = ?', String(uid)) || {}).c || 0;
+    const pend = BP.pending(uid).length; const pl = BP.plan(uid); let lc = 0; try { lc = SS.snapshot(row).lucChien; } catch (_) { /* bỏ qua */ }
+    const L = [`🩺 **Chẩn đoán đột phá** — <@${uid}>`, `Phiên bản bot đang chạy: **${ver}** · Trần chỉ số gốc: **${fmtNum(cap)}** · Tự bù: **${AC.budotphaAuto() ? 'BẬT' : 'TẮT'}**`,
+      `Chỉ số gốc: ${st.map(([n, c]) => `${n} ${fmtNum(row[c])} (${(Number(row[c]) / cap * 100).toFixed(1)}% trần)`).join(' · ')}`, `🔥 Lực Chiến: ${fmtNum(lc)}`,
+      `Nhật ký đột phá (V22.7+): **${nLog}** lần · cần bù: **${pend}** · đã bù: **${nComp}**`];
+    if (logs.length) L.push('5 lần gần nhất: ' + logs.map((e) => `${e.from_realm}/${e.from_stage}→${e.to_realm}/${e.to_stage} [HP ${fmtNum(e.hp_gain)} · ATK ${fmtNum(e.atk_gain)} · DEF ${fmtNum(e.def_gain)} · SPD ${fmtNum(e.spd_gain)}]`).join(' | '));
+    L.push('**Kết luận:**');
+    if (over.length) L.push(`• ⚠️ ${over.map(([n]) => n).join(', ')} đã **chạm/vượt trần ${fmtNum(cap)}** → đột phá KHÔNG cộng được chỉ số đó (chỉ số gốc quá lớn, bị chặn để không tràn số). Cần Admin quyết định hướng xử lý.`);
+    if (!AC.budotphaAuto()) L.push('• Công tắc tự bù đang **TẮT** (`?budotpha auto bat`).');
+    if (!nLog) L.push('• Chưa có nhật ký đột phá nào (bot < 22.7.0 hoặc chưa đột phá lần nào từ V22.7.0) → `?budotpha` không có gì để bù. Dùng Admin `?capchiso <ID>` để kéo chỉ số về chuẩn cảnh giới.');
+    if (pl && pl.any) L.push(`• Còn **${pl.count}** lần đột phá thiếu chỉ số, sẽ bù: ❤️ +${fmtNum(pl.total.hp)} · ⚔️ +${fmtNum(pl.total.atk)} · 🛡️ +${fmtNum(pl.total.def)} · ⚡ +${fmtNum(pl.total.spd)} → gõ \`?budotpha\`.`);
+    else if (pend && !over.length) L.push('• Có lần đột phá +0 nhưng công thức hiện tại tính ra không còn phần nào để bù.');
+    if (nComp && !(pl && pl.any)) L.push(`• Đã bù ${nComp} lần trước đó; không còn gì để bù thêm.`);
+    if (L[L.length - 1] === '**Kết luận:**') L.push('• Không thấy vấn đề: chưa chạm trần, không có lần +0 nào chưa bù. Nếu vẫn thấy chỉ số không đổi, hãy gửi nguyên tin nhắn này cho người hỗ trợ.');
+    return ctx.send(L.join('\n').slice(0, 1900));
+  },
+});
 defineCommand({ name: 'canngo', description: 'Cảm ngộ đạo pháp', needsCultivator: true, run: (ctx) => ctx.send({ embeds: [CULT.simple(A.doCanngo(ctx.user.id), 'CẢM NGỘ')] }) });
 defineCommand({ name: 'linhmach', description: 'Hấp thụ linh khí từ linh mạch', needsCultivator: true, run: (ctx) => ctx.send({ embeds: [CULT.simple(A.doLinhmach(ctx.user.id), 'LINH MẠCH')] }) });
 defineCommand({ name: 'hoihp', description: 'Xem tiến trình hồi Sinh Mệnh theo thời gian', needsCultivator: true, run: (ctx) => ctx.send({ embeds: [CULT.simple(A.doHoiHp(ctx.user.id), 'HỒI PHỤC')] }) });

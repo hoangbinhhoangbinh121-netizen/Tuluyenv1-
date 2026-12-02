@@ -39,8 +39,9 @@ const CHUNGDAO = { lcPct: 1.05, baseMult: 6 };
 /** Thế giới: cùng một cảnh giới, thế giới càng cao linh khí càng dày → gần như cùng nhịp nhưng nhỉnh hơn một chút. */
 const WORLD_FACTOR = [1.0, 1.1, 1.2, 1.35, 1.5, 1.7];
 
-/** Hạn mức an toàn: chỉ số GỐC tối đa. Người chơi cũ lên cao theo công thức cấp số nhân có thể đã có chỉ số gốc ≫ 1e13 — trần quá thấp (1e13) làm họ nhận +0 khi đột phá. 2e14 (gấp 20 lần trước) vẫn đảm bảo Lực Chiến cực đại (trần + mọi hệ số lớn nhất ≈ 8,2e15) còn nằm trong số nguyên an toàn của JS (< 9,007e15). */
-const STAT_CAP = 2e14;
+/** Hạn mức an toàn: chỉ số GỐC tối đa. Người chơi cũ lên cao theo công thức cấp số nhân (hoặc tài khoản Admin chỉnh tay) có thể có chỉ số gốc rất lớn — trần thấp làm họ nhận +0 khi đột phá.
+ *  1e17: Lực Chiến cực đại (trần + mọi hệ số lớn nhất ≈ 4,1e18) vẫn dưới giới hạn số nguyên 64-bit của SQLite (9,22e18). Trên 9e15 số JS không còn chính xác tuyệt đối từng đơn vị (sai số tương đối ~1e-16) — chấp nhận được cho chỉ số; người chơi bình thường không bao giờ chạm mức này. */
+const STAT_CAP = 1e17;
 
 const BASE_GAIN = { hp: 20, atk: 5, def: 5, spd: 3 };
 

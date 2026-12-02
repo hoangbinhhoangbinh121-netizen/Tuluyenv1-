@@ -2,6 +2,10 @@
 
 Bản ghi lịch sử các đợt cập nhật (mới nhất ở trên). Báo cáo chi tiết từng đợt nằm ở các tệp `BAO_CAO_*.md`.
 
+**22.7.9** — Nâng trần chỉ số gốc khi đột phá từ 2e14 lên 1e17: tài khoản có chỉ số gốc rất lớn (công thức cũ / Admin chỉnh tay) nay vẫn được cộng chỉ số và Lực Chiến thay vì +0; `?budotpha` bù được cho họ. Xem `BAO_CAO_V22_7_9.md`.
+
+**22.7.8** — Thêm lệnh chẩn đoán `?chandoandotpha [ID]` (chỉ đọc): hiện phiên bản bot đang chạy, trần chỉ số, % chỉ số gốc so với trần, nhật ký đột phá, số lần cần/đã bù và kết luận vì sao đột phá không tăng chỉ số. Xem `BAO_CAO_V22_7_8.md`.
+
 **22.7.7** — Khởi động là quét bù đột phá +0 ngay, độc lập với công tắc bù theo chuẩn cảnh giới (`?capchiso auto tat` không còn làm mất bước này); sửa log sai khi `?budotpha auto tat`. Xem `BAO_CAO_V22_7_7.md`.
 
 **22.7.6** — Tự động quét & bù đột phá +0: quét khi khởi động, định kỳ mỗi 10 phút, và bù NGAY sau lần đột phá có chỉ số +0 (kết quả hiện dòng "Tự bù chỉ số"); sao lưu tối đa 1 lần/6 giờ; công tắc `?budotpha auto bat|tat` hoặc env `AUTO_BUDOTPHA=off`. Xem `BAO_CAO_V22_7_6.md`.

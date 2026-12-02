@@ -248,8 +248,8 @@ ok(worldRuns[2].report.gain.lc > worldRuns[0].report.gain.lc, '7. Tiên Giới t
   // trường hợp cực đoan: chỉ số gốc chạm trần + mọi hệ số cộng thêm lớn nhất
   const ext = { ...Cu.getCultivator(mk()), the_chat: 'Vô Cực Đạo Thể', hp: G.STAT_CAP, atk: G.STAT_CAP, def_: G.STAT_CAP, spd: G.STAT_CAP, cong_phap_bonus: 6, phap_bao_bonus: 6, ruong_bonus_lucchien: 5e9, tu_vi: 9e15, world_tier: 2, realm_index: 27, stage_index: 3 };
   const pl = BT.plan(ext, [27, 3], [28, 0], 'dotpha'); ok(['hp', 'atk', 'def', 'spd'].every((k) => pl.total[k] === 0) && pl.capped, '10. chỉ số đã chạm trần → không cộng thêm (không tràn), có cờ capped');
-  const lcMax = Cu.calcLucChien(ext); ok(Number.isSafeInteger(lcMax) && lcMax < Number.MAX_SAFE_INTEGER, `10. Lực Chiến tối đa (trần + hệ số lớn nhất) = ${lcMax.toExponential(3)} vẫn là số nguyên an toàn`);
-  const near = { ...ext, hp: G.STAT_CAP - 5, atk: G.STAT_CAP - 5 }; const pn = BT.plan(near, [27, 3], [28, 0], 'chungdao'); ok(pn.total.hp === 5 && pn.total.atk === 5, '10. sát trần: chỉ cộng đủ đến trần, không vượt');
+  const lcMax = Cu.calcLucChien(ext); ok(Number.isFinite(lcMax) && lcMax < 9.2e18, `10. Lực Chiến tối đa (trần + hệ số lớn nhất) = ${lcMax.toExponential(3)} vẫn nằm trong số nguyên 64-bit của SQLite (< 9,22e18)`);
+  const near = { ...ext, hp: G.STAT_CAP - 1e4, atk: G.STAT_CAP - 1e4 }; const pn = BT.plan(near, [27, 3], [28, 0], 'chungdao'); ok(pn.total.hp === 1e4 && pn.total.atk === 1e4, '10. sát trần: chỉ cộng đủ đến trần, không vượt');
   for (let r = 0; r < K.MAX_REALM_IDX; r += 1) { const p = BT.plan({ ...ext, hp: 1, atk: 1, def_: 1, spd: 1, ruong_bonus_lucchien: 0, tu_vi: 0, world_tier: 2 }, [r, 3], [r + 1, 0], 'dotpha'); ok(['hp', 'atk', 'def', 'spd'].every((k) => Number.isSafeInteger(p.total[k]) && p.total[k] >= 1), `10. người chỉ số rất thấp ở cảnh giới ${r}→${r + 1}: vẫn tăng ≥ 1 và an toàn`); }
 }
 
@@ -442,13 +442,15 @@ ok(worldRuns[2].report.gain.lc > worldRuns[0].report.gain.lc, '7. Tiên Giới t
 // ===================================================================== 18. v22.7.5 — TRẦN CHỈ SỐ GỐC (hết "toàn +0") + BÙ ĐỘT PHÁ BỊ +0
 {
   const BP = require('../src/game/budotpha227'); const AC = require('../src/game/autocap227');
-  ok(G.STAT_CAP >= 2e14, '18. trần chỉ số gốc đã nâng (≥ 2e14, gấp 20 lần trước)');
+  ok(G.STAT_CAP >= 1e17, '18. trần chỉ số gốc đã nâng (≥ 1e17)');
   // người có chỉ số gốc cao kiểu cấp số nhân (trước đây ≥ 1e13 → +0)
   const hi = mk({ realm_index: 12, stage_index: 0, world_tier: 2, hp: 3e13, atk: 3e13, def_: 3e13, spd: 3e13, ruong_bonus_lucchien: 5e9 });
   const dh = breakUntil(hi); ok(dh && dh.kind === 'success', '18. người chỉ số gốc 3e13: đột phá được');
   ok(['hp', 'atk', 'def', 'spd'].every((k) => dh.report.gain[k] > 0) && dh.report.gain.lc > 0, '18. tiểu cảnh giới: HP/ATK/DEF/SPD/Lực Chiến đều TĂNG (không còn +0)');
   const hiMajor = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 3e13, atk: 3e13, def_: 3e13, spd: 3e13, ruong_bonus_lucchien: 5e9 });
   const dm = breakUntil(hiMajor); ok(dm && dm.major && ['hp', 'atk', 'def', 'spd'].every((k) => dm.report.gain[k] > 0) && dm.report.gain.lc > 0, '18. đại cảnh giới: mọi chỉ số + Lực Chiến đều TĂNG');
+  const huge = mk({ realm_index: 12, stage_index: 0, world_tier: 2, hp: 3e16, atk: 3e16, def_: 3e16, spd: 3e16, ruong_bonus_lucchien: 5e9 });
+  const dhu = breakUntil(huge); ok(['hp', 'atk', 'def', 'spd'].every((k) => dhu.report.gain[k] > 0) && dhu.report.gain.lc > 0, '18. người chỉ số gốc 3e16 (admin chỉnh / công thức cũ): đột phá VẪN tăng chỉ số và Lực Chiến');
   // chạm trần thật: báo rõ, không im lặng
   const top = { ...Cu.getCultivator(mk({ world_tier: 2 })), hp: G.STAT_CAP, atk: G.STAT_CAP, def_: G.STAT_CAP, spd: G.STAT_CAP };
   const pt = BT.plan(top, [14, 0], [14, 1], 'dotpha'); ok(pt.capped === false || pt.total.hp === 0, '18. kế hoạch ở trần: không vượt trần');
@@ -548,6 +550,22 @@ ok(worldRuns[2].report.gain.lc > worldRuns[0].report.gain.lc, '7. Tiên Giới t
   ok(r2.skipped === 'off' && r2.budotpha && r2.budotpha.fixed >= 1 && Cu.getCultivator(b).atk > 3e13, '20. tắt bù theo chuẩn cảnh giới (autocapchiso=off) KHÔNG làm mất bước quét đột phá +0 lúc khởi động'); S.set('autocapchiso', 'on');
   S.set('autobudotpha', 'off'); const c = mkBad(); const r3 = AC.run(); ok(Cu.getCultivator(c).atk === 3e13 && !(r3.budotpha && r3.budotpha.fixed), '20. công tắc autobudotpha=off: khởi động không bù (và không báo lỗi)'); S.set('autobudotpha', 'on');
   const r4 = AC.run(); ok(r4.budotpha && r4.budotpha.fixed >= 1 && Cu.getCultivator(c).atk > 3e13, '20. bật lại → lần khởi động sau bù tiếp');
+}
+
+
+// ===================================================================== 21. v22.7.8 — ?chandoandotpha
+{
+  const cmd = FR.registry.get('chandoandotpha'); ok(cmd && cmd.prefixOnly, '21. lệnh chandoandotpha là prefixOnly');
+  const run = async (text, uid) => { const sent = []; const msg = { content: text, author: { id: uid }, guild: null, channel: {}, mentions: { users: new Map() }, attachments: new Map(), reply: async (p) => { sent.push(p); } }; await cmd.run({ message: msg, user: msg.author, args: { id: text }, send: async (p) => { sent.push(typeof p === 'string' ? p : JSON.stringify(p)); } }); return sent.join('\n'); };
+  const capped = mk({ realm_index: 12, hp: G.STAT_CAP, atk: G.STAT_CAP * 2, def_: G.STAT_CAP, spd: G.STAT_CAP });
+  const t1 = await run('?chandoandotpha', capped); ok(/Phiên bản bot đang chạy: \*\*22\./.test(t1) && /chạm\/vượt trần/.test(t1), '21. người chạm trần: chẩn đoán nói rõ "chạm/vượt trần" + hiện phiên bản bot');
+  const fine = mk({ realm_index: 5 }); const t2 = await run('?chandoandotpha', fine); ok(/Chưa có nhật ký đột phá/.test(t2) && !/chạm\/vượt trần/.test(t2), '21. người chưa có nhật ký: nói rõ chưa có gì để bù, gợi ý ?capchiso');
+  const LOG = 'INSERT INTO bt227_log (user_id, ts, kind, from_realm, from_stage, to_realm, to_stage, world_tier, hp_gain, atk_gain, def_gain, spd_gain, lc_gain, pct) VALUES (?,?,?,?,?,?,?,?,0,0,0,0,0,0)';
+  const bad = mk({ realm_index: 21, stage_index: 0, world_tier: 2, hp: 3e13, atk: 3e13, def_: 3e13, spd: 3e13, ruong_bonus_lucchien: 5e9 }); D.run(LOG, String(bad), 1, 'minor', 20, 0, 20, 1, 2);
+  const t3 = await run('?chandoandotpha', bad); ok(/Còn \*\*1\*\* lần đột phá thiếu chỉ số/.test(t3) && /\?budotpha/.test(t3), '21. người có lần +0 còn bù được: báo số lần + mức sẽ bù + gợi ý ?budotpha');
+  const t4 = await run(`?chandoandotpha ${bad}`, fine); ok(/Chỉ Admin/.test(t4), '21. người thường không chẩn đoán người khác');
+  const t5 = await run(`?chandoandotpha ${bad}`, '9990006'); ok(/Chẩn đoán đột phá/.test(t5) && t5.includes(String(bad)), '21. admin chẩn đoán theo ID');
+  ok(Cu.getCultivator(bad).atk === 3e13, '21. lệnh chẩn đoán CHỈ ĐỌC (không đổi chỉ số)');
 }
 
 console.log(`✅ test_breakthrough227: ${n} kiểm tra đạt`);

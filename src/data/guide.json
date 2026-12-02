@@ -33,6 +33,10 @@
         "(?budotpha [xem]) Bù chỉ số cho các lần đột phá đã bị +0 (do trần chỉ số cũ chặn). Mỗi lần đột phá chỉ được bù một lần. Admin: ?budotpha <ID…> hoặc ?budotpha all (thêm xem để chỉ xem trước). Bot tự quét & bù khi khởi động, mỗi 10 phút và ngay sau đột phá bị +0. Admin: ?budotpha auto bat|tat."
       ],
       [
+        "chandoandotpha",
+        "(?chandoandotpha) Chẩn đoán vì sao đột phá không tăng chỉ số: hiện phiên bản bot, trần chỉ số, % chỉ số so với trần, nhật ký đột phá, số lần cần bù và kết luận. Admin: ?chandoandotpha <ID>."
+      ],
+      [
         "canngo",
         "Cảm ngộ đạo pháp, có cơ hội nhận thêm tu vi/buff."
       ],
