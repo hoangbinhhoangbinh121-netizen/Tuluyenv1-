@@ -519,11 +519,15 @@
       ],
       [
         "restore_db",
-        "Khôi phục database từ file .db đính kèm, hoặc bản sao lưu gần nhất"
+        "THAY HẲN database từ file .db/.gz/.zip đính kèm HOẶC link tải trực tiếp (Google Drive/Dropbox/GitHub); bỏ trống = bản sao lưu gần nhất. Tải thẳng xuống đĩa nên file lớn vẫn nhanh."
       ],
       [
         "nhapdb",
-        "Nhập TOÀN BỘ dữ liệu từ file .db cũ vào bot (không cần khởi động lại)"
+        "Ghép dữ liệu từ file .db/.gz/.zip đính kèm HOẶC link tải vào bot (không cần khởi động lại). Có thể gõ !nhapdb <link> [bosung]. Tự sao lưu trước khi ghép."
+      ],
+      [
+        "xuatdb",
+        "(!xuatdb) Xuất database hiện tại thành file .db.gz nén (gửi kèm nếu ≤ 9,5 MB, nếu không lưu trong db_backups) để mang sang bot/host khác"
       ],
       [
         "listdb",

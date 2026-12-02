@@ -123,52 +123,59 @@ defineCommand({
   },
 });
 
+/** Lấy nguồn DB từ lệnh: đính kèm Discord (slash `file` hoặc tệp đính kèm tin nhắn) HOẶC link (slash `link` hoặc link trong tin nhắn tiền tố). */
+function dbSourceOf(ctx) {
+  const att = ctx.attachments && ctx.attachments[0];
+  const text = ctx.message ? String(ctx.message.content || '') : '';
+  const httpOnly = (v) => (typeof v === 'string' && /^https?:\/\//i.test(v.trim()) ? v.trim() : null);
+  const link = httpOnly(ctx.args && ctx.args.link) || (/https?:\/\/\S+/.exec(text) || [])[0] || httpOnly(ctx.args && ctx.args.file);
+  if (att && att.url && att.name) return { url: att.url, name: att.name };
+  return link ? { link } : null;
+}
+const sizeMb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+
 defineCommand({
-  name: 'restore_db', description: '[Admin] Khôi phục database từ file .db đính kèm, hoặc bản sao lưu gần nhất', admin: true,
-  options: [{ name: 'file', type: 'attachment', description: 'File .db cần khôi phục (bỏ trống = bản sao lưu gần nhất)' }],
+  name: 'restore_db', description: '[Admin] THAY HẲN database từ file .db/.gz/.zip hoặc link tải (bỏ trống = bản sao lưu mới nhất)', admin: true,
+  options: [{ name: 'file', type: 'attachment', description: 'File .db / .gz / .zip (bỏ trống = bản sao lưu gần nhất)' }, { name: 'link', type: 'string', description: 'Hoặc link tải trực tiếp (Drive / Dropbox / GitHub / bất kỳ)' }],
   async run(ctx) {
-    const att = ctx.attachments[0];
-    let desc;
-    if (att) {
-      if (!att.name.toLowerCase().endsWith('.db')) return ctx.send('❌ File đính kèm phải là file `.db` (đúng file database, không phải zip/khác).');
-      const res = await fetch(att.url);
-      if (!res.ok) return ctx.send('❌ Không tải được file đính kèm.');
-      const tmp = path.join(backupDir(), `_upload_${stamp()}.db`);
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.subarray(0, 16).toString('latin1') !== 'SQLite format 3\u0000') return ctx.send('❌ File đính kèm không phải file SQLite hợp lệ (sai header). Đã huỷ, KHÔNG ghi đè gì cả.');
-      fs.writeFileSync(tmp, buf);
-      try { replaceDb(tmp); } finally { try { fs.unlinkSync(tmp); } catch (_) { /* initDb→pruneBackups đã xoá file tạm */ } }
-      desc = `file đính kèm \`${att.name}\``;
-    } else {
-      const cands = listBackups().filter((p) => !p.includes('PRE_RESTORE'));
-      if (!cands.length) return ctx.send('❌ Không có bản sao lưu nào và cũng không có file đính kèm. Chạy `/backupdb` trước.');
-      replaceDb(cands[0]);
-      desc = `bản sao lưu gần nhất \`${path.basename(cands[0])}\``;
-    }
-    return ctx.send(`✅ Đã khôi phục database từ ${desc}.\n⚠️ Nên khởi động lại bot ngay sau lệnh này để chắc chắn mọi lệnh đọc đúng dữ liệu mới.`);
+    const F = require('../db/fetchDb'); const src = dbSourceOf(ctx);
+    let desc; let tmp = null;
+    try {
+      if (src) {
+        await ctx.send('⏳ Đang tải file về host…');
+        const got = await F.obtain(src, backupDir()); tmp = got.path;
+        replaceDb(tmp);
+        desc = `${src.link ? 'link' : `file đính kèm \`${got.name}\``} (${got.via === 'sqlite' ? '.db' : `.${got.via} → .db`}, ${sizeMb(got.bytes)}${got.cultivators != null ? `, ${fmtNum(got.cultivators)} nhân vật` : ''})`;
+      } else {
+        const cands = listBackups().filter((p) => !p.includes('PRE_RESTORE'));
+        if (!cands.length) return ctx.send('❌ Không có bản sao lưu nào và cũng không có file/link. Đính kèm file hoặc dán link, hoặc chạy `/backupdb` trước.');
+        replaceDb(cands[0]);
+        desc = `bản sao lưu gần nhất \`${path.basename(cands[0])}\``;
+      }
+    } catch (e) { return ctx.send(`❌ Không khôi phục được — DB hiện tại KHÔNG bị thay đổi: ${String(e.message).slice(0, 600)}`); }
+    finally { if (tmp) { try { fs.unlinkSync(tmp); } catch (_) { /* initDb→pruneBackups đã xoá file tạm */ } } }
+    return ctx.send(`✅ Đã khôi phục database từ ${desc}.\n🛡️ Bản trước khi thay: \`tutien_PRE_RESTORE_*.db\` (xem \`/listdb\`).\n⚠️ Nên khởi động lại bot ngay sau lệnh này để chắc chắn mọi lệnh đọc đúng dữ liệu mới.`);
   },
 });
 
 defineCommand({
-  name: 'nhapdb', description: '[Admin] Nhập TOÀN BỘ dữ liệu từ file .db cũ vào bot (không cần khởi động lại)', admin: true,
+  name: 'nhapdb', description: '[Admin] GHÉP dữ liệu từ file .db/.gz/.zip hoặc link tải vào bot (không cần khởi động lại)', admin: true,
   options: [
-    { name: 'file', type: 'attachment', required: true, description: 'File .db của bản cũ (vd tutien_xxx.db)' },
+    { name: 'file', type: 'attachment', description: 'File .db / .gz / .zip của bản cũ (hoặc dùng link)' },
+    { name: 'link', type: 'string', description: 'Link tải trực tiếp (Drive / Dropbox / GitHub / bất kỳ)' },
     { name: 'chedo', type: 'string', description: 'ghep = dữ liệu cũ đè lên (mặc định) · bosung = chỉ thêm phần còn thiếu',
       choices: [{ name: 'ghep — dữ liệu cũ đè lên, giữ phần mới', value: 'ghep' }, { name: 'bosung — chỉ thêm phần chưa có', value: 'bosung' }] },
   ],
   async run(ctx) {
-    const att = ctx.attachments[0];
-    if (!att) return ctx.send('❌ Hãy đính kèm file `.db` cần nhập.');
-    if (!att.name.toLowerCase().endsWith('.db')) return ctx.send('❌ File đính kèm phải là file `.db` (không phải zip/khác).');
-    const mode = ctx.args.chedo === 'bosung' ? 'bosung' : 'ghep';
-    const res = await fetch(att.url);
-    if (!res.ok) return ctx.send('❌ Không tải được file đính kèm.');
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (!isSqlite(buf)) return ctx.send('❌ File không phải SQLite hợp lệ (sai header). Đã huỷ, KHÔNG thay đổi gì.');
-    const tmp = path.join(backupDir(), `_import_${stamp()}.db`);
-    fs.writeFileSync(tmp, buf);
-    let rep;
+    const F = require('../db/fetchDb'); const src = dbSourceOf(ctx);
+    if (!src) return ctx.send('❌ Hãy đính kèm file `.db` / `.gz` / `.zip` hoặc dán link tải trực tiếp. Ví dụ: `!nhapdb https://… bosung`.');
+    const mode = (ctx.args.chedo === 'bosung' || (ctx.message && /(^|\s)bosung(\s|$)/i.test(ctx.message.content))) ? 'bosung' : 'ghep';
+    await ctx.send('⏳ Đang tải file về host…');
+    let got; try { got = await F.obtain(src, backupDir()); } catch (e) { return ctx.send(`❌ ${String(e.message).slice(0, 600)}\nKHÔNG thay đổi gì.`); }
+    const tmp = got.path; const att = { name: got.name };
+    let rep; const t0 = Date.now();
     try {
+      await ctx.send(`✅ Tải xong (${sizeMb(got.bytes)}${got.via !== 'sqlite' ? `, giải nén ${got.via}` : ''}${got.cultivators != null ? `, ${fmtNum(got.cultivators)} nhân vật`: ''}). Đang sao lưu & ghép dữ liệu…`);
       if (fs.existsSync(D.DB_PATH)) makeBackup(path.join(backupDir(), `tutien_PRE_IMPORT_${stamp()}.db`));
       rep = mergeOldDb(tmp, mode);
     } catch (e) {
@@ -176,12 +183,26 @@ defineCommand({
     } finally { try { fs.unlinkSync(tmp); } catch (_) { /* bỏ qua */ } }
     const top = rep.tables.filter((t) => t.rows).sort((a, b) => b.rows - a.rows).slice(0, 12).map((t) => `• \`${t.name}\`: ${fmtNum(t.rows)} dòng`);
     const n = D.get('SELECT COUNT(*) c FROM cultivators').c;
-    const lines = [`✅ Đã nhập dữ liệu cũ (${mode === 'bosung' ? 'chỉ bổ sung' : 'ghép, dữ liệu cũ đè lên'}) từ \`${att.name}\`.`,
+    const lines = [`✅ Đã nhập dữ liệu cũ (${mode === 'bosung' ? 'chỉ bổ sung' : 'ghép, dữ liệu cũ đè lên'}) từ \`${att.name}\` (${((Date.now() - t0) / 1000).toFixed(1)}s).`,
       `Tổng ${fmtNum(rep.rows)} dòng từ ${rep.tables.length} bảng · hiện có ${fmtNum(n)} nhân vật.`, ...top];
     if (rep.failed.length) lines.push(`⚠️ Bảng lỗi (đã bỏ qua): ${rep.failed.join('; ').slice(0, 400)}`);
     if (rep.skipped.length) lines.push(`ℹ️ Bảng không còn dùng: ${rep.skipped.join(', ').slice(0, 200)}`);
     lines.push('🛡️ Bản sao lưu trước khi nhập: `tutien_PRE_IMPORT_*.db` (xem `/listdb`, khôi phục bằng `/usedb`).');
     return ctx.send(lines.join('\n').slice(0, 1990));
+  },
+});
+
+defineCommand({
+  name: 'xuatdb', description: '[Admin] Xuất database hiện tại thành file .db.gz (nén) để mang sang bot/host khác', admin: true, prefixOnly: true,
+  async run(ctx) {
+    const F = require('../db/fetchDb'); const dir = backupDir(); const raw = path.join(dir, `_export_${stamp()}.db`); const gz = path.join(dir, `tutien_xuat_${stamp()}.db.gz`);
+    let size;
+    try { makeBackup(raw); size = await F.gzipTo(raw, gz); }
+    catch (e) { try { fs.unlinkSync(gz); } catch (_) { /* không có */ } return ctx.send(`❌ Không xuất được: ${String(e.message).slice(0, 600)}`); }
+    finally { try { fs.unlinkSync(raw); } catch (_) { /* không có */ } }
+    const head = `✅ Đã xuất database (nén): \`${path.basename(gz)}\` — **${sizeMb(size)}**. Nạp lại bằng \`!nhapdb\` / \`/restore_db\` (đính kèm file hoặc link) — bot tự giải nén.`;
+    if (size <= 9.5 * 1048576) { try { return await ctx.send({ content: head, files: [new AttachmentBuilder(gz)] }); } catch (_) { /* quá giới hạn của server → báo đường dẫn */ } }
+    return ctx.send(`${head}\n📁 File quá lớn để đính kèm qua Discord — lấy từ thư mục \`db_backups\` của host (trình quản lý file), hoặc tự đưa lên Drive/GitHub rồi dùng link.`);
   },
 });
 

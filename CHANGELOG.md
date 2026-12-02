@@ -2,6 +2,8 @@
 
 Bản ghi lịch sử các đợt cập nhật (mới nhất ở trên). Báo cáo chi tiết từng đợt nằm ở các tệp `BAO_CAO_*.md`.
 
+**22.8.0** — Nạp database nhanh: `/nhapdb` (ghép) và `/restore_db` (thay hẳn) nhận thêm **link tải trực tiếp** (Google Drive / Dropbox / GitHub / link bất kỳ; gõ được cả `!nhapdb <link> [bosung]`) và file **.gz / .zip**; tải thẳng xuống đĩa theo luồng (không nạp cả file vào RAM), kiểm tra SQLite + quick_check trước khi đụng DB đang chạy. Thêm `!xuatdb` xuất DB nén .gz. Xem `BAO_CAO_V22_8_0.md`.
+
 **22.7.9** — Nâng trần chỉ số gốc khi đột phá từ 2e14 lên 1e17: tài khoản có chỉ số gốc rất lớn (công thức cũ / Admin chỉnh tay) nay vẫn được cộng chỉ số và Lực Chiến thay vì +0; `?budotpha` bù được cho họ. Xem `BAO_CAO_V22_7_9.md`.
 
 **22.7.8** — Thêm lệnh chẩn đoán `?chandoandotpha [ID]` (chỉ đọc): hiện phiên bản bot đang chạy, trần chỉ số, % chỉ số gốc so với trần, nhật ký đột phá, số lần cần/đã bù và kết luận vì sao đột phá không tăng chỉ số. Xem `BAO_CAO_V22_7_8.md`.
