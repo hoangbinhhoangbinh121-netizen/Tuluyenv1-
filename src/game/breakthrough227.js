@@ -153,6 +153,7 @@ function catchUp(userId, adminId, dry = false) {
     Cu.updateCultivator(userId, patch);
     const nr = Cu.getCultivator(userId); Cu.updateCultivator(userId, { cur_hp: Cu.effectiveMaxHp(nr) });
     after = S.snapshot(Cu.getCultivator(userId));
+    D.run('INSERT INTO bt227_rebuild (user_id, ts, realm, stage, hp, atk, def, spd, flat, who) VALUES (?,?,?,?,?,?,?,?,?,?)', String(userId), require('../util').now(), row.realm_index, row.stage_index, pl.need.hp, pl.need.atk, pl.need.def, pl.need.spd, pl.flatNeed, String(adminId));
     try { require('./admin17').log(adminId, 'capchiso', userId, `HP+${pl.need.hp} ATK+${pl.need.atk} DEF+${pl.need.def} SPD+${pl.need.spd} flatLC+${pl.flatNeed} @${row.realm_index}/${row.stage_index}`); } catch (_) { /* nhật ký không được làm hỏng thao tác */ }
   });
   return { ok: true, changed: true, dry: false, plan: pl, before, after, row };

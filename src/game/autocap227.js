@@ -6,6 +6,8 @@
  *  • Sao lưu nhất quán (VACUUM INTO) TRƯỚC khi ghi; không sao lưu được → KHÔNG ghi gì, KHÔNG đánh dấu đã chạy (lần khởi động sau thử lại).
  *  • Tắt: biến môi trường AUTO_CAPCHISO=off (có hiệu lực ngay từ lần khởi động đầu), hoặc bot_settings `autocapchiso` = off (admin `?capchiso auto tat`). Chạy tay: `?capchiso all [xem]`.
  *  • Bù đột phá +0 (budotpha227): khi khởi động + mỗi 10 phút (`tick`) + ngay sau lần đột phá có chỉ số +0 (`compensateNow`); tắt: AUTO_BUDOTPHA=off hoặc `?budotpha auto tat`.
+ *  • DỰNG LẠI theo cảnh giới đã đi qua (V22.8.3): MỖI lần khởi động (không chờ đổi chữ ký) + ngay sau đột phá +0 (`rebuildNow`) + lệnh `?dungla` → ai có chỉ số gốc thấp hơn chuẩn cảnh giới/tầng đang đứng thì được nâng lên đúng chuẩn
+ *    (chỉ NÂNG → chạy lại không cộng trùng; phần đã bù theo nhật ký (bt227_comp) được tính vào chỉ số hiện tại nên không bị bù hai lần). Mỗi lần nâng ghi bt227_rebuild (hiện trong `?xembu`). Tắt: AUTO_DUNGLA=off hoặc `?dungla auto tat`.
  *  • Mỗi người được bù ghi 1 dòng admin_log17 (admin_id = 'AUTO', action 'capchiso').
  */
 const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path'); const crypto = require('node:crypto');
@@ -82,17 +84,29 @@ function compensateNow(uid) {
   try { const r = require('./budotpha227').apply(String(uid), 'AUTO', false); return r && r.ok && r.changed ? r : null; } catch (e) { console.error(`⚠️ bù ngay ${uid}:`, e.message); return null; }
 }
 
+/** Công tắc dựng lại theo cảnh giới (khởi động + ngay sau đột phá +0). Cũng tắt khi bù theo chuẩn (autocapchiso / AUTO_CAPCHISO) tắt. */
+const dunglaAuto = () => {
+  if (!enabled() || String(process.env.AUTO_DUNGLA || '').toLowerCase() === 'off') return false;
+  try { return String(require('./settings').get('autodungla', 'on')).toLowerCase() !== 'off'; } catch (_) { return true; }
+};
+/** Dựng lại NGAY cho 1 người (gọi sau đột phá +0). Im lặng nếu tắt / đã đủ chuẩn. Trả kết quả BT.catchUp hoặc null. */
+function rebuildNow(uid) {
+  if (!dunglaAuto()) return null;
+  try { const r = BT.catchUp(String(uid), 'AUTO', false); return r && r.ok && r.changed ? r : null; } catch (e) { console.error(`⚠️ dựng lại ${uid}:`, e.message); return null; }
+}
+
 /** Gọi khi khởi động. Idempotent. */
 function run() {
   // Bù đột phá +0: LUÔN quét ngay lúc khởi động (độc lập với công tắc bù theo chuẩn cảnh giới), chỉ phụ thuộc công tắc `autobudotpha`.
   let bp = null; try { bp = budotphaAuto() ? sweepBudotpha({}) : null; if (bp && bp.aborted) console.error(bp.error); } catch (e) { console.error('⚠️ bù đột phá (bot vẫn chạy):', e.message); }
   if (!enabled()) return { skipped: 'off', budotpha: bp };
   const sig = signature(); const f = D.get('SELECT value FROM bot_flags WHERE key = ?', FLAG);
-  if (f && f.value === sig) return { skipped: 'done', budotpha: bp };
-  const r = sweep({});
-  if (r.aborted) return r;
-  r.budotpha = bp;
-  D.run('INSERT INTO bot_flags (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', FLAG, sig);
-  return r;
+  let out;
+  if (f && f.value === sig) out = { skipped: 'done' };
+  else { out = sweep({}); if (out.aborted) return { ...out, budotpha: bp }; D.run('INSERT INTO bot_flags (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', FLAG, sig); }
+  out.budotpha = bp;
+  // Dựng lại theo cảnh giới đã đi qua: chạy MỖI lần khởi động (idempotent — chỉ nâng người còn thấp hơn chuẩn, đã đủ thì không đổi gì). Bước trên (khi chữ ký đổi) đã làm xong thì bước này đếm 0.
+  if (dunglaAuto()) { try { out.dungla = out.skipped ? sweep({}) : { need: 0, fixed: 0, total: out.total }; if (out.dungla.aborted) console.error(out.dungla.error); } catch (e) { console.error('⚠️ dựng lại theo cảnh giới (bot vẫn chạy):', e.message); } }
+  return out;
 }
-module.exports = { run, sweep, sweepBudotpha, tick, compensateNow, budotphaAuto, signature, enabled, FLAG };
+module.exports = { run, sweep, sweepBudotpha, tick, compensateNow, rebuildNow, dunglaAuto, budotphaAuto, signature, enabled, FLAG };

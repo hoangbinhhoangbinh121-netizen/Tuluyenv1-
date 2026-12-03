@@ -33,6 +33,14 @@
         "(?budotpha [xem]) Bù chỉ số cho các lần đột phá đã bị +0 (do trần chỉ số cũ chặn). Mỗi lần đột phá chỉ được bù một lần. Admin: ?budotpha <ID…> hoặc ?budotpha all (thêm xem để chỉ xem trước). Bot tự quét & bù khi khởi động, mỗi 10 phút và ngay sau đột phá bị +0. Admin: ?budotpha auto bat|tat."
       ],
       [
+        "dungla",
+        "(?dungla [xem]) Dựng lại chỉ số gốc theo CẢNH GIỚI ĐÃ ĐI QUA: so chỉ số của bạn với chuẩn của cảnh giới + tầng đang đứng, thiếu bao nhiêu thì nâng lên đúng chuẩn (chỉ nâng, không hạ; chạy lại không cộng trùng). Dùng cho các lần đột phá +0 từ trước khi có nhật ký. Bot tự làm khi khởi động và ngay sau lần đột phá +0. Admin: ?dungla <ID…> | all [xem] | auto bat|tat."
+      ],
+      [
+        "xembu",
+        "(?xembu) Xem lịch sử bù chỉ số đột phá của bạn: số lần, tổng HP/ATK/DEF/SPD được bù và các lần gần nhất. Có cả phần \"Dựng lại theo cảnh giới\" (?dungla). Admin: ?xembu <ID> hoặc ?xembu all [trang] để xem bảng bù toàn server (ai nhiều bao nhiêu)."
+      ],
+      [
         "chandoandotpha",
         "(?chandoandotpha) Chẩn đoán vì sao đột phá không tăng chỉ số: hiện phiên bản bot, trần chỉ số, % chỉ số so với trần, nhật ký đột phá, số lần cần bù và kết luận. Admin: ?chandoandotpha <ID>."
       ],

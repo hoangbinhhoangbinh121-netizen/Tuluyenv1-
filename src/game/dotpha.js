@@ -124,8 +124,9 @@ function runDotpha(userId) {
     const heal = isMajor ? '\n💚 Vượt qua Cửu Đại Lôi Kiếp — Sinh Mệnh được hồi ĐẦY hoàn toàn!' : '';
     let fixNote = '';
     if (['hp', 'atk', 'def', 'spd'].some((k) => report.gain[k] === 0)) {   // có chỉ số +0 → tự bù ngay (nếu còn chỗ dưới trần), im lặng khi không cần
-      const cp = require('./autocap227').compensateNow(userId);
+      const AC = require('./autocap227'); const cp = AC.compensateNow(userId); const rb = AC.rebuildNow(userId);
       if (cp) { const t = cp.plan.total; fixNote = `\n🛠️ **Tự bù chỉ số** cho lần đột phá bị +0: ❤️ +${fmtNum(t.hp)} · ⚔️ +${fmtNum(t.atk)} · 🛡️ +${fmtNum(t.def)} · ⚡ +${fmtNum(t.spd)}`; }
+      if (rb) { const n = rb.plan.need; fixNote += `\n🏗️ **Dựng lại theo cảnh giới** (chỉ số gốc thấp hơn chuẩn): ❤️ +${fmtNum(n.hp)} · ⚔️ +${fmtNum(n.atk)} · 🛡️ +${fmtNum(n.def)} · ⚡ +${fmtNum(n.spd)}`; }
     }
     const text = `${BT.successText(report, { achs, flatLc })}${fixNote}${dropNote}${kiepLog}${heal}`;
     return { text, report, plan: pl, achs };

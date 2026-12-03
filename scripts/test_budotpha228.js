@@ -141,6 +141,7 @@ const descOf = (p) => { const e = p.embeds[0]; const dd = e.data || e; return `$
   const AC = require('../src/game/autocap227'); const S = require('../src/game/settings');
   const LOG = 'INSERT INTO bt227_log (user_id, ts, kind, from_realm, from_stage, to_realm, to_stage, world_tier, hp_gain, atk_gain, def_gain, spd_gain, lc_gain, pct) VALUES (?,?,?,?,?,?,?,?,0,0,0,0,0,0)';
   const mkBad = () => { const id = mk({ realm_index: 21, stage_index: 0, world_tier: 2, hp: 3e13, atk: 3e13, def_: 3e13, spd: 3e13, ruong_bonus_lucchien: 5e9 }); D.run(LOG, String(id), 1, 'minor', 20, 0, 20, 1, 2); return id; };
+  S.set('autodungla', 'off');   // mục 20 chỉ kiểm bước bù theo nhật ký; dựng lại theo cảnh giới kiểm ở mục 23
   const a = mkBad(); const r1 = AC.run(); ok(r1.budotpha && r1.budotpha.fixed >= 1 && Cu.getCultivator(a).atk > 3e13, '20. khởi động (run) quét và bù ngay người bị +0');
   S.set('autocapchiso', 'off'); const b = mkBad(); const r2 = AC.run();
   ok(r2.skipped === 'off' && r2.budotpha && r2.budotpha.fixed >= 1 && Cu.getCultivator(b).atk > 3e13, '20. tắt bù theo chuẩn cảnh giới (autocapchiso=off) KHÔNG làm mất bước quét đột phá +0 lúc khởi động'); S.set('autocapchiso', 'on');
@@ -162,6 +163,100 @@ const descOf = (p) => { const e = p.embeds[0]; const dd = e.data || e; return `$
   const t4 = await run(`?chandoandotpha ${bad}`, fine); ok(/Chỉ Admin/.test(t4), '21. người thường không chẩn đoán người khác');
   const t5 = await run(`?chandoandotpha ${bad}`, '9990006'); ok(/Chẩn đoán đột phá/.test(t5) && t5.includes(String(bad)), '21. admin chẩn đoán theo ID');
   ok(Cu.getCultivator(bad).atk === 3e13, '21. lệnh chẩn đoán CHỈ ĐỌC (không đổi chỉ số)');
+}
+
+
+// ===================================================================== 22. v22.8.2 — ?xembu (ai được bù bao nhiêu)
+{
+  const BP = require('../src/game/budotpha227'); const cmd = FR.registry.get('xembu'); ok(cmd && cmd.prefixOnly, '22. xembu là lệnh prefixOnly');
+  const LOG = 'INSERT INTO bt227_log (user_id, ts, kind, from_realm, from_stage, to_realm, to_stage, world_tier, hp_gain, atk_gain, def_gain, spd_gain, lc_gain, pct) VALUES (?,?,?,?,?,?,?,?,0,0,0,0,0,0)';
+  const sentX = []; const runX = async (text, uid) => { sentX.length = 0; const msg = { content: text, author: { id: uid }, guild: null, channel: {}, mentions: { users: new Map() }, attachments: new Map(), reply: async (p) => { sentX.push(p); } }; await cmd.run({ message: msg, user: msg.author, args: { id: text }, send: async (p) => { sentX.push(typeof p === 'string' ? p : JSON.stringify(p)); } }); return sentX.join('\n'); };
+  const lone = mk({ realm_index: 5 }); const t0 = await runX('?xembu', lone); ok(/chưa được bù/.test(t0), '22. người chưa được bù: báo rõ chưa có lần nào');
+  const mkBad2 = (hpv, n) => { const id = mk({ realm_index: 21, stage_index: 0, world_tier: 2, hp: hpv, atk: hpv, def_: hpv, spd: hpv, ruong_bonus_lucchien: 5e9 }); for (let i = 0; i < n; i += 1) D.run(LOG, String(id), i + 1, 'minor', 20, i % 3, 20, (i % 3) + 1, 2); return id; };
+  const big = mkBad2(3e16, 3); const small = mkBad2(3e13, 1);
+  ok(BP.apply(big, 'T', false).changed && BP.apply(small, 'T', false).changed, '22. (chuẩn bị) đã bù cho 2 người');
+  const tb = await runX('?xembu', big); ok(/Bù theo nhật ký đột phá:\*\* 3 lần/.test(tb) && /lần gần nhất/.test(tb), '22. người chơi xem được lịch sử bù của chính mình (số lần + tổng + các lần gần nhất)');
+  const nums = (t) => (t.match(/⚔️ \+([\d.,]+)/) || [])[1];
+  ok(nums(tb) && nums(tb).replace(/\D/g, '').length > 10, '22. tổng ATK được bù hiển thị đủ chữ số');
+  const x1 = await runX(`?xembu ${small}`, big); ok(/Chỉ Admin/.test(x1), '22. người thường KHÔNG xem bù của người khác');
+  const x2 = await runX('?xembu all', big); ok(/Chỉ Admin/.test(x2), '22. người thường KHÔNG xem bảng all');
+  const ADMX = '9990006'; const a1 = await runX('?xembu all', ADMX);
+  ok(/Đã bù chỉ số đột phá/.test(a1) && a1.includes(`<@${big}>`) && a1.includes(`<@${small}>`), '22. admin ?xembu all: liệt kê cả 2 người được bù');
+  ok(a1.indexOf(`<@${big}>`) < a1.indexOf(`<@${small}>`), '22. bảng xếp theo tổng chỉ số được bù: người được bù nhiều hơn đứng trước');
+  const a2 = await runX(`?xembu ${small}`, ADMX); ok(a2.includes(`<@${small}>`) && /Bù theo nhật ký đột phá:\*\* 1 lần/.test(a2), '22. admin ?xembu <ID>: xem chi tiết một người');
+  const a3 = await runX('?xembu all 99', ADMX); ok(/trang \d+\/\d+/.test(a3), '22. trang vượt quá thì kẹp về trang cuối, không lỗi');
+  const cd = FR.registry.get('chandoandotpha'); const sd = []; await cd.run({ message: { content: `?chandoandotpha ${big}`, author: { id: ADMX } }, user: { id: ADMX }, args: {}, send: async (p) => { sd.push(String(p)); } });
+  ok(/đã bù/.test(sd.join('\n')), '22. ?chandoandotpha đánh dấu "✔ đã bù" cạnh từng lần đột phá +0 đã được bù');
+}
+
+
+// ===================================================================== 23. v22.8.3 — DỰNG LẠI THEO CẢNH GIỚI ĐÃ ĐI QUA (?dungla)
+{
+  const AC = require('../src/game/autocap227'); const BP = require('../src/game/budotpha227'); const S = require('../src/game/settings');
+  const cmd = FR.registry.get('dungla'); ok(cmd && cmd.prefixOnly, '23. dungla là lệnh prefixOnly');
+  ok(!!D.get("SELECT name FROM sqlite_master WHERE name = 'bt227_rebuild'"), '23. bảng bt227_rebuild đã tạo');
+  const ADM = '9990006'; const sent = [];
+  const runC = async (text, uid) => { sent.length = 0; const msg = { content: text, author: { id: uid }, guild: null, channel: {}, mentions: { users: new Map() }, attachments: new Map(), reply: async (p) => { sent.push(String(p)); } }; await cmd.run({ message: msg, user: msg.author, args: { id: text }, send: async (p) => { sent.push(typeof p === 'string' ? p : JSON.stringify(p)); } }); return sent.join('\n'); };
+  const rebuildRows = (u) => D.get('SELECT COUNT(*) AS c FROM bt227_rebuild WHERE user_id = ?', String(u)).c;
+  const REF = (r, st) => BT.referenceStats(r, st);
+  S.set('autocapchiso', 'on'); S.set('autodungla', 'on');
+  // 1) một người "đã đi qua" nhiều cảnh giới nhưng chỉ số gốc còn rất thấp (đột phá +0 từ trước khi có nhật ký — KHÔNG có dòng nào trong bt227_log)
+  const low = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 1e6, atk: 1e6, def_: 1e6, spd: 1e6, ruong_bonus_lucchien: 0 });
+  ok(BP.pending(low).length === 0, '23. (chuẩn bị) người này KHÔNG có nhật ký đột phá nào để bù');
+  const ref = REF(12, 3); ok(ref && ref.hp > 1e6 && ref.atk > 1e6, '23. chuẩn cảnh giới 12/3 cao hơn chỉ số gốc hiện có');
+  const t0 = await runC('?dungla xem', low);
+  ok(/xem trước/.test(t0) && /sẽ cộng/.test(t0) && Cu.getCultivator(low).hp === 1e6 && rebuildRows(low) === 0, '23. ?dungla xem: báo sẽ cộng bao nhiêu nhưng KHÔNG ghi gì');
+  const t1 = await runC('?dungla', low); const r1 = Cu.getCultivator(low);
+  ok(/đã cộng/.test(t1) && r1.hp === Math.max(1e6, Math.min(ref.hp, G.STAT_CAP)) && r1.atk === Math.min(ref.atk, G.STAT_CAP) && r1.def_ === Math.min(ref.def, G.STAT_CAP) && r1.spd === Math.min(ref.spd, G.STAT_CAP), '23. ?dungla: chỉ số gốc được nâng ĐÚNG bằng chuẩn của cảnh giới đang đứng');
+  ok(rebuildRows(low) === 1, '23. ghi đúng 1 dòng vào bt227_rebuild');
+  const rr = D.get('SELECT * FROM bt227_rebuild WHERE user_id = ?', String(low)); ok(rr.realm === 12 && rr.stage === 3 && rr.hp === ref.hp - 1e6 && rr.who === low, '23. dòng ghi nhận đúng cảnh giới/tầng, số cộng, người thực hiện');
+  const t2 = await runC('?dungla', low); ok(/đã đủ chuẩn/.test(t2) && rebuildRows(low) === 1 && Cu.getCultivator(low).atk === r1.atk, '23. chạy lại: không cộng trùng, không thêm dòng ghi');
+  // 2) người đã CAO hơn chuẩn: giữ nguyên
+  const rich = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: ref.hp * 10, atk: ref.atk * 10, def_: ref.def * 10, spd: ref.spd * 10, ruong_bonus_lucchien: 5e9 });
+  const t3 = await runC('?dungla', rich); ok(/đã đủ chuẩn/.test(t3) && Cu.getCultivator(rich).atk === ref.atk * 10 && rebuildRows(rich) === 0, '23. người cao hơn chuẩn: giữ nguyên, CHỈ NÂNG không hạ');
+  // 3) quyền hạn
+  const low2 = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 1e6, atk: 1e6, def_: 1e6, spd: 1e6 });
+  ok(/Chỉ Admin/.test(await runC(`?dungla ${low2}`, low)) && /Chỉ Admin/.test(await runC('?dungla all', low)) && /Chỉ Admin/.test(await runC('?dungla auto tat', low)) && Cu.getCultivator(low2).atk === 1e6, '23. người thường KHÔNG dựng cho người khác / toàn server / đổi công tắc');
+  const a1 = await runC(`?dungla ${low2} xem`, ADM); ok(/xem trước/.test(a1) && Cu.getCultivator(low2).atk === 1e6, '23. admin ?dungla <ID> xem: không ghi');
+  const al = await runC('?dungla all xem', ADM); ok(/cần dựng lại/.test(al) && Cu.getCultivator(low2).atk === 1e6, '23. admin ?dungla all xem: chỉ đếm, không ghi');
+  // 4) phối hợp với bù theo nhật ký: không bù hai lần
+  const LOG = 'INSERT INTO bt227_log (user_id, ts, kind, from_realm, from_stage, to_realm, to_stage, world_tier, hp_gain, atk_gain, def_gain, spd_gain, lc_gain, pct) VALUES (?,?,?,?,?,?,?,?,0,0,0,0,0,0)';
+  const both = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 1e6, atk: 1e6, def_: 1e6, spd: 1e6 }); D.run(LOG, String(both), 1, 'minor', 12, 2, 12, 3, 2);
+  const bpr = BP.apply(both, 'T', false); const afterBp = Cu.getCultivator(both);
+  ok(bpr.changed && afterBp.atk > 1e6, '23. (chuẩn bị) bù theo nhật ký đã cộng trước');
+  const dl = BT.catchUp(both, 'T', false); const afterBoth = Cu.getCultivator(both);
+  ok(afterBoth.atk === Math.max(afterBp.atk, Math.min(ref.atk, G.STAT_CAP)) && afterBoth.hp === Math.max(afterBp.hp, Math.min(ref.hp, G.STAT_CAP)), '23. dựng lại sau bù nhật ký: chỉ bù phần CÒN THIẾU so với chuẩn (không cộng chồng)');
+  ok(BT.catchUp(both, 'T', false).changed === false && BP.apply(both, 'T', false).changed === false, '23. cả hai lớp đều idempotent');
+  // 5) công tắc tự động khi khởi động
+  const st1 = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 1e6, atk: 1e6, def_: 1e6, spd: 1e6 });
+  ok(/TẮT/.test(await runC('?dungla auto tat', ADM)) && AC.dunglaAuto() === false, '23. admin tắt tự dựng lại');
+  const rOff = AC.run(); ok(Cu.getCultivator(st1).atk === 1e6 && !(rOff.dungla && rOff.dungla.fixed), '23. công tắc TẮT: khởi động KHÔNG dựng lại');
+  ok(AC.rebuildNow(st1) === null && Cu.getCultivator(st1).atk === 1e6, '23. công tắc TẮT: rebuildNow không làm gì');
+  ok(/BẬT/.test(await runC('?dungla auto bat', ADM)) && AC.dunglaAuto() === true, '23. admin bật lại');
+  const rOn = AC.run(); ok(rOn.dungla && rOn.dungla.fixed >= 1 && Cu.getCultivator(st1).atk === Math.min(ref.atk, G.STAT_CAP), '23. khởi động (không chờ đổi chữ ký): quét và dựng lại cho người còn thiếu');
+  ok(rebuildRows(st1) === 1 && rebuildRows(low2) === 1, '23. khởi động dựng cho cả người thiếu khác và ghi sổ');
+  const rTwice = AC.run(); ok(rTwice.skipped === 'done' && rTwice.dungla && rTwice.dungla.need === 0 && rebuildRows(st1) === 1, '23. khởi động lần sau: đã đủ chuẩn → không cộng trùng, không ghi thêm');
+  S.set('autocapchiso', 'off'); ok(AC.dunglaAuto() === false, '23. tắt bù theo chuẩn (autocapchiso) thì tự dựng lại cũng tắt'); S.set('autocapchiso', 'on');
+  process.env.AUTO_DUNGLA = 'off'; ok(AC.dunglaAuto() === false, '23. env AUTO_DUNGLA=off tắt hẳn'); delete process.env.AUTO_DUNGLA;
+  // 6) dựng lại ngay sau đột phá +0
+  const nowLow = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 1e6, atk: 1e6, def_: 1e6, spd: 1e6 });
+  const rn = AC.rebuildNow(nowLow); ok(rn && rn.changed && Cu.getCultivator(nowLow).atk === Math.min(ref.atk, G.STAT_CAP) && AC.rebuildNow(nowLow) === null, '23. rebuildNow: dựng ngay 1 người, lần hai im lặng');
+  const origRb = AC.rebuildNow; AC.rebuildNow = () => ({ changed: true, plan: { need: { hp: 1, atk: 2, def: 3, spd: 777 } } });
+  const capU = mk({ realm_index: 12, stage_index: 0, world_tier: 2, hp: G.STAT_CAP, atk: G.STAT_CAP, def_: G.STAT_CAP, spd: G.STAT_CAP }); const dcp = breakUntil(capU); AC.rebuildNow = origRb;
+  ok(/Dựng lại theo cảnh giới/.test(dcp.text) && /\+777/.test(dcp.text), '23. đột phá ra +0 → tự dựng lại ngay và báo "Dựng lại theo cảnh giới" trong kết quả');
+  // 7) quét toàn server (admin) có sao lưu
+  const st2 = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 1e6, atk: 1e6, def_: 1e6, spd: 1e6 });
+  const aw = await runC('?dungla all', ADM); ok(/đã dựng lại/.test(aw) && /Sao lưu/.test(aw) && Cu.getCultivator(st2).atk === Math.min(ref.atk, G.STAT_CAP), '23. admin ?dungla all: dựng lại toàn server + có file sao lưu');
+  // 8) ?xembu và ?chandoandotpha
+  const xb = FR.registry.get('xembu'); const sx = []; const runX = async (text, uid) => { sx.length = 0; await xb.run({ message: { content: text, author: { id: uid } }, user: { id: uid }, args: {}, send: async (p) => { sx.push(String(p)); } }); return sx.join('\n'); };
+  const xs = await runX('?xembu', low); ok(/Dựng lại theo cảnh giới đã đi qua/.test(xs) && /1 lần/.test(xs), '23. ?xembu của người được dựng lại: hiện phần "Dựng lại theo cảnh giới"');
+  const xa = await runX('?xembu all', ADM); ok(/Dựng lại theo cảnh giới/.test(xa), '23. ?xembu all: có dòng tổng "Dựng lại theo cảnh giới"');
+  const xn = await runX('?xembu', rich); ok(/chưa được bù/.test(xn), '23. người chưa từng được bù/dựng: báo chưa có');
+  const cdg = FR.registry.get('chandoandotpha'); const sc = []; const stLow = mk({ realm_index: 12, stage_index: 3, world_tier: 2, hp: 1e6, atk: 1e6, def_: 1e6, spd: 1e6 });
+  await cdg.run({ message: { content: `?chandoandotpha ${stLow}`, author: { id: ADM } }, user: { id: ADM }, args: {}, send: async (p) => { sc.push(String(p)); } });
+  ok(/Dựng lại theo cảnh giới/.test(sc.join('\n')) && /THẤP hơn chuẩn/.test(sc.join('\n')) && /\?dungla/.test(sc.join('\n')), '23. ?chandoandotpha báo chỉ số gốc thấp hơn chuẩn và chỉ cách xử lý');
+  // 9) chỉ ghi nhận chuẩn khi cảnh giới nằm trong bảng; người ở Phàm Nhân mới tạo
+  const fresh = mk({ realm_index: 0, stage_index: 0, world_tier: 0, hp: 100, atk: 10, def_: 10, spd: 10 }); ok((await runC('?dungla', fresh)).includes('đã đủ chuẩn') || rebuildRows(fresh) === 0, '23. người mới ở Phàm Nhân: không bị cộng thừa');
 }
 
 console.log(`✅ test_budotpha228: ${n} kiểm tra đạt`);

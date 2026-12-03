@@ -27,5 +27,10 @@ const CREATE_V227 = [
   `CREATE TABLE IF NOT EXISTS bt227_comp (
      log_id INTEGER PRIMARY KEY, user_id TEXT NOT NULL, ts INTEGER NOT NULL DEFAULT 0,
      hp INTEGER NOT NULL DEFAULT 0, atk INTEGER NOT NULL DEFAULT 0, def INTEGER NOT NULL DEFAULT 0, spd INTEGER NOT NULL DEFAULT 0)`,
+  // dựng lại chỉ số theo cảnh giới đã đi qua (V22.8.3): mỗi lần nâng chỉ số gốc lên chuẩn đều ghi 1 dòng (ai, khi nào, bao nhiêu) để ?xembu hiển thị
+  `CREATE TABLE IF NOT EXISTS bt227_rebuild (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, ts INTEGER NOT NULL DEFAULT 0, realm INTEGER NOT NULL DEFAULT 0, stage INTEGER NOT NULL DEFAULT 0,
+     hp INTEGER NOT NULL DEFAULT 0, atk INTEGER NOT NULL DEFAULT 0, def INTEGER NOT NULL DEFAULT 0, spd INTEGER NOT NULL DEFAULT 0, flat INTEGER NOT NULL DEFAULT 0, who TEXT NOT NULL DEFAULT '')`,
+  `CREATE INDEX IF NOT EXISTS idx_bt227_rebuild_user ON bt227_rebuild(user_id)`,
 ];
 module.exports = { CREATE_V227 };
