@@ -96,7 +96,7 @@ class View {
       rows.get(it.row).push(it.builder);
     }
     const out = [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, arr]) => new ActionRowBuilder().addComponents(...arr));
-    require('./validate').check({ components: out }, `View ${this.id}`);   // custom_id trùng / quá hàng / quá nút → báo ngay (strict trong test)
+    try { require('./validate').check({ components: out }, `View ${this.id}`); } catch (e) { if (e && e.code !== 'MODULE_NOT_FOUND') throw e; }   // custom_id trùng / quá hàng / quá nút → báo ngay (strict trong test)
     return out;
   }
   disableAll() { for (const it of this.items) it.builder.setDisabled(true); }

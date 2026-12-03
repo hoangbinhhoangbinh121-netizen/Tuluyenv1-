@@ -46,10 +46,19 @@ function skinEmbed(e) {
   return enforceLimits(eb);
 }
 
+// Bộ kiểm tra giới hạn Discord (validate.js) chỉ là lớp bảo vệ phụ: thiếu file này thì vẫn gửi tin bình thường (ghi cảnh báo 1 lần) chứ không làm hỏng mọi lệnh.
+let validateMod; let validateWarned = false;
+function validatePayload(p, tag) {
+  if (validateMod === undefined) { try { validateMod = require('./validate'); } catch (e) { validateMod = null; } }
+  if (validateMod) return validateMod.check(p, tag);
+  if (!validateWarned) { validateWarned = true; console.error('⚠️ Thiếu file src/ui/validate.js — bỏ qua bước kiểm tra giới hạn Discord. Chạy `node scripts/check_files.js` để xem còn thiếu file nào.'); }
+  return undefined;
+}
+
 /** Chuẩn hóa payload gửi đi. edit=true: cần xoá content/embeds cũ khi đổi sang embed. */
 function normalizePayload(payload, { edit = false } = {}) {
   let p = typeof payload === 'string' ? { content: payload } : { ...(payload || {}) };
-  if (p.skin === false) { delete p.skin; require('./validate').check(p, 'raw'); return p; }
+  if (p.skin === false) { delete p.skin; validatePayload(p, 'raw'); return p; }
   delete p.skin;
   if (typeof p.content === 'string') p.content = skinEmojiText(p.content);
   const hasEmbeds = Array.isArray(p.embeds) && p.embeds.length > 0;
@@ -60,7 +69,7 @@ function normalizePayload(payload, { edit = false } = {}) {
   } else if (hasEmbeds) {
     p.embeds = p.embeds.map(skinEmbed);
   }
-  require('./validate').check(p, 'send');   // chặn lỗi component/embed trước khi lên Discord
+  validatePayload(p, 'send');   // chặn lỗi component/embed trước khi lên Discord
   return p;
 }
 

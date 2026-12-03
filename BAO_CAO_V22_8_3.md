@@ -31,3 +31,6 @@ Hồi quy: chạy toàn bộ `scripts/test_*.js` với discord.js giả, đối 
 
 ## Kết quả hồi quy
 65 tệp test: 32 qua + 33 tệp UI không chạy được vì chỉ có discord.js giả — **đúng 33 tệp đó cũng fail y hệt trên bản gốc V22.8.0**. Khác biệt duy nhất so với bản gốc: thêm `test_budotpha228.js` (qua). `test_breakthrough227.js` dừng ở mục 5 (UI) cả trên bản gốc nên không tự chạy tới mục 16; mình tách riêng mục 16 (khởi động/chữ ký, 23 kiểm tra) chạy độc lập với `run()` mới: **qua hết**.
+
+## Bản vá 22.8.4
+Lỗi `a2c8` trên máy chủ (`Cannot find module './validate'` từ `src/ui/skin.js`): máy chủ thiếu file `src/ui/validate.js` (file có trong mọi zip từ V22.8.0 trở đi). `skin.js` và `kit.js` giờ nạp file này an toàn (thiếu thì bỏ qua, ghi cảnh báo 1 lần). Thêm `node scripts/check_files.js` để liệt kê file còn thiếu.
