@@ -2,6 +2,8 @@
 
 Bản ghi lịch sử các đợt cập nhật (mới nhất ở trên). Báo cáo chi tiết từng đợt nằm ở các tệp `BAO_CAO_*.md`.
 
+**22.8.1** — Sửa gốc lỗi "đột phá toàn +0" cho tài khoản chỉ số gốc cực lớn (≥ 1e17, ví dụ ~6,7e17 như ảnh người dùng gửi): `STAT_CAP` 1e17 → 1e24 (chỉ còn là hạn mức chống tràn số); cảnh báo "chạm trần" nay hiện cả khi không còn chỗ tăng (trước đây im lặng +0). Khi khởi động bot quét toàn bộ lịch sử đột phá (`bt227_log`), bù các lần +0 và in 1 dòng tóm tắt (số người/số lần đã quét, số lần +0, số người cần bù/đã bù). Test bù đột phá tách ra `test_budotpha228.js`. Xem `BAO_CAO_V22_8_1.md`.
+
 **22.8.0** — Nạp database nhanh: `/nhapdb` (ghép) và `/restore_db` (thay hẳn) nhận thêm **link tải trực tiếp** (Google Drive / Dropbox / GitHub / link bất kỳ; gõ được cả `!nhapdb <link> [bosung]`) và file **.gz / .zip**; tải thẳng xuống đĩa theo luồng (không nạp cả file vào RAM), kiểm tra SQLite + quick_check trước khi đụng DB đang chạy. Thêm `!xuatdb` xuất DB nén .gz. Xem `BAO_CAO_V22_8_0.md`.
 
 **22.7.9** — Nâng trần chỉ số gốc khi đột phá từ 2e14 lên 1e17: tài khoản có chỉ số gốc rất lớn (công thức cũ / Admin chỉnh tay) nay vẫn được cộng chỉ số và Lực Chiến thay vì +0; `?budotpha` bù được cho họ. Xem `BAO_CAO_V22_7_9.md`.

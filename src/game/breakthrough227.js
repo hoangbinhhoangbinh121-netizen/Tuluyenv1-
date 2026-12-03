@@ -68,7 +68,7 @@ function plan(row, from, to, kind = 'dotpha', opts = {}) {
     total = add(add(minor, base), lc);
   }
   const fin = {};
-  for (const s of STATS) { const room = capRoom(row, s); fin[s] = Math.min(total[s], room); if (total[s] > room) out.capped = true; }
+  for (const s of STATS) { const room = capRoom(row, s); fin[s] = Math.min(total[s], room); if (total[s] >= room) out.capped = true; }   // `>=`: room = 0 (đã chạm trần) cũng phải báo, không im lặng +0
   out.total = fin;
   return out;
 }

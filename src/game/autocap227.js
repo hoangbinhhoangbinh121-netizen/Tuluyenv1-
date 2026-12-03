@@ -50,7 +50,8 @@ function sweep({ dry = false, adminId = 'AUTO' } = {}) {
 /** Bù các lần đột phá bị +0 (budotpha227). dry = chỉ đếm. Sao lưu trước khi ghi. */
 function sweepBudotpha({ dry = false, adminId = 'AUTO' } = {}) {
   const BP = require('./budotpha227'); const todo = BP.usersPending().filter((id) => { const p = BP.plan(id); return p && p.any; });
-  const out = { need: todo.length, fixed: 0, backup: null, ids: todo };
+  const hist = D.get('SELECT COUNT(DISTINCT user_id) AS u, COUNT(*) AS e, SUM(CASE WHEN hp_gain = 0 OR atk_gain = 0 OR def_gain = 0 OR spd_gain = 0 THEN 1 ELSE 0 END) AS z FROM bt227_log') || {};
+  const out = { need: todo.length, fixed: 0, backup: null, ids: todo, scannedUsers: hist.u || 0, scannedEvents: hist.e || 0, zeroEvents: hist.z || 0 };
   if (dry || !todo.length) return out;
   const bk = backup(); if (!bk.path) return { ...out, aborted: true, error: `⚠️ Không sao lưu được (${bk.errs.join(' | ')}) — CHƯA bù đột phá cho ${todo.length} người.` };
   out.backup = bk.path;
