@@ -35,6 +35,7 @@ require('./commands/daiphu');
 require('./commands/guide');
 require('./commands/shop21');   // Cửa Hàng Nguyên Bảo + Nạp
 require('./commands/tiengioi19');   // Bí Cảnh Tiên Giới · Chứng Đạo · Bản Mệnh · Sự kiện thế giới
+require('./commands/soul');   // Đoạt Xá · Hiến Thân · Trùng Sinh · Lục Đạo Luân Hồi (lệnh tiền tố)
 const { startBackground } = require('./background');
 
 const TOKEN = process.env.DISCORD_TOKEN;

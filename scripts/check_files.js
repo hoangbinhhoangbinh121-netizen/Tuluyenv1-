@@ -14,3 +14,6 @@ const has = (t) => ['', '.js', '.json', '/index.js'].some((e) => { try { return 
 })(root);
 if (bad.length) { console.log(`❌ THIẾU ${bad.length} file (đã quét ${n} file .js):\n${bad.join('\n')}\n→ Giải nén lại đầy đủ bản zip mới nhất đè lên thư mục bot rồi git add -A, commit, push.`); process.exit(1); }
 console.log(`✅ Đủ file (đã quét ${n} file .js).`);
+// ảnh động (không bắt buộc để bot chạy — thiếu thì hiệu ứng tự bỏ qua): assets/daidao/dd001…dd012.gif
+const missGif = Array.from({ length: 12 }, (_, i) => `dd${String(i + 1).padStart(3, '0')}.gif`).filter((f) => !fs.existsSync(path.join(root, 'assets', 'daidao', f)));
+if (missGif.length) console.log(`ℹ️ Thiếu ${missGif.length}/12 GIF hiệu ứng Đại Đạo Chí Tôn trong assets/daidao (${missGif.join(', ')}) — bot vẫn chạy, chỉ không chiếu hiệu ứng. Chép đủ gói GIF rồi git add -A.`);

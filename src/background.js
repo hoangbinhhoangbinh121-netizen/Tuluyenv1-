@@ -24,6 +24,12 @@ function startBackground(client) {
   const TQ = require('./game/treoquan');
   setInterval(guard('treo_sweep', () => TQ.sweepExpired()), 60 * 1000).unref();
   guard('treo_sweep', () => TQ.sweepExpired())();
+  // Linh Hồn (Đoạt Xá · Trùng Sinh): nạp danh mục thân thể NPC khi khởi động, rồi dọn định kỳ 5 phút — lời mời/nhiệm vụ quá hạn, thân thể giữ chỗ treo, hồ sơ trỏ sai.
+  // Mỗi bước có try/catch riêng; KHÔNG tự hoàn tất giao dịch dở (Dung Hợp/Chuyển Sinh luôn cần người chơi xác nhận); bảo trì → tạm dừng.
+  { const SL = require('./game/soulLifecycle'); const SB = require('./game/soulBody'); const Soul = require('./game/soul');
+    try { const r = SB.syncCatalog(); if (r.added) console.log(`🔮 Linh Hồn: nạp ${r.added}/${r.total} thân thể NPC.`); } catch (e) { console.error('⚠️ soul_catalog lỗi:', e.message); }
+    const sweep = () => { if (!Soul.enabled()) return; const r = SL.sweep(); if (r.offers || r.quests || r.bodies || r.repaired) console.log(`🔮 Linh Hồn dọn dẹp: lời mời ${r.offers} · nhiệm vụ ${r.quests} · thân thể ${r.bodies} · sửa ${r.repaired}`); };
+    setInterval(guard('soul_sweep', sweep), 5 * 60 * 1000).unref(); guard('soul_sweep', sweep)(); }
   // tự nhận thành phẩm nghề (đan/khí/trận…) khi lò xong — kho + EXP được cộng ngay, không cần bấm "Nhận".
   { const X = require('./game/craft17'); setInterval(guard('craft_autoclaim', () => X.autoClaimReady()), 20 * 1000).unref(); }
   // Vòng chấm điểm Tông Môn Chiến — mỗi 10 giây cho mọi trận đang active.

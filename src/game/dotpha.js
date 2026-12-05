@@ -61,6 +61,8 @@ function runDotpha(userId) {
   const nxt = R.nextStage(realmIdx, stageIdx);
   // Siêu Thoát Viên Mãn là đỉnh cao nhất hiện tại — kiểm tra TRƯỚC điều kiện tu vi để báo đúng lý do.
   if (nxt === null) return `♾️ Bạn đã đạt đến **${R.realmDisplay(K.MAX_REALM_IDX, K.totalStageCount(K.MAX_REALM_IDX) - 1, true)}** — cảnh giới cao nhất hiện tại, không thể đột phá thêm!`;
+  // Đoạt Xá: cảnh giới hiệu lực bị giới hạn bởi thân thể hiện tại — không đột phá vượt trần (chưa dùng tính năng = không chặn). Không tốn gì.
+  try { const sb = require('./soul').breakthroughBlock(row, nxt); if (sb) return sb; } catch (e) { /* tính năng Linh Hồn lỗi/chưa có bảng: bỏ qua */ }
   // từ Chân Tiên trở lên (kể cả bước VÀO Chân Tiên) BẮT BUỘC đã vượt Thiên Nhân Ngũ Suy và Phi Thăng Tiên Giới — kiểm tra TRƯỚC tu vi để không tốn gì.
   if ((realmIdx >= K.TIEN_START_IDX || nxt[0] >= K.TIEN_START_IDX) && !require('./ascension').tienUnlocked(row)) return require('./ascension').tienGateMsg(row, `Đột phá lên **${R.realmDisplay(nxt[0], nxt[1], true)}**`);
   // Chuẩn Tiên Đế Viên Mãn → Tiên Đế BẮT BUỘC qua Chứng Đạo Đại Kiếp (12 đạo lôi) — không đột phá thường được nữa.

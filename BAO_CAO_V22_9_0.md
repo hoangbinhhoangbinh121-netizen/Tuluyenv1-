@@ -1,0 +1,64 @@
+# BÁO CÁO V22.9.0 — Đoạt Xá · Trùng Sinh · Lục Đạo Luân Hồi
+
+Nền: V22.8.4. Quy trình đã làm: khảo sát source → thiết kế → mô phỏng 12 tình huống → cài đặt theo thứ tự (DB, Soul, Body, Compatibility, Inheritance, Quest, Đoạt Xá, Trùng Sinh, UI, lệnh, worker) → test → hồi quy.
+
+## 1. Nguyên tắc đã giữ (đúng đặc tả)
+- Đoạt Xá chỉ đổi **thân thể trong game của chính người gọi**. Không chiếm tài khoản Discord, không xoá/chiếm nhân vật người khác, **không chuyển tài sản**. Không tạo NPC giả từ tài khoản người chơi.
+- Thân thể có ID riêng (`nat_…`, `npc:…`, `imp_…`), không dùng user ID làm ID thân thể.
+- Không dùng HP=0 làm "chết vĩnh viễn"; không dùng `v20_orders`.
+- Không thêm lệnh slash (bot đã sát trần 100) → 4 lệnh người chơi + 1 lệnh Admin là **lệnh tiền tố** `?`/`!`.
+- Emoji: chỉ Unicode (fallback), không emoji riêng cho từng NPC/thể chất.
+
+## 2. File mới / sửa
+Mới: `src/data/soulConfig2284.js` (toàn bộ số cân bằng) · `src/data/soulBodies2284.js` (19 thân thể NPC) · `src/db/schema_v2284.js` · `src/game/soul.js` · `soulBody.js` · `soulCompatibility.js` · `soulInheritance.js` · `soulQuest.js` · `soulLifecycle.js` · `src/commands/soul.js` · `src/ui/templates/soul.js` · `src/ui/soulViews.js` · `scripts/sim_soul2284.js` · `scripts/test_soul2284.js` · báo cáo này.
+Sửa (chỉ thêm điểm móc, có try/catch, không đổi hành vi khi chưa dùng): `src/db/index.js` (chạy schema mới) · `src/game/talent.js` (nguồn "Linh Hồn" vào `bundle`, chung trần CAPS) · `src/game/dotpha.js` (chặn đột phá vượt trần thân thể) · `src/game/congphapV16.js` (`setEquipped` kiểm tra cảnh giới hiệu lực) · `src/background.js` (nạp danh mục + worker 5 phút) · `src/bot.js` (nạp lệnh) · `src/data/guide.json` · `CHANGELOG.md` · `package.json` (22.9.0).
+**Không đổi bảng `cultivators`** hay bất kỳ bảng cũ nào.
+
+## 3. Bảng mới (CREATE IF NOT EXISTS)
+`soul_profiles` (Linh Hồn: thân hiện tại/gốc, số lần Đoạt Xá/Trùng Sinh, Ổn Định hồn, `ext_json`) · `soul_bodies` (loại native/npc/player_imprint; trạng thái available/reserved/occupied/sealed/expired; snapshot + hash) · `soul_offers` (lời mời hiến thân) · `soul_quests` (nhiệm vụ, lưu DB) · `soul_legacy` (Legacy Record + Di Sản, duy nhất theo chu kỳ) · `soul_history` (lịch sử). Chỉ mục duy nhất chặn: hai nhiệm vụ Đoạt Xá/Trùng Sinh cùng lúc trên một người, hai Di Sản cùng chu kỳ.
+
+## 4. Kế thừa GIỚI HẠN (limited)
+- **Linh Hồn giữ**: Discord ID, ID Linh Hồn, lịch sử, Di Sản, Linh Thạch, vật phẩm, Pháp Bảo, Linh Thú, Tông Môn, công pháp đã sở hữu, tiến độ tu vi.
+- **Lấy từ thân thể**: chủng tộc, huyết mạch, thể chất (+ biến dị nếu đủ điều kiện `T.checkCond`, không thì ngủ yên), chỉ số thân thể × (tương thích/100), trần cảnh giới.
+- **Cảnh giới**: giữ tiến độ thật; cảnh giới HIỆU LỰC = min(thật, trần). Không tự nâng/hạ. Vượt trần → không đột phá thêm + suy giảm.
+- **Công pháp**: kiểm tra lại cảnh giới hiệu lực; quyển không hợp bị **tháo tạm** (không xoá, ghi `locked_tiers`), về thân gốc tự trang bị lại.
+- **Bản chụp người chơi** chỉ chứa chủng tộc/huyết mạch/thể chất/cảnh giới, bị giới hạn độ trung thực (thức tỉnh ≤1, huyết mạch ≤Lv2, thể chất tầng ≤1, bỏ biến dị & tiến hóa), dùng một lần, người hiến hồi chiêu 24 giờ.
+
+## 5. Độ tương thích (không số cứng trong giao diện)
+Điểm 0–100 = Cảnh giới 40 (−4/bậc chênh) + Chủng tộc 20 + Huyết mạch 10 + Thể chất 15 (−20%/phẩm lệch) + Ổn định hồn 10 + Thuộc tính 5. Trần hiệu lực = cảnh giới thân thể + ⌊điểm/20⌋. Dưới 35 điểm hoặc hồn cao hơn trần quá 3 bậc → **bài xích** (không bắt đầu được). Suy giảm thích nghi ≤ 10% (công/thủ/sinh mệnh/tu luyện), giảm dần về 0 trong 48 giờ hoặc hoàn tất nhiệm vụ Thích Nghi (6 giờ).
+
+## 6. API chính (`src/game/soulLifecycle.js`)
+`overview` · `catalog` · `previewBody` · `startPossession` · `continueQuest` · `confirmFusion` · `cancelQuest` · `returnNative` · `finishAdaptation` · `createOffer/confirmOffer/viewOffer/acceptOffer/declineOffer/cancelOffer/offersOf` · `rebirthStatus/startRebirth/chooseVanTam/confirmRebirth/legacyOf` · `sweep`. Giao diện/lệnh chỉ gọi các hàm này.
+
+## 7. Tích hợp
+`talent.bundle` (nguồn "Linh Hồn": chỉ số thân thể, suy giảm, Di Sản — cùng trần CAPS) · `dotpha` (chặn vượt trần) · `congphapV16.setEquipped` · `race_state`/`race_history` dùng lại (không hệ chủng tộc thứ hai) · cột Thể Chất sẵn có · `stat21.snapshot` tự phản ánh qua bundle · worker `background.js`.
+
+## 8. Kết quả mô phỏng 12 ca (`node scripts/sim_soul2284.js`, 141 kiểm tra đạt)
+1 Cùng chủng tộc (tương thích 96) · 2 Khác chủng tộc (75, đổi sang huyết mạch Ma) · 3 Huyết mạch hiếm (Chiến Thần Lv2 + biến dị đủ điều kiện) · 4 Khác thể chất (Hồng Mông→Linh Thể, điểm thể chất 3/15) · 5 Cảnh giới ≫ thân thể (thân phàm nhân bị bài xích; thân khác vẫn nhập được nhưng bị trần + chặn đột phá, lệnh đột phá thật cũng bị chặn, không tốn gì) · 6 Công pháp không hợp (tháo tạm, không mất, về thân gốc tự trang bị lại) · 7 Hai người một thân thể (một người thắng nguyên tử, người kia không có nhiệm vụ rác) · 8 Người hiến rút (trước chấp nhận rút được, sau chấp nhận bị từ chối, người hiến không mất gì) · 9 Lời mời hết hạn (không nhận được, worker đánh dấu) · 10 Khởi động lại giữa Dung Hợp (nhiệm vụ trong DB, worker không tự hoàn tất, xác nhận lại → đúng 1 lần) · 11 Lỗi giao dịch (ném lỗi giữa Dung Hợp → rollback toàn bộ, thử lại thành công) · 12 Trùng Sinh sau Đoạt Xá (bị chặn khi ở thân mượn, về thân gốc rồi Trùng Sinh; xác nhận đôi không nhận đôi).
+
+## 9. Test
+- `scripts/sim_soul2284.js`: 141 kiểm tra — đạt.
+- `scripts/test_soul2284.js`: 81 kiểm tra (lệnh, nút tĩnh, chủ nút, hiến thân qua nút, Trùng Sinh qua lệnh, Admin, hồi quy người chưa dùng) — đạt, với discord.js giả **có lưu dữ liệu embed/nút**.
+- Hồi quy toàn bộ `scripts/test_*.js`: xem mục 11.
+
+## 10. Quyết định thiết kế tôi tự chọn (cần bạn duyệt) & hạn chế
+1. **Mọi con số cân bằng là ĐỀ XUẤT** (mở khoá Đoạt Xá = Kết Đan, Trùng Sinh = Đại Thừa — cảnh giới ≥6 chỉ có sau Phi Thăng nên Trùng Sinh là nội dung hậu kỳ; thời gian nhiệm vụ, hao Ổn Định, trần suy giảm…). Chỉnh ở `src/data/soulConfig2284.js`; riêng hai mốc mở khoá đổi nhanh bằng `?soul cauhinh unlock|rebirth <bậc>`.
+2. **Thân thể NPC là MẪU**: độc quyền trong lúc giữ chỗ (nhiệm vụ), Dung Hợp xong thì trả về kho cho người khác dùng (nếu không, 19 thân thể chỉ phục vụ 19 người). Bản chụp người chơi mới là "một lần".
+3. **Tiến triển riêng của thân thể mượn không mang về** (ví dụ nâng huyết mạch khi đang ở thân NPC) — giao diện có cảnh báo trước khi Dung Hợp.
+4. **Trùng Sinh = "mềm"**: giữ cảnh giới, tu vi, tài sản, chủng tộc, huyết mạch; chỉ thiết lập lại Thể Chất (chọn 1 trong 3 ứng viên ngẫu nhiên hoặc giữ phẩm cấp hiện tại — luôn có lựa chọn giữ) và khắc 1 Di Sản/chu kỳ (4 loại, tối đa 3 loại có hiệu lực, nhỏ: ≤ +2%). Nếu bạn muốn Trùng Sinh "nặng" (reset cảnh giới) cần quyết định riêng về bù trừ.
+5. Rủi ro nhân bản: một người có thể lập bản chụp cho nhiều người khác nhau (mỗi 24 giờ); đã giới hạn độ trung thực nhưng chưa đo tác động cân bằng thật.
+6. Thân thể boss (`boss_longvuong_bichan`, `boss_matton_tamma`) có dữ liệu nhưng **khoá** (`possession_allowed:false`) cho tới khi bạn duyệt.
+7. Lệnh thêm ngoài danh sách đặc tả: `?doatxa trove` (về thân gốc), `?doatxa thichnghi`, `?doatxa huy`, `?hienthan xacnhan` (bước A xác nhận), `?trungsinh tieptuc`.
+8. Giới hạn kiểm thử: **chưa thử trên Discord thật**; giao diện chỉ kiểm bằng discord.js giả (nội dung embed/nút và logic nút, không kiểm bố cục thật). Chưa đo cân bằng trên dữ liệu thật.
+9. Chưa làm: tích hợp thân thể từ Bí Cảnh/Boss/sự kiện (cột `source` đã có trong dữ liệu nhưng chưa có nguồn nhận thân thể; hiện tất cả thân thể hiện theo cảnh giới) · chưa móc Hồ Sơ nhân vật hiển thị "thân thể mượn" ngoài `?doatxa xem` · cảnh giới hiệu lực chưa ảnh hưởng PvP/Bí Cảnh ngoài trần đột phá, công pháp và suy giảm chỉ số.
+
+## 11. Kết quả hồi quy (66 tệp `scripts/test_*.js`, discord.js giả, so với bản gốc V22.8.4 chạy cùng cách)
+Không có tệp nào chuyển từ qua sang lỗi. Chỉ có 2 tệp (`test_emoji19`, `test_realms_v18`) từ lỗi sang qua — do bản discord.js giả dùng cho V22.9.0 có lưu dữ liệu embed/nút (hiện đúng nội dung hơn), không phải do đổi mã. Phần còn lại (UI cần discord.js thật) fail y hệt trên bản gốc. Hai bộ test mới của Linh Hồn tính riêng (141 + 81 kiểm tra).
+
+## 12. Hiệu ứng GIF Đại Đạo Chí Tôn Cảnh (thêm trong V22.9.0)
+- 12 GIF bạn gửi (512px, ~6 MB/file, 73 MB tổng) được nén còn 320px/48 màu (cảnh 11, 12 có chữ: 384px/64 màu) → `assets/daidao/dd001.gif … dd012.gif`, **~1,3 MB/file, 15,7 MB tổng** (đã so ảnh trước/sau và đọc được chữ "ĐẠI ĐẠO CHÍ TÔN CẢNH", "ĐẠI ĐẠO CHỨNG THÀNH"). Bản gốc 512px của bạn không bị sửa; nếu muốn chất lượng cao hơn có thể chép đè file 512px (dưới 8 MB vẫn gửi được).
+- `src/ui/daidaoFx.js`: chiếu 12 cảnh lần lượt trên MỘT tin nhắn (sửa dần, mỗi cảnh 3–5 giây, tổng ~45 giây) rồi chuyển sang kết quả đột phá + banner như cũ. Chỉ kích hoạt khi đột phá **lần đầu bước vào Đại Đạo Chí Tôn** (cảnh giới 26), không chiếu cho tiểu cảnh giới bên trong hay cảnh giới khác. Đột phá đã lưu DB trước khi chiếu nên lỗi hiển thị/hết hạn tương tác không ảnh hưởng dữ liệu; thiếu file GIF → chỉ hiện kết quả như cũ.
+- Gắn vào `/dotpha` (slash + tiền tố) và nút Đột phá trong menu nhân vật (kết quả riêng tư). Xem thử không đổi dữ liệu: `?xemdaidao`.
+- Test: `scripts/test_daidaofx.js` 47 kiểm tra (điều kiện kích hoạt, 12 cảnh + kết quả, lỗi giữa chừng, thiếu file, nối dây lệnh `/dotpha`).
+- Chưa thử trên Discord thật: cần xem thật xem 45 giây có hợp ý bạn không (có thể rút `ms` từng cảnh trong `daidaoFx.js`).
+- Dung lượng: thêm 15,7 MB vào repo → vì giới hạn 30 MiB mỗi lần tải, **gói GIF được gửi riêng** (`gif-daidao-chiton-v22_9_0.zip`), giải nén vào thư mục bot (tạo `assets/daidao/`).

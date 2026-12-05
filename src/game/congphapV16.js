@@ -190,6 +190,8 @@ function setEquipped(userId, wanted) {
     if (!own.has(t)) return { ok: false, msg: `🔒 Bạn chưa sở hữu **${nameOf(t)}**.` };
     const b = book(t); const why = b ? unmetReason(row, b) : null;
     if (why) return { ok: false, msg: `🔒 Chưa đủ điều kiện trang bị **${b.name}**: ${why}.` };
+    let sw = null; try { sw = b ? require('./soul').congphapUnmet(row, b) : null; } catch (e) { /* tính năng Linh Hồn lỗi: bỏ qua */ }
+    if (sw) return { ok: false, msg: `🔒 Chưa trang bị được **${b.name}**: ${sw}.` };
   }
   if (uniq.length > MAX_EQUIP) return { ok: false, msg: `❌ Chỉ được trang bị tối đa **${MAX_EQUIP}** công pháp cùng lúc — hãy tháo bớt trước.` };
   saveSlots(userId, uniq);

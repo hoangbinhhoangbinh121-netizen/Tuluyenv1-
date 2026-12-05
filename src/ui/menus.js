@@ -179,6 +179,15 @@ registerStatic('tg', async (i, parts) => {
     const tab = parts[1] || 'tongquan';
     const d = require('../game/dotpha').dotphaR(uid);
     const BTT = require('./templates/breakthrough'); const result = BTT.result(d); const resultFiles = BTT.payload(d).files;   // ảnh banner theo nhóm
+    const DFX = require('./daidaoFx');
+    if (DFX.isDaiDao(d)) {   // lần đầu bước vào Đại Đạo Chí Tôn: chiếu 12 cảnh GIF (ephemeral) rồi hiện kết quả
+      try {
+        if (isOwner) await i.update({ embeds: [CHAR.build(i.user, Cu.getCultivator(uid), tab)], components: mainComponents(tab) }); else await i.deferReply({ flags: EPHEMERAL });
+        await DFX.playForFollowUp(i, BTT.payload(d));
+      } catch (_) { /* chỉ là trình diễn; dữ liệu đã commit */ }
+      if (d.major) require('./worldAnnounce').announceBreakthrough(i.client, i.guildId, i.user, d).catch(() => {});
+      return null;
+    }
     if (isOwner) {
       await i.update({ embeds: [CHAR.build(i.user, Cu.getCultivator(uid), tab)], components: mainComponents(tab) });
       await i.followUp({ embeds: [result], ...(resultFiles ? { files: resultFiles } : {}), flags: EPHEMERAL });

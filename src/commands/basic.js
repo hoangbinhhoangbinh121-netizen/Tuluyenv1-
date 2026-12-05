@@ -52,8 +52,21 @@ defineCommand({
   name: 'dotpha', description: 'Đột phá cảnh giới', needsCultivator: true,
   async run(ctx) {
     const d = require('../game/dotpha').dotphaR(ctx.user.id);
-    await ctx.send(BT.payload(d));   // kèm ảnh banner theo nhóm khi đại cảnh giới
+    const pl = BT.payload(d);   // kèm ảnh banner theo nhóm khi đại cảnh giới
+    const DFX = require('../ui/daidaoFx');
+    if (DFX.isDaiDao(d)) { try { await DFX.playForCtx(ctx, pl); } catch (_) { await ctx.send(pl); } }   // lần đầu bước vào Đại Đạo Chí Tôn: chiếu 12 cảnh GIF rồi hiện kết quả
+    else await ctx.send(pl);
     if (d.kind === 'success' && d.major && ctx.guild) require('../ui/worldAnnounce').announceBreakthrough((ctx.interaction || ctx.message).client, ctx.guild.id, ctx.user, d).catch(() => {});
+  },
+});
+// xem thử hiệu ứng Đại Đạo Chí Tôn Cảnh (không đổi dữ liệu nào) — chỉ gõ bằng tiền tố vì Discord giới hạn 100 lệnh slash.
+defineCommand({
+  name: 'xemdaidao', description: 'Xem thử hiệu ứng đột phá Đại Đạo Chí Tôn Cảnh (không thay đổi gì)', needsCultivator: false, prefixOnly: true,
+  async run(ctx) {
+    const DFX = require('../ui/daidaoFx'); const { createEmbed } = require('../ui/components/baseEmbed');
+    const pl = { embeds: [createEmbed({ cat: 'dotpha', status: 'Xem thử', title: 'Hiệu Ứng Đại Đạo Chí Tôn Cảnh', description: 'Đây chỉ là bản xem thử — **không thay đổi cảnh giới hay dữ liệu nào**. Khi đột phá thật lần đầu lên Đại Đạo Chí Tôn, hiệu ứng này sẽ chiếu rồi hiện kết quả.' })] };
+    if (!DFX.available().length) return ctx.send('🖼️ Chưa có file hiệu ứng (`assets/daidao/dd001.gif` … `dd012.gif`) trên máy chủ.');
+    return DFX.playForCtx(ctx, pl);
   },
 });
 // thống kê đột phá (số lần · cảnh giới cao nhất · thành tựu · lịch sử) — chỉ gõ bằng tiền tố vì Discord giới hạn 100 lệnh slash.

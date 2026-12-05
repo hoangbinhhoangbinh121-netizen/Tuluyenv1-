@@ -321,6 +321,8 @@ function bundle(row) {
   if (Object.keys(cpx).length) { add(out, null, cpx); sources.push({ kind: 'Công Pháp', name: 'Công Pháp đang trang bị', fx: { ...cpx } }); }
   // 5c) Chủng Tộc (race_state) — cùng gói + cùng trần CAPS; chưa chọn tộc = không cộng gì (giữ nguyên V21.4)
   try { const rf = require('./race21').fxOf(row); if (rf) { add(out, null, rf.fx); sources.push({ kind: 'Chủng Tộc', name: rf.label, fx: rf.fx }); } } catch (e) { /* bảng chưa có / DB tạm: bỏ qua, không làm hỏng chỉ số */ }
+  // 5d) Linh Hồn · Thân Thể (Đoạt Xá / Trùng Sinh) — cùng gói + cùng trần CAPS; chưa dùng tính năng = null = không cộng gì (giữ nguyên V22.8.4)
+  try { const sf = require('./soul').fxOf(row); if (sf) { add(out, null, sf.fx); for (const part of sf.parts) sources.push({ kind: 'Linh Hồn', name: part.name, fx: part.fx }); } } catch (e) { /* bảng chưa có / DB tạm: bỏ qua, không làm hỏng chỉ số */ }
   // 6) độ tinh khiết: dùng trực tiếp ở tuluyenFactor / absorb — không cộng vào mọi chỉ số.
   const b = { sources, raw: { ...out } };
   for (const k of Object.keys(CAPS)) {

@@ -1,0 +1,46 @@
+'use strict';
+/**
+ * ĐOẠT XÁ · TRÙNG SINH · LỤC ĐẠO LUÂN HỒI — bảng mới (chỉ CREATE TABLE/INDEX IF NOT EXISTS; KHÔNG đụng bảng cũ, KHÔNG xoá/sửa dữ liệu).
+ * Không thêm cột vào `cultivators`. user_id/soul_id/body_id lưu TEXT (ID Discord vượt 2^53 không an toàn trong số JS).
+ * ext_json (soul_profiles): trạng thái phụ — { adapt_until, adapt_pen, compat, cap_realm, locked_tiers[], cap_world }.
+ */
+const CREATE_V2284 = [
+  `CREATE TABLE IF NOT EXISTS soul_profiles (
+     soul_id TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE, soul_state TEXT NOT NULL DEFAULT 'active',
+     current_body_id TEXT, origin_body_id TEXT,
+     possession_count INTEGER NOT NULL DEFAULT 0, rebirth_count INTEGER NOT NULL DEFAULT 0,
+     soul_stability REAL NOT NULL DEFAULT 100, created_at REAL NOT NULL DEFAULT 0, updated_at REAL NOT NULL DEFAULT 0,
+     ext_json TEXT NOT NULL DEFAULT '{}')`,
+  `CREATE TABLE IF NOT EXISTS soul_bodies (
+     body_id TEXT PRIMARY KEY, body_type TEXT NOT NULL, source_user_id TEXT NOT NULL DEFAULT '', npc_template_id TEXT NOT NULL DEFAULT '',
+     body_state TEXT NOT NULL DEFAULT 'available', snapshot_json TEXT NOT NULL DEFAULT '{}', owner_soul_id TEXT NOT NULL DEFAULT '',
+     snapshot_hash TEXT NOT NULL DEFAULT '', created_at REAL NOT NULL DEFAULT 0, updated_at REAL NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS soul_offers (
+     offer_id TEXT PRIMARY KEY, source_user_id TEXT NOT NULL, target_user_id TEXT NOT NULL, body_id TEXT NOT NULL,
+     status TEXT NOT NULL DEFAULT 'pending', source_confirmed_at REAL NOT NULL DEFAULT 0, target_confirmed_at REAL NOT NULL DEFAULT 0,
+     expires_at REAL NOT NULL DEFAULT 0, created_at REAL NOT NULL DEFAULT 0, updated_at REAL NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS soul_quests (
+     quest_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, soul_id TEXT NOT NULL, quest_type TEXT NOT NULL, quest_stage TEXT NOT NULL,
+     quest_state TEXT NOT NULL DEFAULT 'active', progress_json TEXT NOT NULL DEFAULT '{}',
+     created_at REAL NOT NULL DEFAULT 0, updated_at REAL NOT NULL DEFAULT 0, expires_at REAL NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS soul_legacy (
+     legacy_id TEXT PRIMARY KEY, soul_id TEXT NOT NULL, user_id TEXT NOT NULL, cycle INTEGER NOT NULL DEFAULT 0,
+     legacy_type TEXT NOT NULL, legacy_data TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS soul_history (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, soul_id TEXT NOT NULL, user_id TEXT NOT NULL, event_type TEXT NOT NULL,
+     from_body_id TEXT NOT NULL DEFAULT '', to_body_id TEXT NOT NULL DEFAULT '', detail_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_bodies_state ON soul_bodies (body_state)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_bodies_source ON soul_bodies (source_user_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_offers_target ON soul_offers (target_user_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_offers_status ON soul_offers (status)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_quests_user ON soul_quests (user_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_quests_state ON soul_quests (quest_state)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_history_soul ON soul_history (soul_id)`,
+  // MỖI NGƯỜI chỉ một tiến trình Đoạt Xá HOẶC Trùng Sinh đang hoạt động (không chạy đồng thời) — ràng buộc ở tầng DB, chống bấm lặp/đua.
+  `CREATE UNIQUE INDEX IF NOT EXISTS ux_soul_quests_one_active ON soul_quests (user_id) WHERE quest_state = 'active' AND quest_type IN ('possession','rebirth')`,
+  // Mỗi (người, loại) tối đa 1 nhiệm vụ thích nghi đang chạy.
+  `CREATE UNIQUE INDEX IF NOT EXISTS ux_soul_quests_adapt ON soul_quests (user_id) WHERE quest_state = 'active' AND quest_type = 'adaptation'`,
+  // một chu kỳ chỉ ghi MỘT Legacy Record cho mỗi (soul, loại, chu kỳ) — chống ghi trùng khi xử lý lặp
+  `CREATE UNIQUE INDEX IF NOT EXISTS ux_soul_legacy_cycle ON soul_legacy (soul_id, legacy_type, cycle)`,
+];
+module.exports = { CREATE_V2284 };

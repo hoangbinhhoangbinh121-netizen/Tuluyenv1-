@@ -103,6 +103,10 @@
       [
         "chungtoc",
         "Chủng Tộc: chọn tộc, thức tỉnh, huyết mạch, tiến hóa (6 tộc)"
+      ],
+      [
+        "xemdaidao",
+        "(?xemdaidao) Xem thử hiệu ứng 12 cảnh GIF khi đột phá lên Đại Đạo Chí Tôn Cảnh (không đổi cảnh giới/dữ liệu). Hiệu ứng thật tự chiếu một lần khi bạn đột phá bước vào Đại Đạo Chí Tôn."
       ]
     ]
   },
@@ -544,6 +548,10 @@
       [
         "usedb",
         "Khôi phục database từ 1 bản sao lưu trong /listdb"
+      ],
+      [
+        "soul",
+        "(?soul bat|tat|xem [ID]|cauhinh unlock|rebirth <bậc>|giaiphong <mã thân thể>|dongbo|quet) Admin: bật/tắt hệ thống Linh Hồn, xem hồ sơ, đổi cảnh giới mở khoá, giải phóng thân thể giữ chỗ, đồng bộ danh mục thân thể NPC, quét dọn."
       ]
     ]
   },
@@ -583,6 +591,29 @@
       [
         "sukienphu",
         "Xem/tham gia sự kiện MỘT NGÀY ĐẠI PHÚ"
+      ]
+    ]
+  },
+  {
+    "key": "linhhon",
+    "label": "🔮 Linh Hồn: Đoạt Xá & Trùng Sinh",
+    "desc": "Đổi thân thể (Đoạt Xá) hoặc kết thúc một chu kỳ nhân sinh để khắc Di Sản (Trùng Sinh). Chỉ đổi thân thể TRONG GAME — không chiếm tài khoản ai, không chuyển tài sản. Chỉ gõ bằng tiền tố ? hoặc !.",
+    "commands": [
+      [
+        "doatxa",
+        "(?doatxa [xem|timthan|danhmuc|chitiet <số>|batdau <số>|tieptuc|hientrang|lichsu|trove|thichnghi|huy]) Đoạt Xá từ Kết Đan: Tầm Thân → Thí Luyện Linh Hồn → Cộng Hưởng → Dung Hợp. Độ tương thích 0–100 quyết định trần cảnh giới hiệu lực; cảnh giới thật và mọi tài sản được giữ. Dung Hợp luôn cần bạn xác nhận. ?doatxa trove để về thân gốc."
+      ],
+      [
+        "hienthan",
+        "(?hienthan [taoloi @người|xacnhan <mã>|xemloi|chapnhan|tuchoi|huy]) Hiến thân: lập BẢN CHỤP thân thể cho người khác (người hiến không mất gì, tài sản không chuyển). Cần hai bên xác nhận; lời mời hết hạn sau 24 giờ."
+      ],
+      [
+        "trungsinh",
+        "(?trungsinh [xem|batdau|tieptuc|vanTam <mã>|disan|xacnhan <số>|lichsu]) Trùng Sinh từ Đại Thừa: Hồi Cố Nhân Sinh → Vấn Tâm → Nghiệp Quả → Lục Đạo Chuyển Sinh. Chọn Di Sản, thiết lập lại Thể Chất; giữ cảnh giới, tài sản, chủng tộc. Không đổi gì cho tới khi bạn xác nhận bước cuối."
+      ],
+      [
+        "lucdaoluanhoi",
+        "(?lucdaoluanhoi) Bảng Lục Đạo Luân Hồi: tiến trình, Nghiệp Quả, Di Sản, trạng thái Linh Hồn, lịch sử Trùng Sinh."
       ]
     ]
   }

@@ -20,6 +20,7 @@ const { CREATE_V221 } = require('./schema_v221');
 const { CREATE_V225, ADD_COLUMNS_V225 } = require('./schema_v225');
 const { CREATE_V226 } = require('./schema_v226');
 const { CREATE_V227 } = require('./schema_v227');
+const { CREATE_V2284 } = require('./schema_v2284');
 
 const DB_PATH = process.env.TULUYEN_DB_PATH
   ? path.resolve(process.env.TULUYEN_DB_PATH)
@@ -229,6 +230,7 @@ function migrate() {
   preMigrateBackup226(d);                       // sao lưu nhất quán TRƯỚC khi tạo bảng GIFCODE / Đế Giả (chỉ khi DB đã có người chơi)
   for (const sql of CREATE_V226) d.exec(sql);   // v22.6 (gifcodes, gifcode_claims, de226_emperors, chest226_log — chỉ thêm bảng)
   preMigrateBackup227(d);                       // sao lưu nhất quán TRƯỚC khi tạo bảng thống kê đột phá (chỉ khi DB đã có người chơi)
+  for (const sql of CREATE_V2284) d.exec(sql);   // Đoạt Xá · Trùng Sinh (soul_*) — chỉ thêm bảng
   for (const sql of CREATE_V227) d.exec(sql);   // v22.7 (bt227_log, bt227_stats, bt227_ach — chỉ thêm bảng)
   preMigrateBackup(d);
   const ALLCOLS = {};
