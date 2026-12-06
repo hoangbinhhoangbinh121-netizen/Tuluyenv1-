@@ -30,6 +30,9 @@ function startBackground(client) {
     try { const r = SB.syncCatalog(); if (r.added) console.log(`🔮 Linh Hồn: nạp ${r.added}/${r.total} thân thể NPC.`); } catch (e) { console.error('⚠️ soul_catalog lỗi:', e.message); }
     const sweep = () => { if (!Soul.enabled()) return; const r = SL.sweep(); if (r.offers || r.quests || r.bodies || r.repaired) console.log(`🔮 Linh Hồn dọn dẹp: lời mời ${r.offers} · nhiệm vụ ${r.quests} · thân thể ${r.bodies} · sửa ${r.repaired}`); };
     setInterval(guard('soul_sweep', sweep), 5 * 60 * 1000).unref(); guard('soul_sweep', sweep)(); }
+  // Đoạt Xá người chơi: báo trước (tin nhắn riêng) → thực thi khi hết hạn từ chối → báo kết quả. Lỗi 1 lần không làm sập vòng lặp; bảo trì → tạm dừng.
+  { const Soul2 = require('./game/soul'); let busy = false;
+    setInterval(async () => { if (busy || MT.isOn() || !Soul2.enabled()) return; busy = true; try { const r = await require('./ui/soulPlunderNotify').tick(client); if (r.executed) console.log(`🗡️ Đoạt Xá người chơi: thực thi ${r.executed}, báo kết quả ${r.results}`); } catch (e) { console.error('⚠️ plunder_tick lỗi:', e.message); } finally { busy = false; } }, 30 * 1000).unref(); }
   // tự nhận thành phẩm nghề (đan/khí/trận…) khi lò xong — kho + EXP được cộng ngay, không cần bấm "Nhận".
   { const X = require('./game/craft17'); setInterval(guard('craft_autoclaim', () => X.autoClaimReady()), 20 * 1000).unref(); }
   // Vòng chấm điểm Tông Môn Chiến — mỗi 10 giây cho mọi trận đang active.

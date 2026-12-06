@@ -62,3 +62,26 @@ Không có tệp nào chuyển từ qua sang lỗi. Chỉ có 2 tệp (`test_emo
 - Test: `scripts/test_daidaofx.js` 47 kiểm tra (điều kiện kích hoạt, 12 cảnh + kết quả, lỗi giữa chừng, thiếu file, nối dây lệnh `/dotpha`).
 - Chưa thử trên Discord thật: cần xem thật xem 45 giây có hợp ý bạn không (có thể rút `ms` từng cảnh trong `daidaoFx.js`).
 - Dung lượng: thêm 15,7 MB vào repo → vì giới hạn 30 MiB mỗi lần tải, **gói GIF được gửi riêng** (`gif-daidao-chiton-v22_9_0.zip`), giải nén vào thư mục bot (tạo `assets/daidao/`).
+
+
+## 13. Bản V22.9.1 — Phản phệ (thêm theo yêu cầu: "1 bậc và khoá trong 1 tiếng")
+- Điều kiện: Dung Hợp vào thân thể có cảnh giới CAO HƠN cảnh giới thật. Xác suất = chênh lệch bậc × 15%, tối đa 75% (**đề xuất của tôi, chưa được duyệt**; chỉnh ở `CFG.BACKLASH`).
+- Hậu quả khi trúng: Dung Hợp thất bại (ở nguyên thân hiện tại, không tính lần Đoạt Xá) · hạ 1 bậc Thể Chất (về tiến độ 0, mất biến dị; Phàm Thể không hạ thêm) · khoá Đoạt Xá 1 giờ (cũng chặn nhận bản chụp) · không mất tài sản/cảnh giới/Ổn Định. Giao dịch vẫn commit (không rollback) để hình phạt có hiệu lực.
+- Đang ở thân mượn: bản chụp thân gốc cũng bị hạ để hình phạt không biến mất khi `?doatxa trove`.
+- Hạn chế: thân NPC luôn có yêu cầu cảnh giới cao hơn cảnh giới thân thể nên không gây phản phệ — chỉ bản chụp của người hiến cảnh giới cao hơn. Chưa thử trên Discord thật.
+- Kiểm thử: `sim_soul2284` 180 kiểm tra (ca 13), `test_soul2284` 88, `test_daidaofx` 47.
+
+## 14. Bản V22.9.2 — Đoạt Xá người chơi (theo yêu cầu: "đoạt cả người chơi, sở hữu 50% tài nguyên, đối phương không mở thì vô dụng")
+**Đã đảo lại quy tắc V22.9.0** ("không chuyển tài sản giữa người chơi") theo yêu cầu của bạn, nhưng chỉ khi nạn nhân tự mở.
+- Mở/đóng: `?doatxa mo` / `?doatxa dong`, mặc định ĐÓNG; cần cảnh giới ≥ mở khoá Đoạt Xá. Đóng lúc đang bị nhắm = từ chối.
+- Điều kiện nhắm: nạn nhân đã mở · cùng cảnh giới hoặc thấp hơn người đoạt tối đa 2 bậc (không đoạt người cao hơn) · không đang bảo hộ/đang bị người khác nhắm · không vừa từ chối bạn trong 1 giờ · người đoạt đủ Ổn Định, hết hồi sức 6 giờ.
+- Quy trình: Thí Luyện (30 phút) → Cộng Hưởng (60 phút) → Gửi báo trước. Nạn nhân có 10 phút để từ chối (DM có nút + lệnh). Hết hạn mà không từ chối ⇒ thực thi trong MỘT transaction.
+- Chuyển: nạn nhân mất 50%, người đoạt nhận 50% của phần mất (25% tổng; phần còn lại hao hụt). Gồm: Linh Thạch, Linh Tinh (qua sổ cái), vật phẩm (qua Inventory Service, bỏ vật phẩm không giao dịch/nhiệm vụ/đang khoá), trang bị chưa mặc & chưa khoá (mất phẩm thấp trước, người đoạt nhận món tốt nhất trong số mất), công pháp & pháp bảo không đang trang bị (mất bậc thấp trước; người đoạt chỉ nhận bậc chưa có), mảnh công pháp.
+- KHÔNG chuyển: Nguyên Bảo, cảnh giới/tu vi/chỉ số/thể chất/linh căn/chủng tộc, Linh Thú, đồ đang mặc, công pháp/pháp bảo đang dùng. **Diễn giải của tôi:** "tất cả trừ Nguyên Bảo và cảnh giới" mình hiểu là mọi tài nguyên tách rời được; những thứ gắn với tiến trình nhân vật thì giữ lại. Muốn thêm Linh Thú hay lấy cả đồ đang mặc thì báo mình.
+- Sau khi bị đoạt: bảo hộ 24 giờ. Mỗi người đoạt chỉ có 1 thông báo đang chờ, mỗi nạn nhân chỉ bị 1 người nhắm tại một thời điểm (ràng buộc DB).
+- Sổ: bảng `soul_plunders` (đủ dữ liệu để hoàn tác, kể cả trang bị bị huỷ). Admin: `?soul doatlog [ID]`, `?soul hoantac <mã pl_…>` (trả lại nạn nhân đủ; thu hồi từ người đoạt phần còn trong tay, báo phần thiếu).
+- Rủi ro cân bằng: cho phép chuyển tài sản thật giữa người chơi nên có thể bị lạm dụng bằng nick phụ (mở Đoạt Xá cho nick phụ nhận). Các hàng rào: hao hụt 50%, hồi sức, bảo hộ, giới hạn cảnh giới, sổ + hoàn tác. Cửa hàng Nguyên Bảo (tiền thật) KHÔNG bị chạm tới. Mọi số nằm ở `CFG.PLUNDER` (data/soulConfig2284.js).
+- Kiểm thử: `sim_soul2284` ca 14 (239 kiểm tra) + `test_soul2284` (113). Chưa thử trên Discord thật; DM đóng thì nạn nhân vẫn từ chối được bằng lệnh.
+
+## 15. Bản V22.9.3 — Hướng dẫn Đoạt Xá trong game
+`?huongdandoatxa` (prefix-only, slash vẫn 99/100 theo bản trước): 6 trang, số liệu lấy từ `CFG`; đã thêm vào nhóm Linh Hồn của `/huongdan`. `test_soul2284` 124 kiểm tra đạt. `test_guide225` vốn đã báo thiếu 4 lệnh cửa hàng/khoá tu luyện (khoatuluyen, tutienstore, donhang, storeadmin) từ trước — không do bản này.

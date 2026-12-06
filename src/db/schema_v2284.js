@@ -29,6 +29,16 @@ const CREATE_V2284 = [
   `CREATE TABLE IF NOT EXISTS soul_history (
      id INTEGER PRIMARY KEY AUTOINCREMENT, soul_id TEXT NOT NULL, user_id TEXT NOT NULL, event_type TEXT NOT NULL,
      from_body_id TEXT NOT NULL DEFAULT '', to_body_id TEXT NOT NULL DEFAULT '', detail_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL DEFAULT 0)`,
+  // ĐOẠT XÁ NGƯỜI CHƠI: sổ ghi mỗi lần (status: notice | done | refused | cancelled | reverted); summary_json đủ để admin hoàn tác.
+  `CREATE TABLE IF NOT EXISTS soul_plunders (
+     plunder_id TEXT PRIMARY KEY, attacker_id TEXT NOT NULL, victim_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'notice',
+     notice_at REAL NOT NULL DEFAULT 0, expires_at REAL NOT NULL DEFAULT 0, notified INTEGER NOT NULL DEFAULT 0, result_notified INTEGER NOT NULL DEFAULT 0,
+     executed_at REAL NOT NULL DEFAULT 0, summary_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL DEFAULT 0, updated_at REAL NOT NULL DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_plunders_victim ON soul_plunders (victim_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_soul_plunders_attacker ON soul_plunders (attacker_id)`,
+  // một người chỉ có tối đa 1 thông báo đoạt xá đang chờ (chống dồn dập) — ràng buộc ở tầng DB
+  `CREATE UNIQUE INDEX IF NOT EXISTS ux_soul_plunders_victim_notice ON soul_plunders (victim_id) WHERE status = 'notice'`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS ux_soul_plunders_attacker_notice ON soul_plunders (attacker_id) WHERE status = 'notice'`,
   `CREATE INDEX IF NOT EXISTS idx_soul_bodies_state ON soul_bodies (body_state)`,
   `CREATE INDEX IF NOT EXISTS idx_soul_bodies_source ON soul_bodies (source_user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_soul_offers_target ON soul_offers (target_user_id)`,

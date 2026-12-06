@@ -24,7 +24,7 @@ const bodyIdFrom = (uid, arg) => {
 const guardMt = (ctx) => { if (require('../game/maintenance').isOn()) { ctx.send('🛠️ Bot đang bảo trì — chưa thể thao tác Linh Hồn (dữ liệu không mất).'); return true; } return false; };
 
 defineCommand({
-  name: 'doatxa', description: 'Đoạt Xá: ?doatxa [xem|timthan|danhmuc|chitiet <số>|batdau <số>|tieptuc|hientrang|lichsu|trove|thichnghi|huy]', needsCultivator: true, prefixOnly: true, options: OPT,
+  name: 'doatxa', description: 'Đoạt Xá: ?doatxa [xem|timthan|danhmuc|chitiet <số>|batdau <số>|tieptuc|hientrang|lichsu|trove|thichnghi|huy|mo|dong|doat @người|doat xacnhan|tuchoi]', needsCultivator: true, prefixOnly: true, options: OPT,
   async run(ctx) {
     const ws = words(ctx); const sub = norm(ws[0] || 'xem'); const uid = uidOf(ctx);
     if (sub === 'xem' || sub === 'hoso') { const ov = L.overview(uid); return ctx.send(ov.ok ? TPL.profileView(uid, ov) : ov.msg); }
@@ -42,7 +42,16 @@ defineCommand({
     if (sub === 'trove') { const r = L.returnNative(uid); return ctx.send(TPL.resultView(uid, r.msg, r.ok)); }
     if (sub === 'thichnghi') { const r = L.finishAdaptation(uid); return ctx.send(TPL.resultView(uid, r.msg, r.ok)); }
     if (sub === 'huy') { const r = L.cancelQuest(uid); return ctx.send(TPL.resultView(uid, r.msg, r.ok)); }
-    return ctx.send('❓ Hành động: `xem` · `timthan` · `danhmuc` · `chitiet <số>` · `batdau <số>` · `tieptuc` · `hientrang` · `lichsu` · `trove` · `thichnghi` · `huy`');
+    // ---- Đoạt Xá người chơi (chỉ người ĐÃ MỞ mới bị đoạt được)
+    const PL = require('../game/soulPlunder');
+    if (sub === 'mo' || sub === 'dong') { const r = PL.setOpen(uid, sub === 'mo'); return ctx.send(TPL.resultView(uid, r.msg, r.ok)); }
+    if (sub === 'tuchoi') { const r = PL.refuse(uid, ws.find((w, i) => i > 0 && /^pl_/.test(w)) || null); return ctx.send(TPL.resultView(uid, r.msg, r.ok)); }
+    if (sub === 'doat') {
+      if (norm(ws[1]) === 'xacnhan') { const r = PL.confirmPlunder(uid); return ctx.send(TPL.resultView(uid, r.msg, r.ok)); }
+      const t = mentionOf(ctx, ws.slice(1)); if (!t) return ctx.send('❌ Dùng `?doatxa doat @người` (người đó phải đã `?doatxa mo`), rồi `?doatxa tieptuc` qua Thí Luyện/Cộng Hưởng, cuối cùng `?doatxa doat xacnhan`.');
+      const r = PL.startPlunder(uid, t); if (!r.ok) return ctx.send(r.msg); return ctx.send(SV.questScreen(uid, r.msg));
+    }
+    return ctx.send('❓ Hành động: `xem` · `timthan` · `danhmuc` · `chitiet <số>` · `batdau <số>` · `tieptuc` · `hientrang` · `lichsu` · `trove` · `thichnghi` · `huy` · Đoạt người chơi: `mo` · `dong` · `doat @người` · `doat xacnhan` · `tuchoi`');
   },
 });
 
@@ -103,6 +112,11 @@ defineCommand({
     if (!isAdminApprover(ctx.user.id)) return ctx.send('❌ Chỉ Admin.');
     if (sub === 'bat' || sub === 'tat') { S.set('soul', sub === 'bat' ? 'on' : 'off'); return ctx.send(`🔮 Hệ thống Linh Hồn: **${sub === 'bat' ? 'BẬT' : 'TẮT'}** (người chưa dùng không bị ảnh hưởng; dữ liệu không mất).`); }
     if (sub === 'dongbo') { const r = Body.syncCatalog(); return ctx.send(`🔄 Đồng bộ danh mục thân thể NPC: ${r.total} mẫu, thêm mới ${r.added}.`); }
+    if (sub === 'hoantac') { const id = ws.find((w, i) => i > 0 && /^pl_/.test(w)); if (!id) return ctx.send('❌ Dùng `?soul hoantac <mã pl_…>` (xem `?soul doatlog`).'); const r = require('../game/soulPlunder').revert(id, ctx.user.id); return ctx.send(r.msg); }
+    if (sub === 'doatlog') {
+      const t = (ws[1] || '').replace(/[<@!>]/g, ''); const rows = t ? require('../game/soulPlunder').recentOf(t, 10) : D.all('SELECT * FROM soul_plunders ORDER BY created_at DESC LIMIT 10');
+      return ctx.send(rows.length ? `🗡️ **Đoạt Xá người chơi gần đây:**\n${rows.map((r) => `\`${r.plunder_id}\` · <@${r.attacker_id}> → <@${r.victim_id}> · **${r.status}** · <t:${Math.floor(r.created_at)}:R>`).join('\n')}` : '📭 Chưa có lần nào.');
+    }
     if (sub === 'quet') { const r = L.sweep(); return ctx.send(`🧹 Dọn dẹp: lời mời hết hạn ${r.offers} · nhiệm vụ hết hạn ${r.quests} · thân thể trả kho ${r.bodies} · sửa hồ sơ ${r.repaired} · lỗi ${r.errors}`); }
     if (sub === 'cauhinh') {
       const key = norm(ws[1]); const map = { unlock: 'soul_unlock_realm', rebirth: 'soul_rebirth_realm' }; const k = map[key]; const v = Number(ws[2]);
@@ -115,6 +129,6 @@ defineCommand({
       const id = ws.find((w) => /^\d{15,}$/.test(w)) || ctx.user.id; const ov = L.overview(id); if (!ov.ok) return ctx.send(ov.msg);
       return ctx.send(`🔮 <@${id}> · ${ov.bodyBrief} (${ov.isNative ? 'thân gốc' : 'thân mượn'}) · ổn định ${Math.floor(ov.stability)} · tương thích ${ov.compat == null ? '—' : ov.compat} · trần ${ov.capRealm == null ? '—' : ov.capRealm} · Đoạt Xá ${ov.profile.possession_count} · Trùng Sinh ${ov.profile.rebirth_count}${ov.quest ? ` · nhiệm vụ ${ov.quest.quest_type}/${ov.quest.quest_stage}` : ''}`);
     }
-    return ctx.send(`🔮 Linh Hồn: **${Soul.enabled() ? 'BẬT' : 'TẮT'}** · mở khoá Đoạt Xá ${Soul.unlockRealm()} · Trùng Sinh ${Soul.rebirthRealm()}\nLệnh: \`bat\` · \`tat\` · \`xem [ID]\` · \`cauhinh\` · \`giaiphong\` · \`dongbo\` · \`quet\``);
+    return ctx.send(`🔮 Linh Hồn: **${Soul.enabled() ? 'BẬT' : 'TẮT'}** · mở khoá Đoạt Xá ${Soul.unlockRealm()} · Trùng Sinh ${Soul.rebirthRealm()}\nLệnh: \`bat\` · \`tat\` · \`xem [ID]\` · \`cauhinh\` · \`giaiphong\` · \`dongbo\` · \`quet\` · \`doatlog [ID]\` · \`hoantac <mã pl_…>\``);
   },
 });

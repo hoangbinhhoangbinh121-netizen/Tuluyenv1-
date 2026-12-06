@@ -601,7 +601,7 @@
     "commands": [
       [
         "doatxa",
-        "(?doatxa [xem|timthan|danhmuc|chitiet <số>|batdau <số>|tieptuc|hientrang|lichsu|trove|thichnghi|huy]) Đoạt Xá từ Kết Đan: Tầm Thân → Thí Luyện Linh Hồn → Cộng Hưởng → Dung Hợp. Độ tương thích 0–100 quyết định trần cảnh giới hiệu lực; cảnh giới thật và mọi tài sản được giữ. Dung Hợp luôn cần bạn xác nhận. ?doatxa trove để về thân gốc."
+        "(?doatxa [xem|timthan|danhmuc|chitiet <số>|batdau <số>|tieptuc|hientrang|lichsu|trove|thichnghi|huy|mo|dong|doat @người|doat xacnhan|tuchoi]) Đoạt Xá từ Kết Đan: Tầm Thân → Thí Luyện Linh Hồn → Cộng Hưởng → Dung Hợp. Độ tương thích 0–100 quyết định trần cảnh giới hiệu lực; cảnh giới thật và mọi tài sản được giữ. Dung Hợp luôn cần bạn xác nhận. Nếu thân thể cao cảnh giới hơn bạn thì có rủi ro phản phệ (hạ 1 bậc Thể Chất + khoá Đoạt Xá 1 giờ) — xem % ở màn xem trước. ?doatxa trove để về thân gốc. Đoạt người chơi: chỉ người đã `?doatxa mo` mới bị đoạt được; người đoạt qua thí luyện (`?doatxa doat @người` → `?doatxa tieptuc` → `?doatxa doat xacnhan`), người bị nhắm được báo trước 10 phút và có thể từ chối (`?doatxa tuchoi`) hoặc đóng (`?doatxa dong`); nếu không từ chối họ mất 50% tài nguyên (không gồm Nguyên Bảo, cảnh giới, đồ đang mặc), người đoạt nhận 50% phần mất; bảo hộ 24 giờ sau khi bị đoạt."
       ],
       [
         "hienthan",
@@ -614,6 +614,10 @@
       [
         "lucdaoluanhoi",
         "(?lucdaoluanhoi) Bảng Lục Đạo Luân Hồi: tiến trình, Nghiệp Quả, Di Sản, trạng thái Linh Hồn, lịch sử Trùng Sinh."
+      ],
+      [
+        "huongdandoatxa",
+        "(?huongdandoatxa) Hướng dẫn đầy đủ Đoạt Xá: đổi thân thể, phản phệ, Đoạt Xá người chơi (6 trang, số liệu lấy thẳng từ cấu hình)."
       ]
     ]
   }

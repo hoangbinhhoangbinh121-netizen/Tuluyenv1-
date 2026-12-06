@@ -47,11 +47,12 @@ function overview(userId) {
   const legacy = D.all('SELECT * FROM soul_legacy WHERE soul_id = ? ORDER BY cycle, legacy_type', profile.soul_id).map((r) => ({ ...r, data: Soul.parse(r.legacy_data) }));
   const body = eb.body; const live = Body.captureLive(userId);
   return {
-    ok: true, row, profile, ext: eb.ext, body, bodyBrief: Body.briefOf(live), isNative: onNative(profile), stability: Soul.stabilityOf(profile),
+    ok: true, row, profile, lockLeft: Math.max(0, (Soul.extOf(profile).lock_until || 0) - nowSec()), ext: eb.ext, body, bodyBrief: Body.briefOf(live), isNative: onNative(profile), stability: Soul.stabilityOf(profile),
     penalty: eb.penalty, capRealm: eb.capRealm, compat: eb.ext.compat == null ? null : eb.ext.compat, quest, questEval: quest ? Quest.evaluate(quest) : null, adapt,
     legacy, perks: legacy.filter((l) => l.legacy_type === 'perk').map((l) => l.data.perk),
     unlocked: (row.realm_index || 0) >= Soul.unlockRealm(), rebirthUnlocked: (row.realm_index || 0) >= Soul.rebirthRealm(),
     unlockRealm: Soul.unlockRealm(), rebirthRealm: Soul.rebirthRealm(),
+    plunder: (() => { try { const PL = require('./soulPlunder'); const e = Soul.extOf(profile); const t = nowSec(); return { open: PL.isOpen(profile), immuneLeft: Math.max(0, (e.plunder_immune_until || 0) - t), cdLeft: Math.max(0, (e.plunder_cd_until || 0) - t), incoming: PL.noticeOf(userId), outgoing: PL.outgoingOf(userId) }; } catch (_) { return null; } })(),
   };
 }
 
@@ -59,6 +60,8 @@ function overview(userId) {
 function preCheckPossession(b) {
   const { row, profile } = b;
   if ((row.realm_index || 0) < Soul.unlockRealm()) return `🔒 Đoạt Xá mở từ cảnh giới **${realmName(Soul.unlockRealm())}** (bạn đang ở ${realmName(row.realm_index || 0)}).`;
+  const lk = (Soul.extOf(profile).lock_until || 0) - nowSec();
+  if (lk > 0) return `🔒 Linh Hồn đang bị **phản phệ** — Đoạt Xá bị khoá thêm ${Quest.fmtDur(lk)}.`;
   if (Quest.activeOf(row.user_id)) return '⏳ Bạn đang có một nhiệm vụ Linh Hồn chưa kết thúc (Đoạt Xá/Trùng Sinh không chạy song song). Dùng `?doatxa hientrang`.';
   if (Soul.stabilityOf(profile) < CFG.MIN_STABILITY_TO_START) return `🌫️ Linh Hồn đang bất ổn (${Math.floor(Soul.stabilityOf(profile))}/${CFG.STABILITY_MAX}). Cần ≥ ${CFG.MIN_STABILITY_TO_START} — hãy chờ hồi phục.`;
   return null;
@@ -79,7 +82,8 @@ function previewBody(userId, bodyId) {
   if (body.body_type === 'npc' && (b.row.realm_index || 0) < ((body.tpl && body.tpl.appear && body.tpl.appear.realm) || 0)) return { ok: false, msg: '🌫️ Thân thể này chưa hiện ra với bạn.' };
   if (body.body_type !== 'npc' && body.owner_soul_id !== b.profile.soul_id) return { ok: false, msg: '🌫️ Thân thể này không dành cho bạn.' };
   const comp = compatFor(b.row, b.profile, body.snapshot); const why = body.tpl ? Compat.eligibility(b.row, body.tpl, Soul.unlockRealm()) : [];
-  return { ok: true, body, compat: comp, why, cost: Math.round((100 - comp.score) * CFG.STABILITY_COST_FACTOR * 10) / 10, row: b.row };
+  const backlash = Compat.backlashChance(b.row.realm_index || 0, (body.snapshot && body.snapshot.realm_index) || 0);
+  return { ok: true, body, compat: comp, why, backlash, cost: Math.round((100 - comp.score) * CFG.STABILITY_COST_FACTOR * 10) / 10, row: b.row };
 }
 
 /** Bắt đầu Đoạt Xá thân thể NPC (hoặc bản chụp đã dành riêng cho bạn). Nguyên tử: giữ chỗ + tạo nhiệm vụ cùng một transaction. */
@@ -110,6 +114,7 @@ function continueQuest(userId) {
   const q = Quest.activeOf(userId); if (!q) return { ok: false, msg: 'Bạn không có nhiệm vụ Linh Hồn nào đang chạy.' };
   const ev = Quest.evaluate(q);
   if (q.quest_type === 'rebirth') return rebirthContinue(userId, q, ev);
+  if (ev.last && q.progress.mode === 'plunder') return { ok: true, needConfirm: true, quest: q, eval: ev, msg: `🗡️ Đã tới bước cuối **Đoạt Xá người chơi** — dùng nút **Gửi báo trước** (hoặc \`?doatxa doat xacnhan\`). Mục tiêu sẽ được báo trước và có quyền từ chối.` };
   if (ev.last) return { ok: true, needConfirm: true, quest: q, eval: ev, msg: `🔥 Đã tới **${ev.def.name}** — dùng nút **Xác nhận Dung Hợp** (hoặc \`?doatxa batdau xacnhan\`). Đây là bước không thể quay lại.` };
   if (!ev.ready) return { ok: false, quest: q, eval: ev, msg: `⏳ **${ev.def.name}** chưa xong:\n${ev.goals.filter((g) => !g.done).map((g) => `• ${g.text}`).join('\n')}` };
   const r = Quest.advance(q); if (!r.ok) return { ok: false, msg: '⏳ Nhiệm vụ vừa được xử lý ở nơi khác. Xem lại bằng `?doatxa hientrang`.' };
@@ -117,11 +122,25 @@ function continueQuest(userId) {
   const nd = Quest.stageDef(q.quest_type, r.stage); return { ok: true, advanced: true, stage: r.stage, msg: `✨ Hoàn tất **${ev.def.name}**. Giai đoạn kế: **${nd.name}**.` };
 }
 
+let rng = () => require('node:crypto').randomInt(0, 1e6) / 1e6;
+/** Chỉ dùng cho kiểm thử: đặt bộ sinh số ngẫu nhiên (trả số trong [0,1)); không truyền = trở về mặc định. */
+const setRng = (fn) => { rng = fn || (() => require('node:crypto').randomInt(0, 1e6) / 1e6); };
+/** Hạ Thể Chất `n` bậc (tiến độ + biến dị về 0). Hạ cả thể chất đang dùng lẫn bản chụp thân gốc (nếu đang ở thân mượn, để hình phạt không "bốc hơi" khi trở về). Trả { from, to, dropped }. */
+function dropTheChat(userId, profile, n) {
+  const names = Body.TC_NAMES; const row = Cu.getCultivator(userId); const from = row.the_chat || names[0];
+  const lower = (name) => names[Math.max(0, Body.tcIdx(name) - n)];
+  const to = lower(from);
+  if (to !== from) Cu.updateCultivator(userId, { the_chat: to, ...T.tcFields(to), the_chat_stage: 0, the_chat_prog: 0, the_chat_bien_di: '', the_chat_pity: 0 });
+  if (onNative(profile)) { const live = Body.captureLive(userId); D.run('UPDATE soul_bodies SET snapshot_json = ?, snapshot_hash = ?, updated_at = ? WHERE body_id = ?', JSON.stringify(live), Body.hashOf(live), nowSec(), profile.origin_body_id); }
+  else { const nat = Body.rowOf(profile.origin_body_id); if (nat) { const sn = nat.snapshot; const nt = lower(sn.tc.name); if (nt !== sn.tc.name) { sn.tc = { ...sn.tc, name: nt, stage: 0, prog: 0, variant: '', pity: 0 }; D.run('UPDATE soul_bodies SET snapshot_json = ?, snapshot_hash = ?, updated_at = ? WHERE body_id = ?', JSON.stringify(sn), Body.hashOf(sn), nowSec(), nat.body_id); } } }
+  return { from, to, dropped: to !== from };
+}
 /** Dung Hợp — bước cuối, một transaction duy nhất. */
 function confirmFusion(userId) {
   const b = base(userId); if (b.err) return { ok: false, msg: b.err };
   const res = tx(() => {
     const { profile } = b; const q = Quest.activeOf(userId, 'possession'); if (!q) fail('❌ Không có nhiệm vụ Đoạt Xá nào đang chạy.');
+    if (q.progress.mode === 'plunder') fail('⚔️ Đây là **Đoạt Xá người chơi**, không phải Dung Hợp thân thể — dùng `?doatxa doat xacnhan`.');
     const ev = Quest.evaluate(q); if (!ev.last || !ev.ready) fail(`⏳ Chưa tới bước Dung Hợp (đang ở **${ev.def ? ev.def.name : q.quest_stage}**).`);
     const body = Body.rowOf(q.progress.body_id); if (!body) { Quest.finish(q, 'failed'); fail('❌ Thân thể mục tiêu không còn. Nhiệm vụ bị huỷ — không mất gì.'); }
     if (!(body.body_state === 'reserved' && body.owner_soul_id === profile.soul_id)) { Quest.finish(q, 'failed'); fail('❌ Thân thể đã mất giữ chỗ. Nhiệm vụ bị huỷ — không mất gì.'); }
@@ -129,6 +148,17 @@ function confirmFusion(userId) {
     if (body.body_type === 'npc' && (!body.tpl || !body.tpl.possession_allowed)) { Quest.finish(q, 'failed'); Body.release(body.body_id); fail('❌ Thân thể này vừa bị phong ấn. Nhiệm vụ bị huỷ — không mất gì.'); }
     const row = Cu.getCultivator(userId); const comp = compatFor(row, profile, body.snapshot);
     if (!comp.ok) { Quest.finish(q, 'failed'); Body.release(body.body_id); fail(`💔 Tương thích hiện tại chỉ còn **${comp.score}/100** (dưới ${comp.minScore}). Linh Hồn bài xích — nhiệm vụ thất bại, không mất tài sản.`); }
+    // PHẢN PHỆ: thân thể cao cảnh giới hơn Linh Hồn → có xác suất. Trúng: KHÔNG đổi thân thể, hạ Thể Chất 1 bậc, khoá Đoạt Xá 1 giờ (giao dịch này VẪN commit).
+    const bl = Compat.backlashChance(row.realm_index || 0, body.snapshot.realm_index || 0);
+    if (bl.chance > 0 && rng() < bl.chance) {
+      const tNow = nowSec(); const dr = dropTheChat(userId, profile, CFG.BACKLASH.tcDrop);
+      Quest.finish(q, 'failed'); Body.release(body.body_id);
+      Soul.saveExt(userId, { lock_until: tNow + CFG.BACKLASH.lockSec }); Soul.touch(userId);
+      Soul.logEvent(profile.soul_id, userId, 'backlash', profile.current_body_id, body.body_id, { chance: bl.chance, gap: bl.gap, from: dr.from, to: dr.to });
+      return { ok: false, backlash: true, chance: bl.chance, dropped: dr, msg: [`💥 **PHẢN PHỆ!** Thân thể cao hơn Linh Hồn ${bl.gap} bậc cảnh giới (rủi ro ${Math.round(bl.chance * 100)}%) — Linh Hồn bị xé rách, Dung Hợp thất bại.`,
+        dr.dropped ? `• Thể Chất bị hạ: **${dr.from}** → **${dr.to}** (tiến độ & biến dị về 0)` : `• Thể Chất đã ở bậc thấp nhất (**${dr.from}**), không hạ thêm`,
+        `• Đoạt Xá bị **khoá ${CFG.BACKLASH.lockSec / 3600} giờ**`, '• Linh Hồn ở nguyên thân thể hiện tại; tài sản và cảnh giới không mất.'].join('\n') };
+    }
     const fromBody = profile.current_body_id; const t = nowSec();
     // rời thân thể cũ: thân gốc → ghi lại bản chụp mới nhất rồi niêm phong; thân khác → trả về kho
     if (onNative(profile)) { const live = Body.captureLive(userId); D.run("UPDATE soul_bodies SET snapshot_json = ?, snapshot_hash = ?, body_state = 'sealed', updated_at = ? WHERE body_id = ?", JSON.stringify(live), Body.hashOf(live), t, fromBody); }
@@ -423,5 +453,5 @@ function sweep() {
   return rep;
 }
 
-module.exports = { Fail, overview, catalog, previewBody, startPossession, continueQuest, confirmFusion, cancelQuest, returnNative, finishAdaptation,
+module.exports = { _x: { tx, fail, base, preCheckPossession }, setRng, dropTheChat, Fail, overview, catalog, previewBody, startPossession, continueQuest, confirmFusion, cancelQuest, returnNative, finishAdaptation,
   createOffer, confirmOffer, viewOffer, acceptOffer, declineOffer, cancelOffer, offersOf, rebirthStatus, startRebirth, chooseVanTam, confirmRebirth, legacyOf, sweep, nghiepBlockers, onNative };

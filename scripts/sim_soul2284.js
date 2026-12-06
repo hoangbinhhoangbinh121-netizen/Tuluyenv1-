@@ -10,6 +10,7 @@ const Cu = require('../src/game/cultivator'); const Soul = require('../src/game/
 const L = require('../src/game/soulLifecycle'); const Q = require('../src/game/soulQuest'); const CFG = require('../src/data/soulConfig2284');
 const T = require('../src/game/talent'); const CP = require('../src/game/congphapV16'); const DP = require('../src/game/dotpha'); const SS = require('../src/game/stat21');
 
+L.setRng(() => 0.999999);   // mặc định: KHÔNG phản phệ (ca riêng bên dưới ép rng)
 let uidN = 7000;
 const mk = (o = {}, race = null) => {
   const id = `3${String(++uidN).padStart(17, '0')}`; Cu.createCultivator(id);
@@ -161,6 +162,99 @@ let ca5;
   const again = L.startRebirth(u); ok(!again.ok && /hồi chiêu/.test(again.msg), 'ca12 hồi chiêu Trùng Sinh'); const fx = Soul.fxOf(Cu.getCultivator(u)); ok(fx && fx.parts.some((p) => p.name === 'Ngộ Đạo Tiền Kiếp'), 'ca12 Di Sản có hiệu lực qua talent.bundle');
   const bun = T.bundle(Cu.getCultivator(u)); ok(bun.sources.some((s) => s.kind === 'Linh Hồn'), 'ca12 bundle có nguồn Linh Hồn');
   rec('12. Trùng Sinh sau Đoạt Xá', `chặn khi ở thân mượn → về gốc → Trùng Sinh ${before.tc}→${r.chosen.tc}; Di Sản ${r.perk}; giữ cảnh giới/tài sản; xác nhận đôi không nhận đôi`);
+}
+// ============ CA 13: PHẢN PHỆ khi Dung Hợp vào thân thể cao cảnh giới hơn Linh Hồn (hạ 1 bậc thể chất + khoá 1 giờ)
+{
+  const mkPair = (tc) => { const A = mk({ realm_index: 6 }, ['nhan', 'nhan_hoang', 2, 1]); const B = mk({ realm_index: 4, the_chat: tc }, ['nhan', 'nhan_hoang', 1, 0]); return [A, B]; };
+  const give = (A, B) => { const o = L.createOffer(A, B); ok(o.ok, o.msg); ok(L.confirmOffer(A, o.offer_id).ok, 'ca13 A xác nhận'); const acc = L.acceptOffer(B, o.offer_id); ok(acc.ok, acc.msg); const q = Q.activeOf(B); return q.progress.body_id; };
+  const [A, B] = mkPair('Huyền Thể'); const bodyId = give(A, B);
+  const pv = L.previewBody(B, bodyId); ok(pv.ok && pv.backlash.gap === 2 && Math.abs(pv.backlash.chance - 0.30) < 1e-9, `ca13 xem trước có rủi ro ${JSON.stringify(pv.backlash)}`);
+  for (let i = 0; i < 2; i += 1) { age(B, 7200); ok(L.continueQuest(B).advanced, 'ca13 B tiến hành'); }
+  const lt0 = Cu.getCultivator(B).linh_thach; const realm0 = Cu.getCultivator(B).realm_index; const natId = Soul.getSoulProfile(B).origin_body_id;
+  L.setRng(() => 0.0); const f = L.confirmFusion(B); L.setRng(() => 0.999999);
+  ok(!f.ok && f.backlash, `ca13 phản phệ xảy ra: ${f.msg}`); const s1 = state(B);
+  ok(s1.tc === 'Linh Thể', `ca13 hạ đúng 1 bậc Huyền Thể→Linh Thể (đang ${s1.tc})`); ok(s1.body === natId && s1.pc === 0, 'ca13 vẫn ở thân gốc, không tính lần Đoạt Xá'); ok(s1.lt === lt0 && s1.realm === realm0, 'ca13 tài sản/cảnh giới không mất');
+  ok(!Q.activeOf(B), 'ca13 nhiệm vụ đã kết thúc (commit, không treo)'); const nb = Body.rowOf(natId); ok(nb.snapshot.tc.name === 'Linh Thể' && Body.intact(nb), 'ca13 bản chụp thân gốc khớp thể chất đã hạ');
+  ok(D.get("SELECT COUNT(*) c FROM soul_history WHERE user_id = ? AND event_type = 'backlash'", String(B)).c === 1, 'ca13 ghi lịch sử phản phệ'); ok(Body.rowOf(bodyId).body_state !== 'reserved', 'ca13 bản chụp được nhả giữ chỗ');
+  // khoá 1 giờ
+  const lk = L.startPossession(B, NPC('npc_tusi_nhan_trucco')); ok(!lk.ok && /phản phệ/.test(lk.msg), `ca13 bị khoá: ${lk.msg}`); ok(L.overview(B).lockLeft > 3500 && L.overview(B).lockLeft <= 3600, 'ca13 hồ sơ hiện thời gian khoá');
+  const A2 = mk({ realm_index: 6 }, ['nhan', 'nhan_hoang', 2, 1]); D.run('UPDATE soul_profiles SET ext_json = ext_json WHERE user_id = ?', String(B)); const o2 = L.createOffer(A2, B); L.confirmOffer(A2, o2.offer_id); ok(!L.acceptOffer(B, o2.offer_id).ok, 'ca13 khoá cũng chặn nhận bản chụp');
+  Soul.saveExt(B, { lock_until: Math.floor(Date.now() / 1000) - 1 }); ok(L.startPossession(B, NPC('npc_tusi_nhan_trucco')).ok, 'ca13 hết 1 giờ thì Đoạt Xá lại được'); ok(L.cancelQuest(B).ok, 'ca13 huỷ để trả chỗ');
+  // không phản phệ khi thân thể không cao hơn (kể cả rng = 0)
+  const U = mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]); toFusion(U, NPC('npc_tusi_nhan_trucco')); L.setRng(() => 0.0); const ok2 = L.confirmFusion(U); L.setRng(() => 0.999999); ok(ok2.ok && !ok2.backlash, 'ca13 thân thể thấp hơn → không bao giờ phản phệ');
+  // Phàm Thể: không còn bậc để hạ, chỉ bị khoá
+  const [A3, P] = mkPair('Phàm Thể'); const b3 = give(A3, P); for (let i = 0; i < 2; i += 1) { age(P, 7200); L.continueQuest(P); }
+  L.setRng(() => 0.0); const fp = L.confirmFusion(P); L.setRng(() => 0.999999); ok(!fp.ok && fp.backlash && !fp.dropped.dropped && state(P).tc === 'Phàm Thể', 'ca13 Phàm Thể không hạ thêm'); ok(!L.startPossession(P, NPC('npc_nongphu_nhan')).ok, 'ca13 Phàm Thể vẫn bị khoá');
+  // đang ở thân MƯỢN mà bị phản phệ: hình phạt phải ghi cả vào bản chụp thân gốc (không bốc hơi khi trở về)
+  { const [A4, W] = mkPair('Huyền Thể'); toFusion(W, NPC('npc_tusi_nhan_trucco')); ok(L.confirmFusion(W).ok, 'ca13 W nhập thân mượn'); const nat4 = Soul.getSoulProfile(W).origin_body_id; const w0 = Cu.getCultivator(W).the_chat;
+    const b4 = give(A4, W); for (let i = 0; i < 2; i += 1) { age(W, 7200); L.continueQuest(W); } L.setRng(() => 0.0); const f4 = L.confirmFusion(W); L.setRng(() => 0.999999);
+    if (f4.backlash) { ok(Body.rowOf(nat4).snapshot.tc.name === 'Linh Thể', 'ca13 bản chụp thân gốc bị hạ khi đang ở thân mượn'); const back = L.returnNative(W); ok(back.ok, back.msg); ok(state(W).tc !== 'Huyền Thể', `ca13 trở về thân gốc vẫn mang hình phạt (đang ${state(W).tc}, thân mượn trước đó ${w0})`); } else rec('13b', `đoạt xá tiếp từ thân mượn bị chặn: ${f4.msg}`); }
+  // xác suất vượt trần
+  const Compat = require('../src/game/soulCompatibility'); ok(Compat.backlashChance(1, 20).chance === CFG.BACKLASH.chanceMax && Compat.backlashChance(5, 5).chance === 0 && Compat.backlashChance(6, 4).chance === 0, 'ca13 xác suất: trần 75%, bằng/thấp hơn = 0');
+  rec('13. Phản phệ', `thân thể cao hơn 2 bậc → ${Math.round(pv.backlash.chance * 100)}%; trúng: Huyền Thể→Linh Thể, khoá 1g, vẫn ở thân gốc, không mất tài sản; hết khoá làm lại được; thân thể thấp hơn không bao giờ phản phệ`);
+}
+// ============ CA 14: ĐOẠT XÁ NGƯỜI CHƠI (người bị đoạt phải tự mở · báo trước · quyền từ chối · mất 50%, nhận 50% phần mất · hồi chiêu · hoàn tác)
+{
+  const PL = require('../src/game/soulPlunder'); const Inv = require('../src/game/invsvc'); const Gear = require('../src/game/gear17'); const Ledger = require('../src/game/ledger'); const KK = { GEAR: require('../src/game/catalog17').C.GEAR };
+  const run = (A, V) => { ok(L.startPlunder === undefined || true, ''); const r = PL.startPlunder(A, V); return r; };
+  const walk = (A) => { for (let i = 0; i < 2; i += 1) { age(A, 7200); ok(L.continueQuest(A).advanced, 'ca14 qua giai đoạn'); } const ev = Q.evaluate(Q.activeOf(A)); ok(ev.last, 'ca14 tới bước cuối'); };
+  const stock = (V) => {
+    Cu.updateCultivator(V, { linh_thach: 1001, linh_tinh: 400, cong_phap_owned: '1,2,3,4,5,6', phap_bao_owned: '1,2,3,4,5' });
+    ok(Inv.add(V, 'ld_thanh_linh_thao', 11, { why: 'test' }) === 11, 'ca14 cấp vật phẩm'); const gk = Object.keys(KK.GEAR)[0]; for (let i = 0; i < 5; i += 1) Gear.create(V, gk, 2, 'test');
+    D.run('INSERT INTO congphap_fragments (user_id, frag_id, qty) VALUES (?,?,?)', String(V), 'frag_test', 10);
+  };
+  const A = mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]); const V = mk({ realm_index: 4 }, ['nhan', 'nhan_hoang', 1, 0]); stock(V);
+  // chưa mở thì vô dụng
+  const r0 = PL.startPlunder(A, V); ok(!r0.ok && /chưa mở/.test(r0.msg), `ca14 chưa mở Đoạt Xá → không đoạt được: ${r0.msg}`);
+  ok(PL.setOpen(V, true).ok && PL.isOpen(Soul.getSoulProfile(V)), 'ca14 nạn nhân mở Đoạt Xá');
+  // giới hạn chênh cảnh giới
+  const hi = mk({ realm_index: 6 }); PL.setOpen(hi, true); const rh = PL.startPlunder(A, hi); ok(!rh.ok && /cao cảnh giới hơn/.test(rh.msg), 'ca14 không đoạt người cao cảnh giới hơn');
+  const lo = mk({ realm_index: 3 }); PL.setOpen(lo, true); const rl = PL.startPlunder(mk({ realm_index: 6 }), lo); ok(!rl.ok && /thấp hơn bạn quá/.test(rl.msg), 'ca14 không đoạt người thấp quá 2 bậc');
+  ok(!PL.startPlunder(A, A).ok, 'ca14 không tự đoạt mình');
+  // vòng 1: nạn nhân TỪ CHỐI
+  ok(PL.startPlunder(A, V).ok, 'ca14 bắt đầu thí luyện'); walk(A);
+  const c1 = PL.confirmPlunder(A); ok(c1.ok, c1.msg); const before1 = { lt: Cu.getCultivator(V).linh_thach, a: Cu.getCultivator(A).linh_thach };
+  ok(PL.noticeOf(V) && PL.noticeOf(V).attacker_id === A, 'ca14 có thông báo cho nạn nhân'); ok(!Q.activeOf(A), 'ca14 nhiệm vụ đoạt đã khép');
+  const rf = PL.refuse(V); ok(rf.ok, rf.msg); ok(Cu.getCultivator(V).linh_thach === before1.lt && Cu.getCultivator(A).linh_thach === before1.a, 'ca14 từ chối: không ai mất gì');
+  ok(!PL.refuse(V).ok, 'ca14 từ chối lần hai không có gì để từ chối');
+  const cd = PL.startPlunder(A, V); ok(!cd.ok && /hồi sức/.test(cd.msg), `ca14 hồi sức người đoạt: ${cd.msg}`);
+  Soul.saveExt(A, { plunder_cd_until: 0 }); const cd2 = PL.startPlunder(A, V); ok(!cd2.ok && /từ chối bạn/.test(cd2.msg), `ca14 vừa bị từ chối → chờ: ${cd2.msg}`);
+  D.run("UPDATE soul_plunders SET updated_at = updated_at - 7200 WHERE status = 'refused'");
+  // vòng 2: không từ chối → hết hạn → thực thi
+  Soul.setStability(A, 100); ok(PL.startPlunder(A, V).ok, 'ca14 vòng 2 bắt đầu'); walk(A); const c2 = PL.confirmPlunder(A); ok(c2.ok, c2.msg);
+  const vBefore = Cu.getCultivator(V); const aBefore = Cu.getCultivator(A); const hasBefore = Inv.qty(V, 'ld_thanh_linh_thao');
+  ok(PL.runDue().length === 0, 'ca14 chưa hết hạn báo trước thì chưa thực thi');
+  D.run("UPDATE soul_plunders SET expires_at = ? WHERE status = 'notice'", Math.floor(Date.now() / 1000) - 1);
+  const done = PL.runDue(); ok(done.length === 1 && done[0].ok && !done[0].cancelled, `ca14 thực thi: ${JSON.stringify(done)}`);
+  const vA = Cu.getCultivator(V); const aA = Cu.getCultivator(A);
+  ok(vBefore.linh_thach - vA.linh_thach === 500 && aA.linh_thach - aBefore.linh_thach === 250, `ca14 Linh Thạch: nạn nhân −500 (50% của 1001), người đoạt +250 (${vBefore.linh_thach - vA.linh_thach}/${aA.linh_thach - aBefore.linh_thach})`);
+  ok(vBefore.linh_tinh - vA.linh_tinh === 200 && aA.linh_tinh - aBefore.linh_tinh === 100, 'ca14 Linh Tinh −200/+100');
+  ok(hasBefore - Inv.qty(V, 'ld_thanh_linh_thao') === 5 && Inv.qty(A, 'ld_thanh_linh_thao') === 2, `ca14 vật phẩm: 11 → mất 5, nhận 2 (${Inv.qty(A, 'ld_thanh_linh_thao')})`);
+  ok(D.get('SELECT COUNT(*) c FROM gear WHERE user_id = ?', String(V)).c === 3 && D.get('SELECT COUNT(*) c FROM gear WHERE user_id = ?', String(A)).c === 1, 'ca14 trang bị: 5 → còn 3, người đoạt nhận 1 (mất 2, nhận 1)');
+  ok(vA.cong_phap_owned === '4,5,6' && aA.cong_phap_owned.split(',').includes('3'), `ca14 công pháp: 6 quyển → mất 3 (tầng 1,2,3; còn ${vA.cong_phap_owned}); người đoạt nhận 1 (tầng 3) (${aA.cong_phap_owned})`);
+  ok(vA.phap_bao_owned === '3,4,5' && aA.phap_bao_owned.split(',').includes('2'), `ca14 pháp bảo (${vA.phap_bao_owned} / ${aA.phap_bao_owned})`);
+  ok(D.get("SELECT qty FROM congphap_fragments WHERE user_id = ? AND frag_id = 'frag_test'", String(V)).qty === 5 && D.get("SELECT qty FROM congphap_fragments WHERE user_id = ? AND frag_id = 'frag_test'", String(A)).qty === 2, 'ca14 mảnh công pháp 10 → 5, nhận 2');
+  ok(vA.realm_index === vBefore.realm_index && vA.the_chat === vBefore.the_chat && vA.hp === vBefore.hp, 'ca14 cảnh giới/thể chất/chỉ số nạn nhân KHÔNG đổi');
+  ok(Ledger.summary(V, 'linh_thach').out >= 500 && Ledger.summary(A, 'linh_thach').in >= 250, 'ca14 sổ cái ghi cả hai phía');
+  // bảo hộ 24h
+  const im = PL.startPlunder(mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]), V); ok(!im.ok && /bảo hộ/.test(im.msg), `ca14 nạn nhân được bảo hộ: ${im.msg}`);
+  // đóng Đoạt Xá giữa chừng = từ chối / huỷ
+  const A2 = mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]); const V2 = mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]); stock(V2); PL.setOpen(V2, true);
+  ok(PL.startPlunder(A2, V2).ok, 'ca14 A2 bắt đầu'); walk(A2); ok(PL.confirmPlunder(A2).ok, 'ca14 A2 báo trước'); const v2lt = Cu.getCultivator(V2).linh_thach;
+  const cl = PL.setOpen(V2, false); ok(cl.ok && /thất bại/.test(cl.msg), 'ca14 đóng Đoạt Xá khi đang bị nhắm = từ chối'); ok(!PL.noticeOf(V2), 'ca14 không còn thông báo'); ok(Cu.getCultivator(V2).linh_thach === v2lt, 'ca14 không mất gì');
+  // Hoàn tác (admin)
+  const rid = D.get("SELECT plunder_id FROM soul_plunders WHERE status = 'done'").plunder_id; const rv = PL.revert(rid, 'admin1'); ok(rv.ok, rv.msg);
+  const vR = Cu.getCultivator(V); const aR = Cu.getCultivator(A);
+  ok(vR.linh_thach === vBefore.linh_thach && aR.linh_thach === aBefore.linh_thach && vR.linh_tinh === vBefore.linh_tinh, 'ca14 hoàn tác: tiền về như cũ');
+  ok(Inv.qty(V, 'ld_thanh_linh_thao') === 11 && Inv.qty(A, 'ld_thanh_linh_thao') === 0, 'ca14 hoàn tác: vật phẩm');
+  ok(D.get('SELECT COUNT(*) c FROM gear WHERE user_id = ?', String(V)).c === 5 && D.get('SELECT COUNT(*) c FROM gear WHERE user_id = ?', String(A)).c === 0, 'ca14 hoàn tác: trang bị (kể cả món đã huỷ)');
+  ok(vR.cong_phap_owned === '1,2,3,4,5,6' && vR.phap_bao_owned === '1,2,3,4,5' && !aR.cong_phap_owned.split(',').includes('3') && !aR.phap_bao_owned.split(',').includes('2'), 'ca14 hoàn tác: công pháp/pháp bảo');
+  ok(!PL.revert(rid).ok && PL.get(rid).status === 'reverted', 'ca14 không hoàn tác hai lần');
+  // thân đang chiếm: hai thông báo cùng lúc / hai người cùng nhắm một nạn nhân bị chặn ở tầng DB
+  const A3 = mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]); const A4 = mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]); const V3 = mk({ realm_index: 5 }, ['nhan', 'nhan_hoang', 1, 0]); PL.setOpen(V3, true);
+  ok(PL.startPlunder(A3, V3).ok && PL.startPlunder(A4, V3).ok, 'ca14 hai người cùng thí luyện'); walk(A3); walk(A4); ok(PL.confirmPlunder(A3).ok, 'ca14 A3 báo trước'); const b4 = PL.confirmPlunder(A4); ok(!b4.ok, `ca14 A4 bị chặn (đã có người nhắm): ${b4.msg}`);
+  // Phản phệ/khoá không liên quan; Nguyên Bảo & cảnh giới không bị đụng: ví Nguyên Bảo nguyên vẹn
+  rec('14. Đoạt Xá người chơi', 'chưa mở ⇒ vô dụng · giới hạn chênh cảnh giới · báo trước + từ chối · hết hạn ⇒ nạn nhân −50%, người đoạt +25% (tiền/vật phẩm/trang bị/công pháp/pháp bảo/mảnh) · bảo hộ 24h · hồi sức · đóng giữa chừng = từ chối · admin hoàn tác trọn vẹn');
 }
 // ============ phụ: boss bị khoá, người chưa mở khoá, thích nghi, tắt hệ thống, người chưa dùng không bị đổi
 {

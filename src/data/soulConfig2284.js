@@ -23,6 +23,13 @@ module.exports = {
   // ---- tương thích (tổng 100): trọng số từng yếu tố
   COMPAT: { realm: 40, race: 20, bloodline: 10, theChat: 15, stability: 10, tag: 5, realmGapStep: 4, minScore: 35, capPerScore: 20, warnBelow: 55, maxOverload: 3 },   // maxOverload: Linh Hồn không được cao hơn trần cảnh giới của thân thể quá 3 bậc (thân thể quá nhỏ so với hồn → bài xích)
   // ---- hậu quả
+  // PHẢN PHỆ (chốt theo yêu cầu): Dung Hợp vào thân thể có cảnh giới CAO HƠN Linh Hồn → có xác suất bị phản phệ.
+  // Phản phệ: Dung Hợp thất bại (không đổi sang thân thể đó, ở nguyên thân hiện tại) · hạ Thể Chất 1 bậc · khoá Đoạt Xá 1 giờ.
+  // Xác suất = chênh lệch cảnh giới × chancePerGap, tối đa chanceMax. (Hai số xác suất là ĐỀ XUẤT — chưa được duyệt.)
+  BACKLASH: { chancePerGap: 0.15, chanceMax: 0.75, lockSec: 3600, tcDrop: 1 },
+  // ĐOẠT XÁ NGƯỜI CHƠI (chốt theo yêu cầu): chỉ đoạt người ĐÃ BẬT MỞ; có báo trước + quyền từ chối; nạn nhân mất loseRate, người đoạt nhận gainRate của PHẦN MẤT (phần còn lại hao hụt).
+  // Không chuyển: Nguyên Bảo, cảnh giới/thể chất/linh căn/chỉ số, Linh Thú, vật phẩm nhiệm vụ/không giao dịch được, đồ đang mặc/khoá. Các số là ĐỀ XUẤT.
+  PLUNDER: { loseRate: 0.5, gainRate: 0.5, noticeSec: 10 * 60, immuneSec: 24 * HOUR, attackerCdSec: 6 * HOUR, declineCdSec: 1 * HOUR, maxLower: 2, maxHigher: 0, stabilityCost: 15 },
   PENALTY_MAX: 0.10,          // suy giảm hiệu lực tối đa (công/thủ/sinh mệnh/tu luyện) = trần sàn của talent.bundle
   OVERLOAD_PENALTY: 0.04,     // cộng thêm khi cảnh giới thật CAO hơn trần cảnh giới của thân thể
   ADAPT_SEC: 48 * HOUR,       // thời gian ổn định thân thể: suy giảm giảm dần về 0

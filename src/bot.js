@@ -16,6 +16,7 @@ require('./commands/talent');
 require('./commands/race');   // v21.5 /chungtoc
 require('./commands/adminTuChat');
 require('./commands/guideTalent');
+require('./commands/guideSoul');
 require('./commands/admin');
 require('./commands/adminXem');
 require('./commands/dan');

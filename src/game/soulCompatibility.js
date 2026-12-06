@@ -72,4 +72,9 @@ function eligibility(row, tpl, unlockRealm = CFG.UNLOCK_REALM) {
   if ((row.world_tier || 0) < (rq.world || 0)) why.push(`cần giới vực ${rq.world}`);
   return why;
 }
-module.exports = { score, soulOf, bodyOf, eligibility, realmName };
+/** Xác suất phản phệ khi Dung Hợp: thân thể cao cảnh giới hơn Linh Hồn càng nhiều bậc càng nguy hiểm. 0 nếu thân thể không cao hơn. Thuần hàm. */
+function backlashChance(soulRealm, bodyRealm) {
+  const gap = (bodyRealm || 0) - (soulRealm || 0); if (gap <= 0) return { chance: 0, gap: 0 };
+  const B = CFG.BACKLASH; return { chance: Math.min(B.chanceMax, gap * B.chancePerGap), gap };
+}
+module.exports = { backlashChance, score, soulOf, bodyOf, eligibility, realmName };

@@ -18,7 +18,7 @@ const btn = (id, label, emoji, style = ButtonStyle.Secondary, disabled = false) 
 const row = (...c) => new ActionRowBuilder().addComponents(...c.filter(Boolean));
 const P = ButtonStyle.Primary; const S = ButtonStyle.Success; const DG = ButtonStyle.Danger; const G = ButtonStyle.Secondary;
 const clip = (s, n = 1024) => { s = String(s == null ? '' : s); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
-const EVT = { soul_created: 'Khai mở hồ sơ Linh Hồn', possession_start: 'Bắt đầu Đoạt Xá', possession_done: 'Dung Hợp thành công', possession_cancel: 'Huỷ Đoạt Xá', possession_expired: 'Đoạt Xá quá hạn', return_native: 'Trở về thân gốc', offer_create: 'Soạn lời mời hiến thân', offer_accept: 'Nhận bản chụp thân thể', offer_used: 'Bản chụp được dùng', rebirth_start: 'Bắt đầu Trùng Sinh', rebirth_done: 'Trùng Sinh hoàn tất', rebirth_cancel: 'Huỷ Trùng Sinh', rebirth_expired: 'Trùng Sinh quá hạn', quest_stage: 'Qua giai đoạn nhiệm vụ', adapt_done: 'Thích nghi xong' };
+const EVT = { soul_created: 'Khai mở hồ sơ Linh Hồn', possession_start: 'Bắt đầu Đoạt Xá', possession_done: 'Dung Hợp thành công', possession_cancel: 'Huỷ Đoạt Xá', possession_expired: 'Đoạt Xá quá hạn', return_native: 'Trở về thân gốc', offer_create: 'Soạn lời mời hiến thân', offer_accept: 'Nhận bản chụp thân thể', offer_used: 'Bản chụp được dùng', rebirth_start: 'Bắt đầu Trùng Sinh', rebirth_done: 'Trùng Sinh hoàn tất', rebirth_cancel: 'Huỷ Trùng Sinh', rebirth_expired: 'Trùng Sinh quá hạn', quest_stage: 'Qua giai đoạn nhiệm vụ', adapt_done: 'Thích nghi xong', backlash: 'Phản phệ khi Dung Hợp', plunder_start: 'Bắt đầu Đoạt Xá người chơi', plunder_notice: 'Gửi báo trước (đoạt người chơi)', plunder_refuse: 'Từ chối bị đoạt', plunder_refused: 'Bị từ chối đoạt', plunder_win: 'Đoạt Xá người chơi thành công', plunder_victim: 'Bị đoạt xá', plunder_revert: 'Admin hoàn tác Đoạt Xá' };
 const evtName = (t) => EVT[t] || t;
 const day = (ts) => `<t:${Math.floor(ts)}:R>`;
 const compatBlock = (c) => `**${c.score}/100** ${bar(c.score, 100)} ${c.ok ? (c.warn ? '⚠️ miễn cưỡng' : '✅ phù hợp') : '❌ bài xích'}\n${c.parts.map((p) => `• ${p.name}: ${p.got}/${p.max} — ${p.note}`).join('\n')}\n→ Trần cảnh giới hiệu lực: **${c.capName}**${c.overload ? ` (thấp hơn cảnh giới thật ${c.overload} bậc → suy giảm + không đột phá thêm)` : ''}`;
@@ -32,14 +32,25 @@ function profile(ov) {
       { name: '🌫️ Ổn định hồn', value: `${bar(ov.stability, CFG.STABILITY_MAX)} ${Math.floor(ov.stability)}/${CFG.STABILITY_MAX}`, inline: true },
       { name: '📈 Lịch sử', value: `Đoạt Xá: **${p.possession_count}** · Trùng Sinh: **${p.rebirth_count}**`, inline: true },
       { name: '🩹 Suy giảm thích nghi', value: ov.penalty > 0 ? `−${(ov.penalty * 100).toFixed(1)}% (giảm dần về 0)` : 'Không', inline: true },
+      ...(ov.plunder ? [{ name: '🗡️ Đoạt Xá người chơi', value: clip(plunderLine(ov.plunder)), inline: false }] : []),
+      ...(ov.lockLeft > 0 ? [{ name: '💥 Phản phệ', value: `Đoạt Xá bị khoá thêm **${fmtDur(ov.lockLeft)}**`, inline: false }] : []),
       { name: '🔓 Mở khoá', value: `Đoạt Xá: ${ov.unlocked ? '✅' : `🔒 ${rname(ov.unlockRealm)}`} · Trùng Sinh: ${ov.rebirthUnlocked ? '✅' : `🔒 ${rname(ov.rebirthRealm)}`}`, inline: false })
     .setFooter({ text: 'Dữ liệu lưu trong DB — không mất khi bot khởi động lại' });
   if (ov.quest) e.addFields({ name: '📜 Nhiệm vụ đang chạy', value: questLine(ov) });
   return e;
 }
+function plunderLine(pl) {
+  const L = CFG.PLUNDER; const out = [`Trạng thái của bạn: ${pl.open ? '🔓 **MỞ** — người cùng/cao hơn bạn tối đa ' + L.maxLower + ' bậc có thể nhắm vào bạn (`?doatxa dong` để đóng)' : '🔒 **ĐÓNG** — không ai đoạt được bạn (`?doatxa mo` để mở)'}`];
+  if (pl.immuneLeft > 0) out.push(`🛡️ Bảo hộ sau khi bị đoạt: còn ${fmtDur(pl.immuneLeft)}`);
+  if (pl.cdLeft > 0) out.push(`⏳ Hồi sức sau khi đi đoạt: còn ${fmtDur(pl.cdLeft)}`);
+  if (pl.incoming) out.push(`⚠️ **<@${pl.incoming.attacker_id}> đang nhắm vào bạn** — còn ${fmtDur(pl.incoming.expires_at - Math.floor(Date.now() / 1000))} để từ chối (\`?doatxa tuchoi\`)`);
+  if (pl.outgoing) out.push(`📨 Bạn đã báo trước cho <@${pl.outgoing.victim_id}> — chờ họ từ chối hoặc hết hạn`);
+  return out.join('\n');
+}
 function questLine(ov) {
   const q = ov.quest; const ev = ov.questEval; if (!q || !ev || !ev.def) return '—';
-  return `**${q.quest_type === 'rebirth' ? 'Trùng Sinh' : 'Đoạt Xá'}** — giai đoạn ${ev.index + 1}/${ev.total}: **${ev.def.name}**\n${ev.goals.length ? ev.goals.map((g) => `${g.done ? '✅' : '⏳'} ${g.text}`).join('\n') : ev.last ? '🔥 Chờ bạn xác nhận bước cuối' : '✅ Sẵn sàng'}\nHết hạn ${day(q.expires_at)}`;
+  const pm = q.progress && q.progress.mode === 'plunder'; const stageName = pm && ev.last ? 'Báo Trước & Đoạt' : ev.def.name;
+  return `**${q.quest_type === 'rebirth' ? 'Trùng Sinh' : pm ? `Đoạt Xá người chơi → <@${q.progress.target_id}>` : 'Đoạt Xá'}** — giai đoạn ${ev.index + 1}/${ev.total}: **${stageName}**\n${ev.goals.length ? ev.goals.map((g) => `${g.done ? '✅' : '⏳'} ${g.text}`).join('\n') : ev.last ? (pm ? '🔥 Chờ bạn gửi báo trước' : '🔥 Chờ bạn xác nhận bước cuối') : '✅ Sẵn sàng'}\nHết hạn ${day(q.expires_at)}`;
 }
 function mainRows(uid, ov) {
   const busy = !!ov.quest; const r1 = [btn(`soul|ov|${uid}`, 'Làm mới', '🔄'), btn(`soul|cat|${uid}|0`, 'Tìm thân thể', '🧿', P, busy || !ov.unlocked), btn(`soul|rb|${uid}|view`, 'Trùng Sinh', '🪷', P, !ov.rebirthUnlocked && !busy)];
@@ -69,23 +80,35 @@ function previewView(uid, pv) {
     .setDescription(`${t && t.note ? `_${t.note}_\n\n` : ''}${Body.briefOf(snap)}${snap.tags && snap.tags.length ? `\nThuộc tính: ${snap.tags.join(', ')}` : ''}`)
     .addFields({ name: '⚖️ Độ tương thích', value: clip(compatBlock(pv.compat)) },
       { name: '💠 Chi phí', value: `Hao Ổn Định hồn khi Dung Hợp: **${pv.cost}** · Thích nghi ${CFG.ADAPT_SEC / 3600} giờ (suy giảm giảm dần)`, inline: false },
+      ...(pv.backlash && pv.backlash.chance > 0 ? [{ name: '💥 Rủi ro phản phệ', value: `Thân thể cao hơn Linh Hồn **${pv.backlash.gap}** bậc cảnh giới → **${Math.round(pv.backlash.chance * 100)}%** bị phản phệ khi Dung Hợp: thất bại, hạ **${CFG.BACKLASH.tcDrop} bậc Thể Chất**, khoá Đoạt Xá **${CFG.BACKLASH.lockSec / 3600} giờ**.`, inline: false }] : []),
       { name: '🔒 Giữ nguyên', value: Inh.KEPT.join(' · '), inline: false }, { name: '🧬 Lấy từ thân thể', value: Inh.FROM_BODY.join(' · '), inline: false },
       { name: '⚠️ Lưu ý', value: 'Tiến triển riêng của thân thể mượn **không mang theo** khi trở về. Tài sản không bao giờ chuyển giữa người chơi.', inline: false });
   if (pv.why.length) e.addFields({ name: '🔒 Chưa đủ điều kiện', value: pv.why.join('\n') });
   return { content: '', embeds: [e], components: [row(btn(`soul|go|${uid}|${pv.body.body_id}`, 'Bắt đầu Đoạt Xá', '🕯️', S, !canGo), btn(`soul|cat|${uid}|0`, 'Danh sách', '◀️', G), btn(`soul|ov|${uid}`, 'Hồ sơ', '🔮', G))] };
 }
 function questView(uid, ov, note = '') {
-  const e = new EmbedBuilder().setColor(COL.soul).setTitle(ov.quest ? (ov.quest.quest_type === 'rebirth' ? '🪷 NHIỆM VỤ TRÙNG SINH' : '🕯️ NHIỆM VỤ ĐOẠT XÁ') : '📜 NHIỆM VỤ').setDescription(`${note ? `${note}\n\n` : ''}${ov.quest ? questLine(ov) : 'Bạn không có nhiệm vụ nào đang chạy.'}`);
+  const e = new EmbedBuilder().setColor(COL.soul).setTitle(ov.quest ? (ov.quest.quest_type === 'rebirth' ? '🪷 NHIỆM VỤ TRÙNG SINH' : ov.quest.progress && ov.quest.progress.mode === 'plunder' ? '🗡️ ĐOẠT XÁ NGƯỜI CHƠI' : '🕯️ NHIỆM VỤ ĐOẠT XÁ') : '📜 NHIỆM VỤ').setDescription(`${note ? `${note}\n\n` : ''}${ov.quest ? questLine(ov) : 'Bạn không có nhiệm vụ nào đang chạy.'}`);
   const rows = [];
   if (ov.quest) {
     const last = ov.questEval && ov.questEval.last; const type = ov.quest.quest_type;
-    rows.push(row(btn(`soul|next|${uid}`, last ? 'Xem bước cuối' : 'Tiếp tục', '▶️', S), ...(last && type === 'possession' ? [btn(`soul|fuse|${uid}|1`, 'Dung Hợp…', '🌀', P)] : []), btn(`soul|cancel|${uid}`, 'Huỷ', '🛑', DG), btn(`soul|ov|${uid}`, 'Hồ sơ', '🔮', G)));
+    rows.push(row(btn(`soul|next|${uid}`, last ? 'Xem bước cuối' : 'Tiếp tục', '▶️', S), ...(last && type === 'possession' ? [ov.quest.progress && ov.quest.progress.mode === 'plunder' ? btn(`soul|plx|${uid}|1`, 'Gửi báo trước…', '📨', P) : btn(`soul|fuse|${uid}|1`, 'Dung Hợp…', '🌀', P)] : []), btn(`soul|cancel|${uid}`, 'Huỷ', '🛑', DG), btn(`soul|ov|${uid}`, 'Hồ sơ', '🔮', G)));
   } else rows.push(row(btn(`soul|ov|${uid}`, 'Hồ sơ', '🔮', G)));
   return { content: '', embeds: [e], components: rows };
 }
 function fusionConfirmView(uid, pv) {
-  const e = new EmbedBuilder().setColor(COL.warn).setTitle('🌀 XÁC NHẬN DUNG HỢP').setDescription(`Bạn sắp nhập vào **${pv.body.tpl ? pv.body.tpl.name : 'thân thể hiến tặng'}**.\n\n${compatBlock(pv.compat)}\n\nHao Ổn Định hồn: **${pv.cost}**. Đây là bước **không thể hoàn tác** (có thể trở về thân gốc sau, nhưng tiến triển riêng của thân thể này không mang theo).`);
+  const e = new EmbedBuilder().setColor(COL.warn).setTitle('🌀 XÁC NHẬN DUNG HỢP').setDescription(`Bạn sắp nhập vào **${pv.body.tpl ? pv.body.tpl.name : 'thân thể hiến tặng'}**.\n\n${compatBlock(pv.compat)}\n\nHao Ổn Định hồn: **${pv.cost}**.${pv.backlash && pv.backlash.chance > 0 ? `\n💥 **Rủi ro phản phệ ${Math.round(pv.backlash.chance * 100)}%** (thân thể cao hơn bạn ${pv.backlash.gap} bậc): nếu trúng → thất bại, hạ ${CFG.BACKLASH.tcDrop} bậc Thể Chất, khoá Đoạt Xá ${CFG.BACKLASH.lockSec / 3600} giờ.` : ''}\nĐây là bước **không thể hoàn tác** (có thể trở về thân gốc sau, nhưng tiến triển riêng của thân thể này không mang theo).`);
   return { content: '', embeds: [e], components: [row(btn(`soul|fuse|${uid}|2`, 'Xác nhận Dung Hợp', '🌀', DG), btn(`soul|next|${uid}`, 'Quay lại', '◀️', G))] };
+}
+function plunderConfirmView(uid, targetId) {
+  const L = CFG.PLUNDER; const e = new EmbedBuilder().setColor(COL.warn).setTitle('📨 GỬI BÁO TRƯỚC — ĐOẠT XÁ NGƯỜI CHƠI')
+    .setDescription(`Mục tiêu: <@${targetId}> (đã tự mở Đoạt Xá).\n\n• Họ được **báo trước ${Math.round(L.noticeSec / 60)} phút** và có quyền **từ chối**. Từ chối ⇒ bạn **không nhận gì** (vẫn mất ${L.stabilityCost} Ổn Định hồn, hồi sức ${Math.round(L.attackerCdSec / 3600)} giờ, và ${Math.round(L.declineCdSec / 60)} phút không thử lại được với họ).\n• Không từ chối ⇒ họ mất **${Math.round(L.loseRate * 100)}%** tài nguyên (tiền, vật phẩm, đồ chưa mặc, công pháp/pháp bảo không đang dùng — không gồm Nguyên Bảo, cảnh giới); bạn nhận **${Math.round(L.gainRate * 100)}% phần họ mất**, phần còn lại hao hụt.\n• Mọi lần đoạt được ghi sổ; admin có thể hoàn tác.`);
+  return { content: '', embeds: [e], components: [row(btn(`soul|plx|${uid}|2`, 'Gửi báo trước', '📨', DG), btn(`soul|next|${uid}`, 'Quay lại', '◀️', G))] };
+}
+/** Tin nhắn riêng gửi nạn nhân: có nút Từ chối (nút tĩnh, đúng người mới bấm được). */
+function plunderNoticeView(victimId, n) {
+  const e = new EmbedBuilder().setColor(COL.bad).setTitle('⚠️ CÓ NGƯỜI ĐANG ĐOẠT XÁ BẠN')
+    .setDescription(`<@${n.attacker_id}> đã qua thí luyện và nhắm vào bạn (bạn đang **mở** Đoạt Xá).\n\nNếu bạn **không từ chối** ${day(n.expires_at)}, bạn sẽ mất **${Math.round(CFG.PLUNDER.loseRate * 100)}%** tài nguyên (không gồm Nguyên Bảo, cảnh giới, đồ đang mặc/khoá).\nBấm **Từ chối** (hoặc gõ \`?doatxa tuchoi\` / \`?doatxa dong\`) để chặn lần này.\nMã: \`${n.plunder_id}\``);
+  return { content: `<@${victimId}>`, embeds: [e], components: [row(btn(`soul|plr|${victimId}|${n.plunder_id}`, 'Từ chối', '🛡️', DG))] };
 }
 const resultView = (uid, msg, ok = true) => ({ content: '', embeds: [new EmbedBuilder().setColor(ok ? COL.good : COL.bad).setDescription(clip(msg, 3900))], components: [row(btn(`soul|ov|${uid}`, 'Hồ sơ Linh Hồn', '🔮', G))] });
 
@@ -137,4 +160,4 @@ function lucDaoView(uid, ov, st, legacy) {
 function historyEmbed(list, title = '📚 LỊCH SỬ LINH HỒN') {
   return new EmbedBuilder().setColor(COL.soul).setTitle(title).setDescription(list.length ? list.map((h) => `${day(h.created_at)} · **${evtName(h.event_type)}**${h.detail && h.detail.compat != null ? ` (tương thích ${h.detail.compat})` : ''}${h.detail && h.detail.cycle ? ` (chu kỳ ${h.detail.cycle})` : ''}`).join('\n') : '_Chưa có sự kiện nào._');
 }
-module.exports = { profileView, catalogView, previewView, questView, fusionConfirmView, resultView, offerView, rebirthView, lucDaoView, historyEmbed, fmtDur, recordView, evtName, compatBlock };
+module.exports = { plunderConfirmView, plunderNoticeView, plunderLine, profileView, catalogView, previewView, questView, fusionConfirmView, resultView, offerView, rebirthView, lucDaoView, historyEmbed, fmtDur, recordView, evtName, compatBlock };

@@ -47,6 +47,13 @@ async function handle(i, parts) {
     if (b === 'acc' && r.ok) return upd(i, questScreen(uid, r.msg));
     return upd(i, TPL.resultView(uid, r.msg, r.ok));
   }
+  if (act === 'plx') {   // a = 1: xem xác nhận · 2: gửi báo trước
+    const PL = require('../game/soulPlunder'); const q = require('../game/soulQuest').activeOf(uid, 'possession');
+    if (!q || q.progress.mode !== 'plunder') return deny(i, '❌ Không có nhiệm vụ Đoạt Xá người chơi đang chạy.');
+    if (a === '1') return upd(i, TPL.plunderConfirmView(uid, q.progress.target_id));
+    const r = PL.confirmPlunder(uid); return upd(i, TPL.resultView(uid, r.msg, r.ok));
+  }
+  if (act === 'plr') { const r = require('../game/soulPlunder').refuse(uid, a); return upd(i, TPL.resultView(uid, r.msg, r.ok)); }
   if (act === 'rb') {
     if (a === 'view') { const st = L.rebirthStatus(uid); if (!st.ok) return deny(i, st.msg); return upd(i, TPL.rebirthView(uid, st, L.overview(uid))); }
     if (a === 'start') { const r = L.startRebirth(uid); if (!r.ok) return deny(i, r.msg); return upd(i, questScreen(uid, r.msg)); }
