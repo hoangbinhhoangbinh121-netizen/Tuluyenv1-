@@ -25,7 +25,7 @@ const MAX_ITEM_QTY_ALL = 1000;         // trần số lượng mỗi loại khi 
 const MAX_PLAYERS = 5000;
 const isAllText = (t) => /^(all|tatca|tat ca|toanserver|toan server|moi nguoi|everyone)$/.test(fold(t));
 const isConfirm = (t) => String(t || '').trim().toUpperCase() === 'DONGY';
-const allIds = () => D.all('SELECT user_id FROM cultivators ORDER BY user_id LIMIT ?', MAX_PLAYERS).map((r) => String(r.user_id));
+const allIds = () => D.all('SELECT user_id FROM cultivators ORDER BY user_id LIMIT ?', MAX_PLAYERS * 2).map((r) => String(r.user_id)).filter((id) => !require('./daohuuNpc').isNpcId(id)).slice(0, MAX_PLAYERS);   // tặng/cộng toàn server: KHÔNG tính Đạo Hữu NPC 🤖
 const num = (t) => { const s = String(t || '').replace(/[.,_\s]/g, ''); return /^\d+$/.test(s) ? Number(s) : null; };
 
 // ------------------------------------------------------------------ cộng EXP

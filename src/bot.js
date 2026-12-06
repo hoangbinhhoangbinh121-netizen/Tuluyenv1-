@@ -17,6 +17,7 @@ require('./commands/race');   // v21.5 /chungtoc
 require('./commands/adminTuChat');
 require('./commands/guideTalent');
 require('./commands/guideSoul');
+require('./commands/daohuu');   // v22.10 Đạo Hữu NPC
 require('./commands/admin');
 require('./commands/adminXem');
 require('./commands/dan');

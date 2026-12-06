@@ -1,4 +1,6 @@
 'use strict';
+// Nạp discord.js NGAY khi khởi động (nếu host dọn mất node_modules giữa chừng thì lần nạp "lười" lúc chạy sẽ lỗi `Cannot find module`).
+const DJS = (() => { try { return require('discord.js'); } catch (_) { return null; } })();
 const K = require('./constants');
 const CD = require('./cooldowns');
 const Cu = require('./cultivator');
@@ -54,7 +56,7 @@ const slug = (raw) => {
 };
 /** Tạo (hoặc lấy lại) kênh riêng tư cho động phủ — null nếu thiếu quyền/không ở trong server. */
 async function getOrCreateChannel(guild, member, ten) {
-  const { ChannelType, PermissionFlagsBits } = require('discord.js');
+  const { ChannelType, PermissionFlagsBits } = (DJS || require('discord.js'));
   if (!guild) return null;
   const row = Cu.getCultivator(member.id);
   if (row && row.dongphu_channel_id) {

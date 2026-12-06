@@ -6,6 +6,8 @@
  *  • announcePending(): lúc bot khởi động bù thông báo còn treo (thắng nhưng bot tắt trước khi gửi). Tiên Đế có từ trước V22.6 được ghi sổ lặng lẽ (legacy=1, ann_state=3) — KHÔNG thông báo bù.
  *  • Sổ này cấp dữ liệu cho: Đế Giả Bảng (Thiên Kiêu Bảng), dòng thành tích ở hồ sơ/tab Chứng Đạo, thống kê toàn server, "người đầu tiên chứng đạo".
  */
+// Nạp discord.js NGAY khi khởi động (nếu host dọn mất node_modules giữa chừng thì lần nạp "lười" lúc chạy sẽ lỗi `Cannot find module`).
+const DJS = (() => { try { return require('discord.js'); } catch (_) { return null; } })();
 const D = require('../db');
 const R = require('./realm');
 const Cu = require('./cultivator');
@@ -64,7 +66,7 @@ function buildText(userId, name) {
     + 'Đế vị đã thành, đại đạo lưu danh. Từ hôm nay, chư thiên lại có thêm một vị Đế Giả!';
 }
 function buildEmbed(userId, name) {
-  const { EmbedBuilder } = require('discord.js'); const rec = infoOf(userId) || { seq: 0, first: 0 };
+  const { EmbedBuilder } = (DJS || require('discord.js')); const rec = infoOf(userId) || { seq: 0, first: 0 };
   const e = new EmbedBuilder().setColor(0xf1c40f).setTitle('🌌 THIÊN ĐỊA CHẤN ĐỘNG – ĐẾ GIẢ GIÁNG LÂM!').setDescription(buildText(userId, name).slice(0, 4000)).setTimestamp();
   const foot = [`Vị Đế Giả thứ ${rec.seq}`, `Chư thiên hiện có ${total()} Đế Giả`]; if (rec.first) foot.unshift('🥇 NGƯỜI ĐẦU TIÊN CHỨNG ĐẠO');
   e.setFooter({ text: foot.join(' · ') });

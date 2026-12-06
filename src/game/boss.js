@@ -42,7 +42,7 @@ const getAliveBoss = (guildId) => D.get("SELECT * FROM wb7_boss WHERE guild_id =
 
 /** HP gợi ý: ~150 đòn đánh thường của "top 10 mạnh nhất" × 1.8^(cấp-1). */
 function suggestedHp(capdo) {
-  const rows = D.all('SELECT * FROM cultivators ORDER BY atk DESC LIMIT 10');
+  const rows = D.all('SELECT * FROM cultivators WHERE CAST(user_id AS TEXT) NOT IN (SELECT user_id FROM npc_players) ORDER BY atk DESC LIMIT 10');
   const avg = rows.length ? rows.reduce((s, r) => s + Cu.effectiveAtk(r), 0) / rows.length : 100;
   const exp = Math.min(capdo, 9) - 1; const over = Math.max(0, capdo - 9);   // cấp Đế Cảnh / Siêu Thoát không tăng theo lũy thừa nữa, chỉ +60% mỗi cấp
   const tierBoost = 1 + 0.5 * Math.max(0, capdo - 7);   // Boss cấp Tiên (cấp 8+) tăng thêm +50% mỗi cấp → cấp cao luôn trâu hơn cấp thấp

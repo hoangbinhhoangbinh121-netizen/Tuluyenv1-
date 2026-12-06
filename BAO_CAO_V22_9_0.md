@@ -85,3 +85,19 @@ Không có tệp nào chuyển từ qua sang lỗi. Chỉ có 2 tệp (`test_emo
 
 ## 15. Bản V22.9.3 — Hướng dẫn Đoạt Xá trong game
 `?huongdandoatxa` (prefix-only, slash vẫn 99/100 theo bản trước): 6 trang, số liệu lấy từ `CFG`; đã thêm vào nhóm Linh Hồn của `/huongdan`. `test_soul2284` 124 kiểm tra đạt. `test_guide225` vốn đã báo thiếu 4 lệnh cửa hàng/khoá tu luyện (khoatuluyen, tutienstore, donhang, storeadmin) từ trước — không do bản này.
+
+## 16. Bản V22.10.0 — Đạo Hữu NPC 🤖 (theo yêu cầu: "cho bot tu luyện cùng người chơi như một player thật, tự tạo acc tự chơi cùng")
+**Bạn đã chọn:** nhãn 🤖 + có trong BXH · đủ 4 kiểu tương tác (tu luyện cùng/luận đạo, kết bạn, thử sức, mua bán) · 20 NPC (admin chỉnh được).
+
+**Cách làm**
+- Mỗi NPC là một hàng thật trong `cultivators` (ID `9100000000000000000 + n`, không bao giờ trùng ID Discord) + hồ sơ ở bảng mới `npc_players`; đạo tình ở `npc_bonds`; bộ đếm ngày ở `npc_daily` (tạo trong `schema_v2284.js`, `CREATE IF NOT EXISTS`).
+- Tự tu luyện: mỗi 5 phút (`background.js`) mỗi NPC nhận tu vi ≈ 3,5%/giờ × tính cách; đủ tu vi thì gọi **đúng `doDotpha`** (có Cửu Lôi Kiếp, tỉ lệ thất bại, khoá dưỡng thương như người thật). **Trần cảnh giới** mặc định 3 (Kết Đan): tới trần thì giữ ở 99% tu vi cần, không đột phá nữa ⇒ không chiếm top người thật. Bot tắt lâu: mỗi lần quét chỉ bù tối đa 6 giờ.
+- Khởi đầu: 20 NPC rải đều cảnh giới 1…trần (tạo bằng chính lõi đột phá nên chỉ số đúng chuẩn).
+- Tương tác (`game/daohuuNpc.js`, giao diện `ui/npcViews.js` + `ui/templates/npcFriend.js`, lệnh `commands/daohuu.js`): tu luyện cùng 1% / luận đạo 0,5% tu vi cần (chặn ở ngưỡng đột phá, ×(1+0,1×cấp đạo tình), +20% nếu là bạn, ×0,5 nếu NPC thấp hơn bạn hơn 1 đại cảnh giới) · thử sức: xác suất theo lực chiến chặn 5–95%, thắng nhận Linh Thạch qua **sổ cái**, thua không mất gì · kết bạn: cấp đạo tình ≥ 2, tốn Linh Thạch qua sổ cái, tối đa 5 · mua bán: 3 món sở trường (thương nhân 5) đổi theo tuần, bán 1,4× giá niêm yết, thu mua ≤ 1,25× ⇒ **không có vòng lời** (test kiểm trên mọi món × mọi cấp).
+- Chống lạm dụng: hồi chiêu mỗi loại; trần ngày (thưởng tu vi 8, thử sức 5, mua bán 30 món); mọi thao tác ghi trong 1 transaction (lỗi ⇒ hoàn tác); không đụng Nguyên Bảo.
+- Cách ly NPC khỏi hệ thống người chơi: `adminGift21.allIds` (tặng/cộng toàn server), `admin17` (tổng số người chơi), `boss.suggestedHp` (top atk), BXH có nhãn 🤖 và ẩn NPC nghỉ/khi tắt (`daohuuNpc.sqlHide`), `soulPlunder.targetCheck` chặn NPC.
+- Admin: `?npc bat|tat|xem|so <n>|canggioi <n>|lamlai xacnhan|cauhinh`. Người chơi: `?daohuu`, `?huongdandaohuu`. Chỉ lệnh tiền tố (slash vẫn 99/100).
+
+**Test:** `scripts/test_daohuu.js` — 131 kiểm tra (tạo/idempotent, ID dải riêng, tick và trần, đột phá thật, từng tương tác + hồi chiêu + trần ngày + chặn thiếu tiền, không vòng lời, BXH, loại NPC khỏi tặng-all, Đoạt Xá, lệnh, nút tĩnh + chặn người lạ + bảo trì, admin).
+
+**Hạn chế cần biết:** chưa thử trên Discord thật (sandbox dùng discord.js giả); mọi con số là **đề xuất cân bằng** (`src/data/npcConfig.js`); NPC là dữ liệu thật trong DB nên có trong BXH (kèm 🤖) và các thống kê dùng bảng `cultivators` chưa liệt kê ở trên; chỉ số NPC đúng chuẩn game nhưng chưa có AI hội thoại — lời thoại là kịch bản theo tính cách.

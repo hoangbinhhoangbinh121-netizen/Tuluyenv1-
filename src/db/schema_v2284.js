@@ -39,6 +39,16 @@ const CREATE_V2284 = [
   // một người chỉ có tối đa 1 thông báo đoạt xá đang chờ (chống dồn dập) — ràng buộc ở tầng DB
   `CREATE UNIQUE INDEX IF NOT EXISTS ux_soul_plunders_victim_notice ON soul_plunders (victim_id) WHERE status = 'notice'`,
   `CREATE UNIQUE INDEX IF NOT EXISTS ux_soul_plunders_attacker_notice ON soul_plunders (attacker_id) WHERE status = 'notice'`,
+  // ĐẠO HỮU NPC 🤖 (v22.10): tài khoản NPC thật trong `cultivators` (ID dành riêng) + hồ sơ, đạo tình với người chơi, bộ đếm theo ngày.
+  `CREATE TABLE IF NOT EXISTS npc_players (
+     user_id TEXT PRIMARY KEY, idx INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', tone TEXT NOT NULL DEFAULT 'calm',
+     rate REAL NOT NULL DEFAULT 1, born_at REAL NOT NULL DEFAULT 0, last_tick REAL NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS npc_bonds (
+     user_id TEXT NOT NULL, npc_id TEXT NOT NULL, bond INTEGER NOT NULL DEFAULT 0, friend INTEGER NOT NULL DEFAULT 0,
+     last_tucung REAL NOT NULL DEFAULT 0, last_luandao REAL NOT NULL DEFAULT 0, last_thusuc REAL NOT NULL DEFAULT 0, updated_at REAL NOT NULL DEFAULT 0,
+     PRIMARY KEY (user_id, npc_id))`,
+  `CREATE TABLE IF NOT EXISTS npc_daily (
+     user_id TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day, kind))`,
   `CREATE INDEX IF NOT EXISTS idx_soul_bodies_state ON soul_bodies (body_state)`,
   `CREATE INDEX IF NOT EXISTS idx_soul_bodies_source ON soul_bodies (source_user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_soul_offers_target ON soul_offers (target_user_id)`,

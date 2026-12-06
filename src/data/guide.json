@@ -620,5 +620,24 @@
         "(?huongdandoatxa) Hướng dẫn đầy đủ Đoạt Xá: đổi thân thể, phản phệ, Đoạt Xá người chơi (6 trang, số liệu lấy thẳng từ cấu hình)."
       ]
     ]
+  },
+  {
+    "key": "daohuu",
+    "label": "🤖 Đạo Hữu NPC",
+    "desc": "Người tu luyện do bot điều khiển, tu luyện cùng bạn: tu luyện cùng, luận đạo, thử sức, kết bạn, mua bán nhỏ. Có nhãn 🤖, có trần cảnh giới nên không tranh top với người chơi thật.",
+    "commands": [
+      [
+        "daohuu",
+        "(?daohuu [<số>|tucung|luandao|thusuc|ketban|huyban <số>|muaban <số>|mua|ban <số> <món> [số lượng]]) Xem danh sách đạo hữu, gặp từng vị bằng nút bấm: tu luyện cùng (+tu vi), luận đạo, thử sức (thắng nhận Linh Thạch, thua không mất gì), kết bạn (cần đạo tình đủ), mua bán nhỏ. Mọi thưởng có hồi chiêu và trần theo ngày."
+      ],
+      [
+        "huongdandaohuu",
+        "(?huongdandaohuu) Hướng dẫn Đạo Hữu NPC: 4 trang (là gì, tu luyện cùng/luận đạo, thử sức, kết bạn/mua bán), số liệu lấy thẳng từ cấu hình."
+      ],
+      [
+        "npc",
+        "(?npc [xem|bat|tat|so <n>|canggioi <n>|lamlai xacnhan|cauhinh]) Admin: bật/tắt, đặt số đạo hữu (0–60, mặc định 20), đặt trần cảnh giới (mặc định 3 = Kết Đan), làm lại, xem cấu hình."
+      ]
+    ]
   }
 ]

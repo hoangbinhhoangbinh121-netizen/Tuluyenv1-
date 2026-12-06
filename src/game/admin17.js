@@ -183,7 +183,7 @@ function setSpeedEvent(admin, mult, minutes = 0) {
 }
 function overview() {
   const R = require('./realm'); const sp = ST.speedInfo(); const ev = evDrop();
-  const total = (D.get('SELECT COUNT(*) AS n FROM cultivators') || {}).n || 0;
+  const total = (D.get('SELECT COUNT(*) AS n FROM cultivators WHERE CAST(user_id AS TEXT) NOT IN (SELECT user_id FROM npc_players)') || {}).n || 0;   // không tính Đạo Hữu NPC 🤖
   const today = (D.get('SELECT COUNT(*) AS n FROM admin_log17 WHERE ts >= ?', now() - 86400) || {}).n || 0;
   return { total, today, speed: sp, evDrop: ev, maint: (() => { try { return require('./maintenance').isOn(); } catch (_) { return false; } })(),
     gates: { tuvi0: R.tuViRequired(0, 0, 0), hoathan: R.tuViRequired(K.HOATHAN_REALM_IDX, K.HOATHAN_VIENMAN_STAGE, 0), dokiep: R.tuViRequired(K.DOKIEP_REALM_IDX, K.DOKIEP_VIENMAN_STAGE, 2), chantien: R.tuViRequired(K.DOKIEP_REALM_IDX + 1, 0, 2) } };

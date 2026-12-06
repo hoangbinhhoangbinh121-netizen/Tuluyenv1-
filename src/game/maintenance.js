@@ -6,6 +6,8 @@
  * Ngoại lệ: lệnh `/baotri` (để tắt) và các lệnh admin ẩn bắt đầu bằng "!" (restore_db, tongmonchien_*...). Auto-backup vẫn chạy.
  * Treo quan dựa theo mốc thời gian nên thời gian bảo trì VẪN được tính cho người đang treo (công bằng, không ai thiệt).
  */
+// Nạp discord.js NGAY khi khởi động (nếu host dọn mất node_modules giữa chừng thì lần nạp "lười" lúc chạy sẽ lỗi `Cannot find module`).
+const DJS = (() => { try { return require('discord.js'); } catch (_) { return null; } })();
 const ST = require('./settings');
 const { now } = require('../util');
 
@@ -33,7 +35,7 @@ function disable() {
 
 /** Nội dung thông báo cho người chơi (Embed) — dùng chung cho slash / tiền tố / nút bấm. */
 function notice() {
-  const { EmbedBuilder } = require('discord.js');
+  const { EmbedBuilder } = (DJS || require('discord.js'));
   const s = get();
   const lines = ['🛠️ **Bot đang được bảo trì.** Mọi tính năng tạm dừng — tu vi, vật phẩm và tiến độ của bạn vẫn được giữ nguyên.'];
   if (s.reason) lines.push(`📝 Lý do: ${s.reason}`);

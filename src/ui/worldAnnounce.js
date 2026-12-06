@@ -1,5 +1,7 @@
 'use strict';
 /** Thông báo toàn thế giới cho đột phá đại cảnh giới — chỉ từ cảnh giới WORLD_ANNOUNCE_MIN_REALM (mặc định Hóa Thần) trở lên. */
+// Nạp discord.js NGAY khi khởi động (nếu host dọn mất node_modules giữa chừng thì lần nạp "lười" lúc chạy sẽ lỗi `Cannot find module`).
+const DJS = (() => { try { return require('discord.js'); } catch (_) { return null; } })();
 const R = require('../game/realm');
 const { getSectName } = require('../game/sectBase');
 const W = require('./templates/worldEvent');
@@ -20,7 +22,7 @@ async function announceBreakthrough(client, guildId, user, d) {
 /** Tiên Vương · Tiên Tôn · Tiên Đế · Tiên Tổ · Đạo Tổ · Siêu Thoát — thông báo toàn server nổi bật (màu/ảnh theo nhóm, nêu chỉ số thật). */
 async function announceMilestone(client, guildId, { player, oldRealm, newRealm, sect, pl, rep }) {
   const { createEmbed } = require('./components/baseEmbed');
-  const { AttachmentBuilder } = require('discord.js');
+  const { AttachmentBuilder } = (DJS || require('discord.js'));
   const BTT = require('./templates/breakthrough');
   const fmt = (n) => require('../util').fmtNum(n);
   const g = pl.groupNew;

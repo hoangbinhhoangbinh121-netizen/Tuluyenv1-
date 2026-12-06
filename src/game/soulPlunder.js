@@ -51,6 +51,7 @@ function setOpen(userId, on) {
 // ---------------------------------------------------------------- kiểm tra mục tiêu (dùng lúc bắt đầu VÀ lúc gửi báo trước)
 function targetCheck(attackerRow, attackerProfile, targetId) {
   if (sid(targetId) === sid(attackerRow.user_id)) return '❌ Không thể tự đoạt chính mình.';
+  if (require('./daohuuNpc').isNpcId(targetId)) return '🤖 Đạo hữu NPC không phải người chơi — không thể bị Đoạt Xá.';
   const tr = Cu.getCultivator(targetId); if (!tr) return '❌ Người này chưa tu tiên.';
   const tp = Soul.getSoulProfile(targetId);
   if (!isOpen(tp)) return '🛡️ Người này **chưa mở Đoạt Xá** — không thể đoạt (họ phải tự gõ `?doatxa mo`).';

@@ -166,10 +166,10 @@ function donghanhGroupView(userId) {
 
 // ---------------- Xếp Hạng ----------------
 function buildLeaderboardEmbed() {
-  const rows = D.all('SELECT user_id, world_tier, realm_index, stage_index, tu_vi FROM cultivators WHERE 1 = 1' + require('../game/lbHide').sqlNot('user_id') + ' ORDER BY world_tier DESC, realm_index DESC, stage_index DESC, tu_vi DESC LIMIT 10');
+  const rows = D.all('SELECT user_id, world_tier, realm_index, stage_index, tu_vi FROM cultivators WHERE 1 = 1' + require('../game/lbHide').sqlNot('user_id') + require('../game/daohuuNpc').sqlHide('user_id') + ' ORDER BY world_tier DESC, realm_index DESC, stage_index DESC, tu_vi DESC LIMIT 10');
   const e = new EmbedBuilder().setTitle(`${E.cup} Thiên Kiêu Bảng`).setColor(0xf1c40f);
   if (!rows.length) return e.setDescription('Chưa có ai bắt đầu tu tiên.');
-  e.setDescription(rows.map((r, i) => `**#${i + 1}** <@${r.user_id}>${(() => { const h = require('../game/fx19').hieuOf(r.user_id); return h ? ` 「${h}」` : ''; })()} — ${r.world_tier ? `[${R.worldTierName(r.world_tier)}] ` : ''}${R.realmDisplay(r.realm_index, r.stage_index)} (${r.tu_vi} tu vi)`).join('\n'));
+  e.setDescription(rows.map((r, i) => `**#${i + 1}** ${require('../game/daohuuNpc').labelOf(r.user_id) || `<@${r.user_id}>`}${(() => { const h = require('../game/fx19').hieuOf(r.user_id); return h ? ` 「${h}」` : ''; })()} — ${r.world_tier ? `[${R.worldTierName(r.world_tier)}] ` : ''}${R.realmDisplay(r.realm_index, r.stage_index)} (${r.tu_vi} tu vi)`).join('\n'));
   try {   // Đế Giả Bảng — các vị chứng đạo thành Đế theo thứ tự chư thiên ghi nhận
     const EM = require('../game/emperor226'); const ds = EM.rankList(5);
     if (ds.length) e.addFields({ name: `👑 Đế Giả Bảng (${EM.total()} vị)`, value: ds.map((d) => `**#${d.seq}** <@${d.user_id}>${d.hieu ? ` 「${d.hieu}」` : ''}${d.dao ? ` · ${d.dao}` : ''}${d.first ? ' 🥇' : ''}`).join('\n').slice(0, 1000) });

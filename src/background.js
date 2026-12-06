@@ -33,6 +33,11 @@ function startBackground(client) {
   // Đoạt Xá người chơi: báo trước (tin nhắn riêng) → thực thi khi hết hạn từ chối → báo kết quả. Lỗi 1 lần không làm sập vòng lặp; bảo trì → tạm dừng.
   { const Soul2 = require('./game/soul'); let busy = false;
     setInterval(async () => { if (busy || MT.isOn() || !Soul2.enabled()) return; busy = true; try { const r = await require('./ui/soulPlunderNotify').tick(client); if (r.executed) console.log(`🗡️ Đoạt Xá người chơi: thực thi ${r.executed}, báo kết quả ${r.results}`); } catch (e) { console.error('⚠️ plunder_tick lỗi:', e.message); } finally { busy = false; } }, 30 * 1000).unref(); }
+  // Đạo Hữu NPC 🤖: tạo đủ NPC khi khởi động rồi cho họ tự tu luyện/đột phá mỗi 5 phút (lõi đột phá thật, có trần cảnh giới). Lỗi 1 NPC không làm sập vòng; bảo trì → tạm dừng.
+  { const NPC = require('./game/daohuuNpc');
+    const boot = () => { if (!NPC.enabled()) return; const r = NPC.seed(); if (r.created) console.log(`🤖 Đạo Hữu NPC: tạo ${r.created} đạo hữu (hoạt động ${r.active}).`); };
+    try { boot(); } catch (e) { console.error('⚠️ npc_seed lỗi:', e.message); }
+    setInterval(guard('npc_tick', () => { const r = NPC.tick(); if (r.advanced) console.log(`🤖 Đạo Hữu NPC: ${r.advanced} vị vừa đột phá.`); }), 5 * 60 * 1000).unref(); }
   // tự nhận thành phẩm nghề (đan/khí/trận…) khi lò xong — kho + EXP được cộng ngay, không cần bấm "Nhận".
   { const X = require('./game/craft17'); setInterval(guard('craft_autoclaim', () => X.autoClaimReady()), 20 * 1000).unref(); }
   // Vòng chấm điểm Tông Môn Chiến — mỗi 10 giây cho mọi trận đang active.
