@@ -624,11 +624,11 @@
   {
     "key": "daohuu",
     "label": "🤖 Đạo Hữu NPC",
-    "desc": "Người tu luyện do bot điều khiển, tu luyện cùng bạn: tu luyện cùng, luận đạo, thử sức, kết bạn, mua bán nhỏ. Có nhãn 🤖, có trần cảnh giới nên không tranh top với người chơi thật.",
+    "desc": "Người tu luyện do bot điều khiển, tu luyện cùng bạn: tu luyện cùng, luận đạo, thử sức, kết bạn, mua bán nhỏ. Có nhãn 🤖, có trần cảnh giới nên không tranh top với người chơi thật. Trò chuyện kiểu Gen Z và tra từ điển tiếng lóng.",
     "commands": [
       [
         "daohuu",
-        "(?daohuu [<số>|tucung|luandao|thusuc|ketban|huyban <số>|muaban <số>|mua|ban <số> <món> [số lượng]]) Xem danh sách đạo hữu, gặp từng vị bằng nút bấm: tu luyện cùng (+tu vi), luận đạo, thử sức (thắng nhận Linh Thạch, thua không mất gì), kết bạn (cần đạo tình đủ), mua bán nhỏ. Mọi thưởng có hồi chiêu và trần theo ngày."
+        "(?daohuu [<số>|tucung|luandao|thusuc|ketban|huyban <số>|muaban <số>|mua|ban <số> <món> [số lượng]]) Xem danh sách đạo hữu, gặp từng vị bằng nút bấm: tu luyện cùng (+tu vi), luận đạo, thử sức (thắng nhận Linh Thạch, thua không mất gì), kết bạn (cần đạo tình đủ), mua bán nhỏ, trò chuyện tự do (`?daohuu noi <số> <câu>`). Mọi thưởng có hồi chiêu và trần theo ngày."
       ],
       [
         "huongdandaohuu",
@@ -636,7 +636,11 @@
       ],
       [
         "npc",
-        "(?npc [xem|bat|tat|so <n>|canggioi <n>|lamlai xacnhan|cauhinh]) Admin: bật/tắt, đặt số đạo hữu (0–60, mặc định 20), đặt trần cảnh giới (mặc định 3 = Kết Đan), làm lại, xem cấu hình."
+        "(?npc [xem|bat|tat|so <n>|canggioi <n>|lamlai xacnhan|cauhinh]) Admin: bật/tắt, đặt số đạo hữu (0–60, mặc định 20), đặt trần cảnh giới hoặc `canggioi khong` (mặc định: không giới hạn), làm lại, xem cấu hình."
+      ],
+      [
+        "tudien",
+        "(?tudien [từ]) Tra từ điển tiếng lóng Gen Z (103 mục, mỗi mục ghi nguồn; bỏ trống = từ của hôm nay). Chưa có từ thì nói thật là chưa có."
       ]
     ]
   }

@@ -5,9 +5,9 @@ const CFG = {
   COUNT: 20,                       // số NPC mặc định (admin đặt lại bằng `?npc so <n>`)
   ID_BASE: '9100000000000000000',  // dải ID dành riêng (Discord snowflake không bao giờ tới đây); NPC thứ i = ID_BASE + i
   LABEL: '🤖',
-  MAX_REALM: 3,                    // NPC tự tu luyện tới tối đa cảnh giới này (admin chỉnh `?npc canggioi <n>`); không bao giờ vượt qua để khỏi chiếm top người thật
+  SEED_MAX_REALM: 3,   // NPC mới tạo được rải cảnh giới 1…3; sau đó tự tu KHÔNG GIỚI HẠN (trần chỉnh bằng ?npc canggioi)
   HOUR_PCT: 0.035,                 // mỗi giờ NPC tăng ~3,5% tu vi cần để đột phá × hệ số tính cách (≈ 1 tiểu cảnh giới / 1–1,5 ngày)
-  TICK_MAX_HOURS: 6,               // một lần quét tối đa bù bấy nhiêu giờ (bot tắt lâu không "nhảy vọt")
+  TICK_MAX_HOURS: 24,               // một lần quét tối đa bù bấy nhiêu giờ (bot tắt lâu không "nhảy vọt")
   DAILY_REWARD_CAP: 8,             // số lần/ngày NHẬN THƯỞNG TU VI từ tu luyện cùng + luận đạo (tổng)
   TUCUNG: { pct: 0.01, cdSec: 30 * 60 },         // tu vi thưởng = 1% tu vi cần để đột phá (cạnh tranh được với tu luyện thường nhưng không phá cân bằng)
   LUANDAO: { pct: 0.005, cdSec: 20 * 60 },

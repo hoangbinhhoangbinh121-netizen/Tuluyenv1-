@@ -15,7 +15,7 @@ const lt = (id) => Cu.getCultivator(id).linh_thach;
 const run = async (name, uid, text) => { const sent = []; const def = FR.registry.get(name); ok(def, `lệnh ${name} đã đăng ký`);
   const ctx = { user: { id: uid, username: 'u' }, member: null, guild: null, channel: { id: '1' }, args: {}, message: { content: text, mentions: { users: { first: () => null } } }, send: async (p) => { sent.push(p); return p; } }; await def.run(ctx); return sent; };
 const text = (p) => { if (typeof p === 'string') return p; return `${p.content || ''}\n${JSON.stringify(p.embeds || [])}`; };
-const fakeI = (uid, customId, values) => { const out = { calls: [] }; return { out, user: { id: uid }, customId, values, deferred: false, replied: false, update: async (v) => { out.calls.push(['update', v]); }, reply: async (v) => { out.calls.push(['reply', v]); } }; };
+const fakeI = (uid, customId, values) => { const out = { calls: [] }; return { out, user: { id: uid }, customId, values, deferred: false, replied: false, update: async (v) => { out.calls.push(['update', v]); }, showModal: async (m) => { out.calls.push(['modal', m]); }, reply: async (v) => { out.calls.push(['reply', v]); } }; };
 const backdate = (u, npc, col, sec) => D.run(`UPDATE npc_bonds SET ${col} = ${col} - ? WHERE user_id = ? AND npc_id = ?`, sec, u, npc);
 const bondOf = (u, npc) => (D.get('SELECT bond FROM npc_bonds WHERE user_id = ? AND npc_id = ?', u, npc) || { bond: 0 }).bond;
 const setBond = (u, npc, b, friend = 0) => { D.run('INSERT OR IGNORE INTO npc_bonds (user_id, npc_id) VALUES (?,?)', u, npc); D.run('UPDATE npc_bonds SET bond = ?, friend = ? WHERE user_id = ? AND npc_id = ?', b, friend, u, npc); };
@@ -26,6 +26,7 @@ const setBond = (u, npc, b, friend = 0) => { D.run('INSERT OR IGNORE INTO npc_bo
   ok(!FR.buildSlashJson().some((c) => ['daohuu', 'npc', 'huongdandaohuu'].includes(c.name)), 'không có slash cho lệnh NPC');
   ok(FR.registry.get('npc').admin === true, '?npc là lệnh admin');
 
+  ST.set('npc_max_realm', '3');   // các mục dưới kiểm tra hành vi KHI CÓ trần; phần "không giới hạn" kiểm riêng ở cuối
   // ---- tạo NPC
   ok(N.enabled(), 'mặc định bật'); const s1 = N.seed(); ok(s1.created === 20 && s1.active === 20, `tạo 20 NPC (${JSON.stringify(s1)})`);
   const s2 = N.seed(); ok(s2.created === 0 && s2.active === 20, 'seed lặp lại không tạo trùng');
@@ -115,6 +116,58 @@ const setBond = (u, npc, b, friend = 0) => { D.run('INSERT OR IGNORE INTO npc_bo
     o = await run('npc', String(adm), '?npc so 99'); ok(/Dùng/.test(text(o[0])), 'số quá lớn bị từ chối'); o = await run('npc', String(adm), '?npc tat'); ok(!N.enabled(), '?npc tat'); o = await run('npc', String(adm), '?npc bat'); ok(N.enabled(), '?npc bat');
     o = await run('npc', String(adm), '?npc lamlai'); ok(/xacnhan/.test(text(o[0])), 'lamlai cần xác nhận'); const idBefore = N.activeNpcs()[0].user_id; o = await run('npc', String(adm), '?npc lamlai xacnhan'); ok(N.activeNpcs().length === 20 && N.activeNpcs()[0].user_id === idBefore, 'lamlai tạo lại đủ 20, cùng ID');
     o = await run('npc', String(adm), '?npc cauhinh'); ok(/HOUR_PCT/.test(text(o[0])), '?npc cauhinh'); o = await run('npc', nonAdm, '?npc tat'); ok(/Chỉ Admin|admin/i.test(text(o[0])) || N.enabled(), 'người thường không tắt được'); ok(N.enabled(), 'NPC vẫn bật sau khi người thường thử'); }
+
+  // ---- KHÔNG GIỚI HẠN: bỏ trần ⇒ NPC tự phi thăng ngầm khi tới ải, dừng trước ải Chứng Đạo
+  { const adm = String(K.ADMIN_CODE_APPROVER_IDS[0]); const o = await run('npc', adm, '?npc canggioi khong'); ok(/Bỏ trần/.test(text(o[0])) && N.unlimited(), '?npc canggioi khong bỏ trần'); ok(N.maxRealm() === K.MAX_REALM_IDX, 'trần = cảnh giới cuối');
+    const AC = require('../src/game/autocap227'); const pick = (k) => N.activeNpcs()[k].user_id;
+    const lock = (id) => Cu.updateCultivator(id, { last_dotpha_fail: 0 }); const age = (id) => D.run('UPDATE npc_players SET last_tick = last_tick - 20000 WHERE user_id = ?', id);
+    const run1 = (id, until, max = 120) => { for (let k = 0; k < max; k += 1) { const r = Cu.getCultivator(id); if (until(r)) return true; Cu.updateCultivator(id, { tu_vi: R.tuViRequiredFor(r), last_dotpha_fail: 0, cur_hp: Cu.effectiveMaxHp(r) }); age(id); N.tick(); } return until(Cu.getCultivator(id)); };
+    { const id = pick(0); Cu.updateCultivator(id, { realm_index: K.HOATHAN_REALM_IDX, stage_index: K.HOATHAN_VIENMAN_STAGE, world_tier: 0, tu_vi: 0 }); AC.rebuildNow(id); lock(id);
+      ok(run1(id, (r) => r.realm_index > K.HOATHAN_REALM_IDX), 'Hóa Thần Viên Mãn → qua được (không còn bị ÁP CHẾ)'); ok(Cu.getCultivator(id).world_tier >= 1, 'tự đặt Linh Giới khi vượt Hóa Thần'); }
+    { const id = pick(1); Cu.updateCultivator(id, { realm_index: K.DOKIEP_REALM_IDX, stage_index: K.DOKIEP_VIENMAN_STAGE, world_tier: 1, thiennhanngusuy_passed: 0, tu_vi: 0 }); AC.rebuildNow(id); lock(id);
+      ok(run1(id, (r) => r.realm_index >= K.TIEN_START_IDX, 200), 'Độ Kiếp Viên Mãn → vào được cảnh giới Tiên'); const r = Cu.getCultivator(id); ok(r.world_tier >= 2 && r.thiennhanngusuy_passed, 'đủ điều kiện Tiên Giới + Ngũ Suy được đặt ngầm'); }
+    { const CD = require('../src/game/chungdao19'); const id = pick(2); Cu.updateCultivator(id, { realm_index: CD.GATE_REALM, stage_index: CD.GATE_STAGE, world_tier: 2, thiennhanngusuy_passed: 1, tu_vi: 0 }); lock(id); const row = Cu.getCultivator(id); ok(N.atChungDaoGate(row), 'nhận ra ải Chứng Đạo');
+      Cu.updateCultivator(id, { tu_vi: R.tuViRequiredFor(row) * 3 }); age(id); N.tick(); const a = Cu.getCultivator(id); ok(a.realm_index === CD.GATE_REALM && a.tu_vi <= Math.floor(R.tuViRequiredFor(a) * 0.99) + 1, 'dừng trước ải Chứng Đạo (không tự thành Đế)'); ok(D.get("SELECT COUNT(*) AS n FROM de226_emperors WHERE user_id = ?", id).n === 0, 'không có "Đế Giả" nào là NPC'); }
+    { const id = pick(3); const x = Cu.getCultivator(id); const before = D.get('SELECT COUNT(*) AS n FROM cultivators').n; N.ascendIfNeeded(id, x, R.nextStage(x.realm_index, x.stage_index)); ok(D.get('SELECT COUNT(*) AS n FROM cultivators').n === before, 'phi thăng ngầm không tạo/xoá hàng'); }
+    ok(true, 'ok'); ST.set('npc_max_realm', '3'); }
+
+  // ---- TRÒ CHUYỆN GEN Z + TỪ ĐIỂN
+  { const Dict = require('../src/data/genzDict'); const Talk = require('../src/game/npcTalk'); const TD = require('../src/data/npcTalkData'); const NC = require('../src/data/npcConfig');
+    ok(Dict.count >= 100 && Dict.DICT.every((e) => e.t && e.meaning && e.ex && e.src && e.note), `từ điển ${Dict.count} mục, đủ trường (nghĩa/ví dụ/nguồn/lưu ý)`);
+    ok(new Set(Dict.DICT.map((e) => e.t)).size === Dict.count, 'không trùng mục từ'); ok(Dict.sources().length >= 4, `ghi ${Dict.sources().length} nguồn khác nhau`);
+    ok(!Dict.DICT.some((e) => e.alias.some((a) => ['khong', 'roi', 'thoi', 'vay', 'nhe', 'la', 'gi', 'toi', 'minh', 'ban'].includes(Dict.fold(a)))), 'biến thể không trùng từ thường (tránh bắt nhầm)');
+    ok(Dict.find('cột sống là gì')[0].t === 'cột sống' && Dict.find('CHẰM ZN')[0].t === 'chằm zn' && Dict.find('xiu up xiu down')[0].t === 'xỉu up xỉu down', 'tra có/không dấu, hoa/thường');
+    ok(Dict.find('qwertyuiop').length === 0 && Dict.find('hôm nay trời mưa to lắm').length === 0, 'không bắt nhầm câu thường');
+    ok(Dict.wordOfDay(new Date('2026-12-07')).t === Dict.wordOfDay(new Date('2026-12-07T10:00:00Z')).t, 'từ của ngày cố định trong ngày');
+    // lời thoại
+    for (const tone of Object.keys(TD.STYLE)) { for (const kind of ['greet', 'tucung', 'luandao', 'win', 'lose', 'friend', 'trade']) { const pool = TD.MODERN[tone][kind]; ok(Array.isArray(pool) && pool.length >= 3 && pool.every((l) => typeof l === 'string' && l.length > 5 && l.length < 220), `lời ${tone}/${kind} đủ 3+ câu hợp lệ`); } }
+    for (const [k, v] of Object.entries(TD.SHARED)) ok(Array.isArray(v) && v.length >= 2 && v.every((l) => l.length < 520), `kho chung ${k} hợp lệ`);
+    const npcs = N.activeNpcs(); for (const tone of Object.keys(TD.STYLE)) { const np = npcs.find((x) => x.tone === tone); if (!np) continue; for (const kind of ['greet', 'tucung', 'luandao', 'win', 'lose', 'friend', 'trade']) for (const lv of [0, 3]) ok(typeof Talk.pickLine(np, kind, lv, 'u1') === 'string', `pickLine ${tone}/${kind}/cấp${lv}`); }
+    { const np = npcs.find((x) => x.tone === 'jolly'); let rep = 0; let prev = null; for (let k = 0; k < 60; k += 1) { const l = Talk.pickLine(np, 'tucung', 3, 'rep'); if (l === prev) rep += 1; prev = l; } ok(rep === 0, 'không lặp liên tiếp cùng một câu'); }
+    ok(Talk.intensityOf('cold', 0) === 0 && Talk.intensityOf('jolly', 3) === 3 && Talk.intensityOf('jolly', 3, true) === 0 && Talk.intensityOf('calm', 0) === 1, 'cường độ lóng theo tính cách/đạo tình, về 0 khi nghiêm túc');
+    // ý định
+    const cls = (t) => Talk.classify(t).intent; const T = (cond, m) => ok(cond, m);
+    T(cls('xin chào bạn') === 'hello' && cls('cảm ơn nha') === 'thanks' && cls('tạm biệt nhé') === 'bye' && cls('haha vui quá') === 'laugh', 'chào/cảm ơn/tạm biệt/cười');
+    T(cls('cột sống là gì') === 'define' && cls('nghĩa của lốp trưởng') === 'define' && cls('slang rizz') === 'define' && cls('xỉu up xỉu down nghĩa là gì') === 'define', 'nhận ra câu hỏi nghĩa từ');
+    T(cls('hôm nay buồn quá') === 'sad' && cls('mệt mỏi quá') === 'sad' && cls('tôi muốn chết') === 'crisis', 'buồn → nghiêm túc; ý nghĩ tự hại → crisis');
+    T(cls('mày ngu vậy') === 'rude' && cls('kể chuyện cười đi') === 'joke' && cls('bạn là bot à') === 'who' && cls('tu vi tôi bao nhiêu') === 'progress' && cls('làm sao để chơi') === 'help', 'xúc phạm/chuyện cười/bạn là ai/tiến độ/trợ giúp');
+    T(cls('dsfsdf') === 'unknown', 'câu lạ → unknown');
+    const jn = npcs.find((x) => x.tone === 'jolly'); const kn = npcs.find((x) => x.tone === 'kind');
+    { const r = Talk.reply(jn, 'tôi muốn chết', { level: 3 }); T(r.intent === 'crisis' && /người thân|hỗ trợ/.test(r.text) && !/😆|🤣|✨/.test(r.text), 'ý nghĩ tự hại: chăm sóc, không đùa, khuyên tìm người/hỗ trợ'); }
+    { const r = Talk.reply(jn, 'hôm nay buồn quá', { level: 3 }); T(r.intent === 'sad' && !/😆|🤣|✨|slay|flex/i.test(r.text), 'buồn: không lóng/emoji đùa'); }
+    { const r = Talk.reply(jn, 'đừng đùa nữa, nghĩa của cooked là gì', { level: 3 }); T(r.intent === 'define' && /cooked/i.test(r.text) && /Nguồn/.test(r.text), 'giải nghĩa có nguồn + lưu ý'); }
+    { const r = Talk.reply(kn, 'blahblah là gì', { level: 0 }); T(r.intent === 'define' && /không dám/.test(r.text), 'từ chưa có → nói thật, không bịa'); }
+    { const r = Talk.reply(kn, 'bạn là người thật không', { level: 2 }); T(/NPC/.test(r.text) && /bot/.test(r.text), 'NPC không giả làm người thật'); }
+    { const r = Talk.reply(jn, 'mày ngu', { level: 3 }); T(r.intent === 'rude' && !/ngu|đồ|câm/i.test(r.text), 'bị chửi: hạ nhiệt, không chửi lại'); }
+    { const bad = /(đ\.m|địt|đụ|lồn|cặc|vãi|chết đi|ngu như)/i; const all = JSON.stringify([TD.MODERN, TD.SHARED, TD.JOKES, NC.LINES]); T(!bad.test(all), 'lời thoại không có từ tục/xúc phạm'); T(!bad.test(JSON.stringify(Dict.DICT.map((e) => [e.t, e.meaning, e.ex]))), 'từ điển không có từ tục'); }
+    // lệnh + nút
+    const Z = mk({ realm_index: 2, linh_thach: 1000 }); let o = await run('daohuu', Z, '?daohuu noi 3 cột sống là gì'); T(/cột sống/.test(text(o[0])) && /Đạo hữu|ĐẠO|Hồi chiêu/.test(text(o[0])), '?daohuu noi trả lời nghĩa từ');
+    T(bondOf(Z, ids[2]) === 1, 'trò chuyện lần đầu trong ngày: đạo tình +1'); o = await run('daohuu', Z, '?daohuu noi 3 kể chuyện cười đi'); T(/⏳/.test(text(o[0])), 'nói quá nhanh bị chặn nhẹ (3 giây)');
+    T(!(await N.talk(Z, 3, '')).ok, 'câu rỗng bị từ chối'); o = await run('daohuu', Z, '?daohuu noi'); T(/Dùng/.test(text(o[0])), 'thiếu tham số → hướng dẫn');
+    o = await run('tudien', Z, '?tudien lốp trưởng'); T(/lốp trưởng/.test(text(o[0])) && /Nguồn/.test(text(o[0])), '?tudien tra từ'); o = await run('tudien', Z, '?tudien'); T(/Từ hôm nay/.test(text(o[0])), '?tudien trống = từ hôm nay'); o = await run('tudien', Z, '?tudien zzzxxyy'); T(/không dám đoán/.test(text(o[0])), '?tudien từ lạ → nói thật');
+    { const i = fakeI(Z, 'x'); await V.handle(i, ['chat', Z, '3', '']); T(i.out.calls.length === 1 && i.out.calls[0][0] === 'modal', 'nút Trò chuyện mở biểu mẫu'); }
+    { const Y = mk({ realm_index: 2 }); const i = fakeI(Y, 'x'); i.fields = { getTextInputValue: () => 'cột sống là gì' }; i.isFromMessage = () => true; const reg = require('../src/ui/kit'); const h = reg._registry; void h; await require('../src/ui/kit').routeModal({ ...i, customId: `npc|chat|${Y}|3`, fields: i.fields, user: { id: Y }, update: i.update, reply: i.reply, isFromMessage: () => true }); T(i.out.calls.length === 1 && i.out.calls[0][0] === 'update', 'gửi biểu mẫu trò chuyện cập nhật màn hình'); }
+    ok(Dict.find('rizz').length === 1, 'tra cứu ổn định'); }
 
   // ---- giao dịch tiền: không âm, không NaN
   { const bad = D.get('SELECT COUNT(*) AS n FROM cultivators WHERE linh_thach < 0 OR linh_thach IS NULL').n; ok(bad === 0, 'không có số dư âm'); }

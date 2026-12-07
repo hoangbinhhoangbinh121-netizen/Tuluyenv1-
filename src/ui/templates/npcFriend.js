@@ -46,7 +46,7 @@ function detailView(uid, d, note = '') {
   e.setFooter({ text: `Bạn bè ${d.friends}/${CFG.FRIEND_MAX} · đạo hữu NPC là nhân vật do bot điều khiển` });
   const rows = [
     row(btn(id('tc'), `🧘 Tu luyện cùng${cd(d.cd.tucung)}`, ButtonStyle.Success), btn(id('ld'), `🗣️ Luận đạo${cd(d.cd.luandao)}`, ButtonStyle.Primary), btn(id('ts'), `⚔️ Thử sức${cd(d.cd.thusuc)}`, ButtonStyle.Danger)),
-    row(btn(id('sh'), '🛒 Mua bán'), d.friend ? btn(id('hb'), '💔 Huỷ bạn') : btn(id('kb'), '🤝 Kết bạn', ButtonStyle.Success), btn(id('ls'), '📜 Danh sách')),
+    row(btn(id('chat'), '💬 Trò chuyện'), btn(id('sh'), '🛒 Mua bán'), d.friend ? btn(id('hb'), '💔 Huỷ bạn') : btn(id('kb'), '🤝 Kết bạn', ButtonStyle.Success), btn(id('ls'), '📜 Danh sách')),
   ];
   return { embeds: [e], components: rows };
 }

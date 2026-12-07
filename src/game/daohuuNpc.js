@@ -13,8 +13,10 @@ const R = require('./realm');
 const ST = require('./settings');
 const Ledger = require('./ledger');
 const Inv = require('./invsvc');
-const { CFG, PERSONAS, LINES } = require('../data/npcConfig');
+const { CFG, PERSONAS } = require('../data/npcConfig');
 const { now } = require('../util');
+const K = require('./constants');
+const Talk = require('./npcTalk');
 
 let rng = Math.random;
 const setRng = (f) => { rng = typeof f === 'function' ? f : Math.random; };
@@ -28,7 +30,10 @@ const BASE = BigInt(CFG.ID_BASE);
 const enabled = () => String(ST.get('npc', 'on')) !== 'off';
 const setEnabled = (on) => ST.set('npc', on ? 'on' : 'off');
 const targetCount = () => clamp(Math.floor(numSetting('npc_count', CFG.COUNT)), 0, 60);
-const maxRealm = () => clamp(Math.floor(numSetting('npc_max_realm', CFG.MAX_REALM)), 0, 5);   // thế giới 0 chặn ở cảnh giới 5
+/** Trần cảnh giới NPC: KHÔNG GIỚI HẠN theo mặc định (đỉnh = cảnh giới cuối; NPC tự "Phi Thăng" khi tới ải và dừng trước ải Chứng Đạo — xem `ascendIfNeeded`). `?npc canggioi <n>` đặt trần, `?npc canggioi khong` bỏ trần. */
+const capSetting = () => { const raw = String(ST.get('npc_max_realm', '')).trim(); if (raw === '' || raw === 'khong') return null; const v = Number(raw); return Number.isFinite(v) ? clamp(Math.floor(v), 0, K.MAX_REALM_IDX) : null; };
+const unlimited = () => capSetting() === null;
+const maxRealm = () => (unlimited() ? K.MAX_REALM_IDX : capSetting());
 const idOf = (i) => (BASE + BigInt(i)).toString();
 function isNpcId(uid) { try { const v = BigInt(sid(uid)); return v >= BASE && v < BASE + 1000000n; } catch (_) { return false; } }
 
@@ -37,7 +42,7 @@ const isNpc = (uid) => isNpcId(uid) && !!profile(uid);
 const labelOf = (uid) => { const p = isNpcId(uid) ? profile(uid) : null; return p ? `${CFG.LABEL} ${p.name}` : null; };
 const activeNpcs = () => D.all('SELECT * FROM npc_players WHERE active = 1 ORDER BY idx');
 const allNpcs = () => D.all('SELECT * FROM npc_players ORDER BY idx');
-const line = (npc, kind) => { const t = LINES[npc && npc.tone] || LINES.calm; const a = t[kind] || t.greet; return pick(a); };
+const line = (npc, kind, level = 0, userKey = '') => Talk.pickLine(npc, kind, level, userKey);
 /** Đoạn SQL ` AND CAST(col AS TEXT) NOT IN (...)` ẩn NPC khỏi bảng xếp hạng: tắt tính năng ⇒ ẩn mọi NPC; còn bật ⇒ chỉ ẩn NPC không còn hoạt động. */
 function sqlHide(col) {
   const where = enabled() ? 'active = 0' : '1 = 1';
@@ -78,12 +83,25 @@ function seed() {
         if (!Cu.getCultivator(id)) Cu.createCultivator(id);
         D.run('INSERT INTO npc_players (user_id, idx, name, title, tone, rate, born_at, last_tick, active) VALUES (?,?,?,?,?,?,?,?,1)', id, i, p.name, p.title, p.tone, p.rate, now(), now());
       });
-      fastForward(id, maxRealm() < 1 ? 0 : 1 + Math.floor((i * maxRealm()) / Math.max(1, want)), (i * 5) % 6);   // rải cảnh giới khởi đầu từ Luyện Khí (cảnh giới 1) tới trần cho tự nhiên
+      const sc = Math.min(maxRealm(), CFG.SEED_MAX_REALM); fastForward(id, sc < 1 ? 0 : 1 + Math.floor((i * sc) / Math.max(1, want)), (i * 5) % 6);   // rải cảnh giới khởi đầu từ Luyện Khí (cảnh giới 1) tới trần cho tự nhiên
       created += 1;
     } else if (!have.active) D.run('UPDATE npc_players SET active = 1, last_tick = ? WHERE user_id = ?', now(), id);
   }
   D.run('UPDATE npc_players SET active = 0 WHERE idx >= ?', want);
   return { created, active: D.get('SELECT COUNT(*) AS n FROM npc_players WHERE active = 1').n };
+}
+/** Ải Chứng Đạo (Tiên Vương Viên Mãn → Tiên Đế) cần một cuộc Đại Kiếp riêng và có thông báo Đế Giả cho cả server ⇒ NPC dừng trước ải này. */
+const atChungDaoGate = (row) => { try { const C = require('./chungdao19'); return row.realm_index === C.GATE_REALM && row.stage_index === C.GATE_STAGE; } catch (_) { return false; } };
+/** NPC "phi thăng" ngầm khi tới ải: vượt Hóa Thần Viên Mãn → Linh Giới; vào Tiên → Tiên Giới + qua Thiên Nhân Ngũ Suy. Chỉ đặt cờ trạng thái (không thông báo, không thưởng, không đụng người thật). */
+function ascendIfNeeded(id, row, nxt) {
+  const target = Math.max(row.realm_index, nxt ? nxt[0] : row.realm_index); const patch = {};
+  if (target > K.HOATHAN_REALM_IDX && row.world_tier < 1) patch.world_tier = 1;
+  if (target >= K.TIEN_START_IDX || row.realm_index >= K.TIEN_START_IDX) {
+    if (row.world_tier < 2) patch.world_tier = 2;
+    if (!row.thiennhanngusuy_passed) Object.assign(patch, { thiennhanngusuy_passed: 1, ngusuy_stage: 5 });
+    if (!row.vuot_thienkiep) patch.vuot_thienkiep = 1;
+  }
+  if (Object.keys(patch).length) Cu.updateCultivator(id, patch);
 }
 /** Mỗi lần quét: NPC nhận tu vi theo thời gian trôi; đủ tu vi thì đột phá bằng lõi thật; tới trần cảnh giới thì dừng ở ~99% tu vi cần. */
 function tick() {
@@ -95,8 +113,9 @@ function tick() {
       D.run('UPDATE npc_players SET last_tick = ? WHERE user_id = ?', t, p.user_id);
       let row = Cu.getCultivator(p.user_id); if (!row) continue;
       const nxt = R.nextStage(row.realm_index, row.stage_index);
+      const held = !nxt || nxt[0] > cap || atChungDaoGate(row);
+      if (!held) { ascendIfNeeded(p.user_id, row, nxt); row = Cu.getCultivator(p.user_id); }
       const req = R.tuViRequiredFor(row);
-      const held = !nxt || nxt[0] > cap;
       const gain = Math.floor(el * CFG.HOUR_PCT * req * p.rate);
       const tuVi = held ? Math.min(row.tu_vi + gain, Math.floor(req * 0.99)) : row.tu_vi + gain;
       if (tuVi !== row.tu_vi) { Cu.updateCultivator(p.user_id, { tu_vi: tuVi }); moved += 1; }
@@ -169,7 +188,7 @@ function detail(userId, npcArg) {
     realm: realmText(nrow), power: Cu.calcLucChien(nrow), mult: mult(bond, level),
     cd: { tucung: cd(bond.last_tucung, CFG.TUCUNG.cdSec), luandao: cd(bond.last_luandao, CFG.LUANDAO.cdSec), thusuc: cd(bond.last_thusuc, CFG.THUSUC.cdSec) },
     day: { reward: dailyGet(userId, 'reward'), rewardCap: CFG.DAILY_REWARD_CAP, thusuc: dailyGet(userId, 'thusuc'), thusucCap: CFG.THUSUC.dailyCap, shop: dailyGet(userId, 'shop'), shopCap: CFG.SHOP.dailyUnits },
-    greet: line(npc, 'greet') };
+    greet: Talk.greeting(npc, { level, canBreak: g.row.tu_vi >= R.tuViRequiredFor(g.row), userKey: sid(userId) }) };
 }
 
 // ---------------------------------------------------------------- tu luyện cùng · luận đạo
@@ -192,8 +211,8 @@ function sitTogether(userId, npcArg, kind) {   // kind: 'tucung' | 'luandao'
   const nb = bondRow(userId, g.npc.user_id); const lvAfter = levelOf(nb.bond);
   const gap = g.row.realm_index - g.nrow.realm_index > 1 ? '\n_(đạo hữu thấp hơn bạn hơn 1 đại cảnh giới nên chỉ giúp được một nửa)_' : '';
   const full = reward <= 0 ? '\n_Tu vi của bạn đã đủ để đột phá — hãy đột phá để nhận thêm._' : '';
-  return { ok: true, reward, bondGain: gainBond, bond: nb.bond, level: lvAfter, levelUp: lvAfter > lvBefore, npc: g.npc, talk: line(g.npc, kind),
-    msg: `${CFG.LABEL} **${g.npc.name}** (${realmText(g.nrow)}): ${line(g.npc, kind)}\n${kind === 'tucung' ? '🧘 Tu luyện cùng' : '🗣️ Luận đạo'}: **+${fmt(reward)} tu vi** · đạo tình +${gainBond} (${bondName(lvAfter)}, ${nb.bond})${lvAfter > lvBefore ? `\n🎉 **Đạo tình tăng cấp: ${bondName(lvAfter)}!**` : ''}${gap}${full}` };
+  return { ok: true, reward, bondGain: gainBond, bond: nb.bond, level: lvAfter, levelUp: lvAfter > lvBefore, npc: g.npc, talk: line(g.npc, kind, g.level, userId),
+    msg: `${CFG.LABEL} **${g.npc.name}** (${realmText(g.nrow)}): ${line(g.npc, kind, g.level, userId)}\n${kind === 'tucung' ? '🧘 Tu luyện cùng' : '🗣️ Luận đạo'}: **+${fmt(reward)} tu vi** · đạo tình +${gainBond} (${bondName(lvAfter)}, ${nb.bond})${lvAfter > lvBefore ? `\n🎉 **Đạo tình tăng cấp: ${bondName(lvAfter)}!**` : ''}${gap}${full}` };
 }
 const tuCung = (u, n) => sitTogether(u, n, 'tucung');
 const luanDao = (u, n) => sitTogether(u, n, 'luandao');
@@ -217,7 +236,7 @@ function thuSuc(userId, npcArg) {
   });
   const nb = bondRow(userId, g.npc.user_id); const lvAfter = levelOf(nb.bond);
   return { ok: true, win, chance: p, linhThach: lt, bond: nb.bond, level: lvAfter, levelUp: lvAfter > lvBefore, npc: g.npc, playerPower: pp, npcPower: np,
-    msg: `⚔️ **Thử sức với ${CFG.LABEL} ${g.npc.name}** (${realmText(g.nrow)} · lực chiến ${fmt(np)} vs bạn ${fmt(pp)} · cơ hội thắng ${Math.round(p * 100)}%)\n${win ? `🏆 **Bạn thắng!** ${line(g.npc, 'win')}\n💎 +**${fmt(lt)}** Linh Thạch` : `💫 **Bạn thua.** ${line(g.npc, 'lose')}\n_(Thử sức chỉ là so tài — không mất gì.)_`}\nĐạo tình +1 (${bondName(lvAfter)}, ${nb.bond})${lvAfter > lvBefore ? `\n🎉 **Đạo tình tăng cấp: ${bondName(lvAfter)}!**` : ''}` };
+    msg: `⚔️ **Thử sức với ${CFG.LABEL} ${g.npc.name}** (${realmText(g.nrow)} · lực chiến ${fmt(np)} vs bạn ${fmt(pp)} · cơ hội thắng ${Math.round(p * 100)}%)\n${win ? `🏆 **Bạn thắng!** ${line(g.npc, 'win', g.level, userId)}\n💎 +**${fmt(lt)}** Linh Thạch` : `💫 **Bạn thua.** ${line(g.npc, 'lose', g.level, userId)}\n_(Thử sức chỉ là so tài — không mất gì.)_`}\nĐạo tình +1 (${bondName(lvAfter)}, ${nb.bond})${lvAfter > lvBefore ? `\n🎉 **Đạo tình tăng cấp: ${bondName(lvAfter)}!**` : ''}` };
 }
 
 // ---------------------------------------------------------------- kết bạn
@@ -236,7 +255,7 @@ function ketBan(userId, npcArg) {
       D.run('UPDATE npc_bonds SET friend = 1, updated_at = ? WHERE user_id = ? AND npc_id = ?', now(), sid(userId), g.npc.user_id);
     });
   } catch (e) { return { ok: false, msg: e.short ? `❌ Không đủ Linh Thạch — kết bạn với đạo hữu cảnh giới này cần **${fmt(cost)}**.` : `❌ ${e.message}` }; }
-  return { ok: true, cost, npc: g.npc, msg: `${CFG.LABEL} **${g.npc.name}**: ${line(g.npc, 'friend')}\n🤝 Đã kết thành **đạo hữu** (−${fmt(cost)} Linh Thạch). Thưởng từ đạo hữu này **+${Math.round(CFG.FRIEND_BONUS * 100)}%**. (${friendCount(userId)}/${CFG.FRIEND_MAX})` };
+  return { ok: true, cost, npc: g.npc, msg: `${CFG.LABEL} **${g.npc.name}**: ${line(g.npc, 'friend', g.level, userId)}\n🤝 Đã kết thành **đạo hữu** (−${fmt(cost)} Linh Thạch). Thưởng từ đạo hữu này **+${Math.round(CFG.FRIEND_BONUS * 100)}%**. (${friendCount(userId)}/${CFG.FRIEND_MAX})` };
 }
 function huyBan(userId, npcArg) {
   const g = guard(userId, npcArg); if (!g.ok) return g;
@@ -272,7 +291,7 @@ const buyPrice = (nominal, level) => Math.floor(nominal * (CFG.SHOP.buyBase + CF
 function shopView(userId, npcArg) {
   const g = guard(userId, npcArg); if (!g.ok) return g;
   const items = shopOf(g.npc).map((x) => ({ ...x, buy: sellPrice(x.nominal), sell: buyPrice(x.nominal, g.level), have: Inv.qty(userId, x.id, 0) }));
-  return { ok: true, npc: g.npc, level: g.level, items, used: dailyGet(userId, 'shop'), cap: CFG.SHOP.dailyUnits, talk: line(g.npc, 'trade') };
+  return { ok: true, npc: g.npc, level: g.level, items, used: dailyGet(userId, 'shop'), cap: CFG.SHOP.dailyUnits, talk: line(g.npc, 'trade', g.level, userId) };
 }
 function trade(userId, npcArg, itemId, qty, side) {   // side: 'buy' (người chơi mua) | 'sell'
   const g = guard(userId, npcArg); if (!g.ok) return g;
@@ -302,15 +321,34 @@ function trade(userId, npcArg, itemId, qty, side) {   // side: 'buy' (người c
     if (e.locked) return { ok: false, msg: '🔒 Món này đang bị khoá — không bán được.' };
     return { ok: false, msg: `❌ ${e.message}` };
   }
-  return { ok: true, total, unit, qty, item: it, side, npc: g.npc, msg: `${CFG.LABEL} **${g.npc.name}**: ${line(g.npc, 'trade')}\n${side === 'buy' ? '🛒 Mua' : '💰 Bán'} **${qty}× ${it.name}** — ${side === 'buy' ? '−' : '+'}**${fmt(total)}** Linh Thạch (${fmt(unit)}/món)` };
+  return { ok: true, total, unit, qty, item: it, side, npc: g.npc, msg: `${CFG.LABEL} **${g.npc.name}**: ${line(g.npc, 'trade', g.level, userId)}\n${side === 'buy' ? '🛒 Mua' : '💰 Bán'} **${qty}× ${it.name}** — ${side === 'buy' ? '−' : '+'}**${fmt(total)}** Linh Thạch (${fmt(unit)}/món)` };
 }
 const buy = (u, n, id, q) => trade(u, n, id, q, 'buy');
 const sell = (u, n, id, q) => trade(u, n, id, q, 'sell');
 
+// ---------------------------------------------------------------- trò chuyện (theo bộ GenZ: hiểu ý → nói tự nhiên; buồn thì nghiêm túc; không bịa nghĩa từ lóng)
+const lastChat = new Map();
+function talk(userId, npcArg, text) {
+  const g = guard(userId, npcArg); if (!g.ok) return g;
+  text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!text) return { ok: false, msg: '❌ Hãy nói gì đó. Ví dụ: `?daohuu noi 3 cột sống là gì`.' };
+  const t = now(); if (t - (lastChat.get(sid(userId)) || 0) < 3) return { ok: false, msg: '⏳ Nói chậm lại một chút nha.' };
+  lastChat.set(sid(userId), t); if (lastChat.size > 5000) lastChat.clear();
+  const req = R.tuViRequiredFor(g.row); const pct = req > 0 ? Math.floor((100 * g.row.tu_vi) / req) : 0;
+  const progressText = `Bạn đang ở **${realmText(g.row)}**, tu vi **${pct}%** mức cần để đột phá${pct >= 100 ? ' — đủ rồi, đột phá đi!' : ''}. Mình thì ở **${realmText(g.nrow)}**.`;
+  const r = Talk.reply(g.npc, text, { level: g.level, userKey: sid(userId), progressText, greeting: Talk.greeting(g.npc, { level: g.level, userKey: sid(userId) }) });
+  let bondNote = '';
+  if (!['crisis', 'rude'].includes(r.intent) && dailyGet(userId, `chat:${g.npc.user_id}`) < 1) {
+    D.transaction(() => { dailyAdd(userId, `chat:${g.npc.user_id}`, 1); addBond(userId, g.npc.user_id, 1); });
+    const lv = levelOf(bondRow(userId, g.npc.user_id).bond); bondNote = `\n_Đạo tình +1 (trò chuyện lần đầu hôm nay)${lv > g.level ? ` · 🎉 lên cấp **${bondName(lv)}**` : ''}_`;
+  }
+  return { ok: true, intent: r.intent, text: r.text, npc: g.npc, msg: `${CFG.LABEL} **${g.npc.name}**: ${r.text}${bondNote}` };
+}
+
 // ---------------------------------------------------------------- admin
 function status() {
   const rows = allNpcs().map((p) => { const r = Cu.getCultivator(p.user_id); return { p, r }; });
-  return { enabled: enabled(), count: targetCount(), maxRealm: maxRealm(), active: rows.filter((x) => x.p.active).length, total: rows.length,
+  return { enabled: enabled(), count: targetCount(), maxRealm: maxRealm(), unlimited: unlimited(), active: rows.filter((x) => x.p.active).length, total: rows.length,
     rows: rows.map(({ p, r }) => ({ idx: p.idx, id: p.user_id, name: p.name, title: p.title, active: !!p.active, realm: r ? realmText(r) : '?', tuVi: r ? r.tu_vi : 0, rate: p.rate })),
     bonds: (D.get('SELECT COUNT(*) AS n FROM npc_bonds') || {}).n || 0, friends: (D.get('SELECT COUNT(*) AS n FROM npc_bonds WHERE friend = 1') || {}).n || 0 };
 }
@@ -318,5 +356,5 @@ function status() {
 module.exports = {
   CFG, setRng, enabled, setEnabled, targetCount, maxRealm, idOf, isNpcId, isNpc, profile, labelOf, activeNpcs, allNpcs, line, sqlHide,
   seed, tick, reset, levelOf, bondName, resolve, listFor, detail, tuCung, luanDao, thuSuc, winChance, ketBan, huyBan, friendCost,
-  shopOf, shopView, buy, sell, sellPrice, buyPrice, status, friendCount, fmt, realmText, cdText,
+  shopOf, shopView, buy, sell, sellPrice, buyPrice, status, friendCount, fmt, realmText, cdText, talk, unlimited, ascendIfNeeded, atChungDaoGate,
 };

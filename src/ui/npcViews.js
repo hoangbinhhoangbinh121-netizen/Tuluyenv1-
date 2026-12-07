@@ -1,7 +1,7 @@
 'use strict';
 /** Xử lý nút/menu TĨNH `npc|<act>|<uid>|<số NPC>|<arg>` của Đạo Hữu NPC. KHÔNG chứa logic: gọi game/daohuuNpc.js rồi dựng lại giao diện. Chỉ chủ phiên bấm được. */
 const { MessageFlags } = require('discord.js');
-const { registerStatic, safeReply } = require('./kit');
+const { registerStatic, registerStaticModal, showStaticModal, safeReply } = require('./kit');
 const N = require('../game/daohuuNpc');
 const TPL = require('./templates/npcFriend');
 
@@ -25,6 +25,7 @@ async function handle(i, parts) {
     const r = act === 'tc' ? N.tuCung(uid, num) : act === 'ld' ? N.luanDao(uid, num) : act === 'ts' ? N.thuSuc(uid, num) : act === 'kb' ? N.ketBan(uid, num) : N.huyBan(uid, num);
     return upd(i, detailScreen(uid, num, r.msg));
   }
+  if (act === 'chat') return showStaticModal(i, { customId: `npc|chat|${uid}|${num}`, title: 'Trò chuyện với đạo hữu', fields: [{ id: 'msg', label: 'Bạn muốn nói gì?', placeholder: 'vd: cột sống là gì? / kể chuyện cười đi / hôm nay mệt quá', maxLength: 200 }] });
   if (act === 'by' || act === 'sl') {
     const sv = N.shopView(uid, num); if (!sv.ok) return upd(i, TPL.resultView(sv.msg));
     const it = sv.items[Number(arg)]; if (!it) return deny(i, '❌ Món này không còn trong danh sách.');
@@ -33,4 +34,13 @@ async function handle(i, parts) {
   }
 }
 registerStatic('npc', handle);
+registerStaticModal('npc', async (i, parts, get) => {   // parts = ['chat', uid, số NPC]
+  const [, uid, num] = parts;
+  if (String(i.user.id) !== String(uid)) return deny(i, '❌ Đây không phải bảng đạo hữu của bạn — gõ `?daohuu` để mở bảng riêng.');
+  if (require('../game/maintenance').isOn()) return deny(i, '🛠️ Bot đang bảo trì — chưa thể trò chuyện lúc này.');
+  const r = N.talk(uid, num, get('msg'));
+  const screen = detailScreen(uid, num, r.msg);
+  if (r.ok && typeof i.isFromMessage === 'function' && i.isFromMessage()) return i.update(screen);
+  return safeReply(i, { content: String(r.msg).slice(0, 1900), flags: EPH });
+});
 module.exports = { listScreen, detailScreen, shopScreen, handle };
