@@ -345,6 +345,17 @@ function talk(userId, npcArg, text) {
   return { ok: true, intent: r.intent, text: r.text, npc: g.npc, msg: `${CFG.LABEL} **${g.npc.name}**: ${r.text}${bondNote}` };
 }
 
+// ---------------------------------------------------------------- bảng xếp hạng
+/** Hạng của các Đạo Hữu NPC: `rank` = hạng trong toàn Thiên Kiêu Bảng (cùng bộ lọc ẩn), `pos` = hạng riêng giữa các NPC. */
+function rankings(limit = 10) {
+  if (!enabled()) return { total: 0, rows: [] };
+  const all = D.all('SELECT user_id, world_tier, realm_index, stage_index, tu_vi FROM cultivators WHERE 1 = 1' + require('./lbHide').sqlNot('user_id') + sqlHide('user_id')
+    + ' ORDER BY world_tier DESC, realm_index DESC, stage_index DESC, tu_vi DESC');
+  const rows = [];
+  all.forEach((r, i) => { if (isNpcId(r.user_id)) { const p = profile(r.user_id); if (p) rows.push({ rank: i + 1, pos: rows.length + 1, idx: p.idx, name: p.name, title: p.title, tier: r.world_tier, realm_index: r.realm_index, stage_index: r.stage_index, tu_vi: r.tu_vi, id: String(r.user_id) }); } });
+  return { total: rows.length, players: all.length - rows.length, rows: rows.slice(0, limit) };
+}
+
 // ---------------------------------------------------------------- admin
 function status() {
   const rows = allNpcs().map((p) => { const r = Cu.getCultivator(p.user_id); return { p, r }; });
@@ -354,7 +365,7 @@ function status() {
 }
 
 module.exports = {
-  CFG, setRng, enabled, setEnabled, targetCount, maxRealm, idOf, isNpcId, isNpc, profile, labelOf, activeNpcs, allNpcs, line, sqlHide,
+  CFG, setRng, enabled, setEnabled, targetCount, maxRealm, idOf, isNpcId, isNpc, profile, labelOf, activeNpcs, allNpcs, line, sqlHide, rankings,
   seed, tick, reset, levelOf, bondName, resolve, listFor, detail, tuCung, luanDao, thuSuc, winChance, ketBan, huyBan, friendCost,
   shopOf, shopView, buy, sell, sellPrice, buyPrice, status, friendCount, fmt, realmText, cdText, talk, unlimited, ascendIfNeeded, atChungDaoGate,
 };

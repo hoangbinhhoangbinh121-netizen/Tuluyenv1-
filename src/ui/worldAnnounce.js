@@ -31,6 +31,7 @@ async function announceMilestone(client, guildId, { player, oldRealm, newRealm, 
     `👤 Đạo hữu: **${player}**`, `🌌 Cảnh giới: ${oldRealm} → **${newRealm}**`, `🏯 Tông môn: ${sect}`,
     ...(rep ? ['', `🔥 Lực Chiến **+${fmt(rep.gain.lc)}** · ❤️ HP **+${fmt(rep.gain.hp)}** · ⚔️ ATK **+${fmt(rep.gain.atk)}**`] : []),
     '', `Thiên địa chấn động — **${pl.milestone}** đã xuất thế, vạn tu cùng chứng kiến!`,
+    ...(g.proclaim ? ['', require('../game/breakthrough227').proclaimText(g)] : []),
   ];
   const emb = createEmbed({ cat: 'thiendao', rawTitle: `✦✦ CỘT MỐC ${pl.milestone.toUpperCase()} — THIÊN ĐẠO GIÁM CHỨNG ✦✦`, color: g.color, description: lines.join('\n') });
   const bn = BTT.bannerFor({ plan: pl });

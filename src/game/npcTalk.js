@@ -53,19 +53,21 @@ function flavor(tone, text, it) {
 // ---------------------------------------------------------------- ý định
 const RX = {
   crisis: /(muon chet|muon tu tu|tu tu|tu sat|tu hai|het muon song|khong muon song nua|ket thuc cuoc doi|tuyet vong lam)/,
-  sad: /(buon qua|buon lam|dang buon|met moi|kiet suc|chan doi|chan nan|stress|ap luc|khoc|co don|that vong|that tinh|bi bat nat|tram cam|lo lang|so hai|day dut|ton thuong)/,
+  sad: /(buon qua|buon lam|dang buon|met moi|met qua|met lam|met vl|met roi|met ghe|met wa|kiet suc|chan qua|chan lam|chan roi|xui qua|xui lam|nan qua|nan lam|te qua|te lam|tuc qua|tuc lam|cay qua|cay lam|nho nha|nho nguoi|chan doi|chan nan|stress|ap luc|khoc|co don|that vong|that tinh|bi bat nat|tram cam|lo lang|so hai|day dut|ton thuong)/,
   serious: /(nghiem tuc|dung dua|khong dua|noi that|that long)/,
   thanks: /(cam on|camon|thanks|thank you|tks|thks|biet on|cam tinh)/,
   bye: /(tam biet|bye|pp\b|di ngu|ngu day|ve day|hen gap lai|di day|off day|tam dung)/,
-  hello: /^(hi|hello|helo|alo|chao|xin chao|yo|hey|hola|e|ê)\b|^(dao huu|ban oi|oi)\b/,
+  hello: /^(co ai (o day |trong do )?khong|hi|hello|helo|alo|chao|xin chao|yo|hey|hola|e|ê)\b|^(dao huu|ban oi|oi)\b/,
   laugh: /(haha|hihi|hehe|kkk|lol|cuoi|=\)\)|:\)\)|xiu up|cuoi xiu)/,
   praise: /(gioi qua|gioi that|dinh qua|dinh that|hay qua|ngau qua|slay|vuyp|manh qua|pro qua|dang nguong mo|gia cat luong|xin qua|dep trai|gioi lam|xin xo)/,
   rude: /(do ngu|oc cho|cut di|im mom|im di|khon nan|mat day|vo hoc|do rac|\bdm\b|\bdmm\b|\bvcl\b|\bdcm\b|\bdkm\b)/,
   tease: /(yeu the|noob|bot qua|yeu qua|biet gi|dam khong|so a)/,
   joke: /(ke chuyen cuoi|chuyen cuoi|noi dua|cau dua|joke|dua chut|hai di|cho toi cuoi|ke chuyen vui)/,
-  who: /(ban la ai|la bot|la ai vay|ban la nguoi that|nguoi that khong|ai dieu khien|co phai bot|co phai ai|ten gi|ban la npc|bot a|bot ha|\bai a\b|la ai a)/,
+  who: /(ban ten|ten ban|may la ai|ai day|ban la gi|la gi vay ban|ban la dao huu|ban la ai|la bot|la ai vay|ban la nguoi that|nguoi that khong|ai dieu khien|co phai bot|co phai ai|ten gi|ban la npc|bot a|bot ha|\bai a\b|la ai a)/,
   help: /(lam sao|huong dan|lam gi|co the lam gi|giup toi|chi toi|giup minh|lam the nao|cach choi|cach dung)/,
-  feel: /(khoe khong|the nao|sao roi|dang lam gi|dao nay|co khoe|on khong|sao ron)/,
+  feel: /(ra sao|co gi moi|co gi hay|lam gi do|lam gi day|an com chua|an gi chua|an chua|ngu chua|doi bung|buon cuoi|khoe khong|the nao|sao roi|dang lam gi|dao nay|co khoe|on khong|sao ron)/,
+  ack: /^(ok|oke|okie|oki|okk|uh|uhm|um|umm|uk|u|ừ|ừm|vâng|dạ|ờ|ok nha|ok bạn|được|duoc|đc|dc|rồi|roi|biết rồi|hiểu rồi|thế à|vậy à|ra vậy|ra vay|the a|vay a|à|a|ồ|ô|oh)[\s.!~]*$/i,
+  tips: /(bi quyet|meo tu|meo choi|tu nhanh|tu luyen the nao|tu sao cho nhanh|nen lam gi|goi y|lam sao de manh|de manh hon|len nhanh|nen choi)/,
   progress: /(tu vi|canh gioi|dot pha|tien do|con bao lau|bao gio dot pha|luc chien)/,
 };
 // Từ có dấu dễ nhầm khi bỏ dấu (bạn/bán, ngủ/ngu, điên/diên, gà/ga, nón/non): kiểm trên văn bản GỐC chữ thường.
@@ -83,13 +85,48 @@ function extractDefine(rawFolded) {
   for (const rx of DEF_RX) { const m = rawFolded.match(rx); if (m) { const q = (m[1] || m[2] || '').replace(/^(tu|cum tu|chu|cau|ten|tu khoa|slang)\s+/, '').replace(/\b(la|gi|nhi|vay|the|a|ha|nha)$/g, '').trim(); if (q) return q; } }
   return null;
 }
+
+// ---------------------------------------------------------------- chủ đề đời thường + phản hồi theo dạng câu (để KHÔNG bao giờ trả lời trơ "không hiểu")
+const TOPIC_RX = [
+  ['hear', /(nghe ro khong|nghe duoc khong|co nghe khong|nghe thay khong|nghe khong|nghe ro chua)/],
+  ['sorry', /(xin loi|sorry|\bsr\b|cho minh xin loi)/],
+  ['wait', /(doi chut|cho chut|khoan da|doi minh|ban chut|doi xiu|cho xiu)/],
+  ['food', /(an com|an gi|do an|nau an|mon ngon|tra sua|ca phe|an sang|an trua|an toi|an vat|\b(com|pho|bun|banh|bia|nhau)\b)/],
+  ['weather', /(troi mua|troi nang|nang nong|lanh qua|nong qua|mua roi|thoi tiet|troi dep|troi lanh|troi nong)/],
+  ['sleep', /(buon ngu|thuc khuya|mat ngu|ngu nuong|mo thay|ngu gat|thuc trang|ngu khong duoc|dang ngu)/],
+  ['game', /(\bgame\b|choi game|cay game|\brank\b|\bboss\b|bi canh|dungeon|\braid\b|gacha|cay cuoc|leo rank)/],
+  ['love', /(nguoi yeu|\bcrush\b|thich nguoi|tinh yeu|ban gai|ban trai|thu thich|\bfa\b|doc than|co don)/],
+  ['work', /(di hoc|bai tap|thi cu|kiem tra|di lam|\bsep\b|deadline|cong viec|tang ca|lam viec|giao vien|ky thi)/],
+  ['money', /(het tien|ngheo|giau|luong|kiem tien|tien dau|no nan|linh thach|\blt\b)/],
+  ['hobby', /(nghe nhac|xem phim|doc truyen|\banime\b|\bmanga\b|bong da|di choi|du lich|ve tranh|\bhat\b|tiktok|youtube)/],
+  ['about', /(may tuoi|bao nhieu tuoi|o dau|nha o dau|que o dau|ban o dau|thich gi|ban thich|so thich|ban lam gi)/],
+  ['family', /(ba me|gia dinh|anh chi em|con meo|con cho|thu cung|ong ba)/],
+  ['agree', /^(dung|dung roi|chuan|chuan roi|cung dung|dong y|tam duoc|co ly|dung vay|chinh xac)[\s.!~]*$/],
+  ['disagree', /^(khong|ko|k|hong|khong phai|sai roi|sai|khong dong y)[\s.!~]*$/],
+];
+const PRON = 'tôi|mình|em|anh|chị|tui|tớ|tao|t';
+const REFLECT_RX = new RegExp(`^(?:${PRON})\\s+(đang|vừa|muốn|thích|sẽ|đã|hay|ghét|yêu|cần|không thích|không muốn)\\s+(.{2,40}?)[\\s.!…~]*$`, 'u');
+const NAME_RX = new RegExp(`^(?:${PRON})\\s+tên\\s+(?:là\\s+)?([\\p{L}]{2,15})[\\s.!~]*$`, 'u');
+const isQuestion = (raw) => /\?\s*$/.test(raw) || /(\bkhông|\bchưa|\bgì|\bsao|\bnào|\bđâu|\bai|\bmấy|bao nhiêu|\bhả|\bnhỉ|\bchứ|\bà)[\s?!.]*$/u.test(raw.trim());
+const wordCount = (raw) => raw.trim().split(/\s+/).filter(Boolean).length;
+const EMOJI_ONLY = /^[\s\p{Extended_Pictographic}\p{Emoji_Component}!?.~,:;()\-_=+*^<>/\\|'"♥❤]+$/u;
+function understandMore(raw, t, serious) {
+  if (EMOJI_ONLY.test(raw.trim()) && raw.trim()) return { intent: 'emoji', serious };
+  const nm = raw.trim().match(NAME_RX); if (nm) return { intent: 'name_user', name: nm[1], serious };
+  for (const [k, rx] of TOPIC_RX) if (rx.test(t)) return { intent: k, serious };
+  const rf = raw.trim().match(REFLECT_RX); if (rf) return { intent: 'reflect', verb: rf[1], obj: rf[2].trim(), serious };
+  if (isQuestion(raw)) return { intent: 'q_unknown', serious };
+  if (wordCount(raw) >= 3) return { intent: 'listen', serious };
+  return { intent: 'short', serious };
+}
 /** Phân loại ý định. Trả { intent, query? , serious? }. */
 function classify(text) {
   const t = fold(text); const raw = String(text || '').toLowerCase(); const serious = RX.serious.test(t);
   if (RX.crisis.test(t)) return { intent: 'crisis', serious: true };
   const q = extractDefine(t); if (q) return { intent: 'define', query: q, serious };
-  if (RX.sad.test(t)) return { intent: 'sad', serious: true };
+  if (RX.sad.test(t.replace(/buon ngu/g, ''))) return { intent: 'sad', serious: true };
   if (RX.rude.test(t) || RAW_RX.rude.test(raw)) return { intent: 'rude', serious: true };
+  if (RX.ack.test(raw.trim())) return { intent: 'ack', serious };
   if (RX.joke.test(t)) return { intent: 'joke', serious };
   if (RX.who.test(t)) return { intent: 'who', serious };
   if (RX.thanks.test(t)) return { intent: 'thanks', serious };
@@ -97,14 +134,23 @@ function classify(text) {
   if (RX.progress.test(t)) return { intent: 'progress', serious };
   if (RX.tease.test(t) || RAW_RX.tease.test(raw)) return { intent: 'tease', serious };
   if (RX.praise.test(t)) return { intent: 'praise', serious };
+  if (RX.tips.test(t)) return { intent: 'tips', serious };
   if (RX.help.test(t)) return { intent: 'help', serious };
-  if (RAW_RX.trade.test(raw)) return { intent: 'trade', serious };
+  if (RAW_RX.trade.test(raw) && (/(cửa hàng|\bshop\b|giá cả|bao nhiêu tiền)/.test(raw) || wordCount(raw) <= 7)) return { intent: 'trade', serious };
   if (RX.feel.test(t)) return { intent: 'feel', serious };
   if (RX.laugh.test(t)) return { intent: 'laugh', serious };
   if (RX.hello.test(t)) return { intent: 'hello', serious };
-  return { intent: 'unknown', serious };
+  return understandMore(raw, t, serious);
 }
 const entryText = (e) => `**${e.t}** — ${e.meaning}\n• Sắc thái: ${e.note}\n• Ví dụ: ${e.ex}\n_Nguồn: ${e.src}. Tiếng lóng đổi nhanh và mỗi nhóm hiểu một kiểu, nên đây chỉ là nghĩa thường gặp._`;
+function reflectReply(verb, obj) {
+  const v = String(verb); const o = obj.length > 40 ? obj.slice(0, 40) : obj; const C = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  if (/ghét|không thích|không muốn/.test(v)) return pick([`Không ưa ${o} hả? Chuyện gì làm bạn khó chịu vậy?`, `${C(o)} làm bạn bực hả? Kể mình nghe thử xem.`]);
+  if (/thích|yêu/.test(v)) return pick([`${C(o)} hả? Nghe hay đó. Thích từ lâu rồi hả?`, `Ồ, bạn ${v} ${o} à. Điều gì làm bạn mê vậy?`]);
+  if (/muốn|cần/.test(v)) return pick([`Bạn ${v} ${o} hả? Nghe có kế hoạch rồi đó, tính làm sao?`, `${C(o)} hả. Cố lên, mình ủng hộ nha.`]);
+  if (/đang|vừa/.test(v)) return pick([`À, bạn ${v} ${o} hả. Rồi sao nữa, kể mình nghe với.`, `${C(o)} hả… nghe có chuyện nè. Sao rồi?`]);
+  return pick([`${C(o)} hả… nghe có chuyện đó. Kể thêm nghe thử.`, `Ừm, ${o}. Rồi bạn tính sao?`]);
+}
 /** Câu trả lời tự do. ctx: { level, userKey, progressText, canBreak }. Trả { text, intent, entries? }. */
 function reply(npc, text, ctx = {}) {
   const c = classify(text); const tone = npc.tone || 'calm'; const lv = ctx.level || 0; const it = intensityOf(tone, lv, c.serious);
@@ -125,6 +171,10 @@ function reply(npc, text, ctx = {}) {
     case 'progress': out = ctx.progressText || 'Tu vi thì tu từ từ thôi, đừng nóng.'; break;
     case 'tease': out = it >= 1 ? S('tease') : S('rude'); break;
     case 'hello': out = ctx.greeting || S('hello'); break;
+    case 'reflect': out = reflectReply(c.verb, c.obj); break;
+    case 'name_user': out = `Rất vui được biết bạn, **${c.name.charAt(0).toUpperCase()}${c.name.slice(1)}**! Mình sẽ cố gọi đúng tên bạn khi trò chuyện.`; break;
+    case 'q_unknown': case 'short': out = `${S(c.intent)}\n_Gợi ý hỏi: \"cột sống là gì\" · \"kể chuyện cười\" · \"tu vi của mình sao rồi\" · \"có gì bán không\" · \"bí quyết tu nhanh\"._`; break;
+    case 'unknown': out = `${S('unknown')}\n_Gợi ý hỏi: "cột sống là gì" · "kể chuyện cười" · "tu vi của mình sao rồi" · "có gì bán không" · "bí quyết tu nhanh"._`; break;
     default: out = S(c.intent in TD.SHARED ? c.intent : 'unknown');
   }
   return { text: c.serious ? out : flavor(tone, out, it), intent: c.intent };

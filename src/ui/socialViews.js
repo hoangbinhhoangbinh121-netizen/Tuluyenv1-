@@ -170,6 +170,10 @@ function buildLeaderboardEmbed() {
   const e = new EmbedBuilder().setTitle(`${E.cup} Thiên Kiêu Bảng`).setColor(0xf1c40f);
   if (!rows.length) return e.setDescription('Chưa có ai bắt đầu tu tiên.');
   e.setDescription(rows.map((r, i) => `**#${i + 1}** ${require('../game/daohuuNpc').labelOf(r.user_id) || `<@${r.user_id}>`}${(() => { const h = require('../game/fx19').hieuOf(r.user_id); return h ? ` 「${h}」` : ''; })()} — ${r.world_tier ? `[${R.worldTierName(r.world_tier)}] ` : ''}${R.realmDisplay(r.realm_index, r.stage_index)} (${r.tu_vi} tu vi)`).join('\n'));
+  try {   // Đạo Hữu Bảng — các đạo hữu NPC 🤖 (kèm hạng trong toàn Thiên Kiêu Bảng)
+    const N = require('../game/daohuuNpc'); const nk = N.rankings(8);
+    if (nk.rows.length) e.addFields({ name: `🤖 Đạo Hữu Bảng (${nk.total} vị)`, value: nk.rows.map((n) => `**#${n.pos}** ${N.CFG.LABEL} ${n.name} — ${n.tier ? `[${R.worldTierName(n.tier)}] ` : ''}${R.realmDisplay(n.realm_index, n.stage_index)} · hạng **${n.rank}** toàn bảng`).join('\n').slice(0, 1000) });
+  } catch (_) { /* không chặn bảng xếp hạng */ }
   try {   // Đế Giả Bảng — các vị chứng đạo thành Đế theo thứ tự chư thiên ghi nhận
     const EM = require('../game/emperor226'); const ds = EM.rankList(5);
     if (ds.length) e.addFields({ name: `👑 Đế Giả Bảng (${EM.total()} vị)`, value: ds.map((d) => `**#${d.seq}** <@${d.user_id}>${d.hieu ? ` 「${d.hieu}」` : ''}${d.dao ? ` · ${d.dao}` : ''}${d.first ? ' 🥇' : ''}`).join('\n').slice(0, 1000) });

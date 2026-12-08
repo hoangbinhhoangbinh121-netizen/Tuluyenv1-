@@ -289,7 +289,18 @@ ok(worldRuns[2].report.gain.lc > worldRuns[0].report.gain.lc, '7. Tiên Giới t
   const p = sent[1]; const dsc = JSON.stringify(p.embeds[0].data || p.embeds[0]);
   ok(sent.length === 2 && /CỘT MỐC TIÊN TÔN/.test(dsc) && p.files && p.files.length === 1, '12. cột mốc Tiên Tôn: thông báo nổi bật riêng + ảnh banner Tôn Đạo');
   ok(dsc.includes(fmtNum(ms.d.report.gain.lc)), '12. thông báo cột mốc nêu mức tăng Lực Chiến thật');
-  const none = mkD(12, 3, 2, { hp: 5e8, atk: 5e8, def_: 5e8, spd: 5e8 }); await WA.announceBreakthrough(client, 'G_NOCHAN', { id: none.id }, none.d); ok(sent.length === 2, '12. server chưa đặt kênh thế giới → không gửi');
+  { const rowX = Cu.getCultivator(mk()); const extS = { ...rowX, hp: 5e12, atk: 5e12, def_: 5e12, spd: 5e12, ruong_bonus_lucchien: 5e9, world_tier: 2 };
+    const plS = BT.plan(extS, [27, 3], [28, 0], 'dotpha'); ok(plS.milestone === 'Siêu Thoát' && plS.groupNew.proclaim, '12. Siêu Thoát: kế hoạch đột phá có cột mốc + lời tuyên cáo');
+    await WA.announceMilestone(client, 'G227', { player: 'Tester', oldRealm: 'Chuẩn Thiên Đạo', newRealm: 'Siêu Thoát', sect: 'Tán tu', pl: plS, rep: null });
+    const q = sent[sent.length - 1]; const qd = JSON.stringify(q.embeds[0].data || q.embeds[0]);
+    ok(/CỘT MỐC SIÊU THOÁT/.test(qd) && /Thiên địa mất tiếng, đại đạo nghịch chuyển/.test(qd) && /Duy chỉ có ta/.test(qd) && /Một bước siêu thoát, vạn cổ không thể lưu danh/.test(qd) && /Siêu Thoát Cảnh/.test(qd), '12. Siêu Thoát: thông báo toàn server có lời tuyên cáo đầy đủ');
+    ok(q.files && q.files.length === 1 && require('../src/ui/templates/breakthrough').bannerFor({ plan: plS }).name === 'bt_sieuthoat.png', '12. Siêu Thoát: kèm ảnh bt_sieuthoat');
+    const txt = require('../src/game/breakthrough227').successText({ plan: plS, oldName: 'A', newName: 'B', gain: { hp: 1, atk: 1, def_: 1, spd: 1, def: 1, lc: 1 }, before: { hp: 1, atk: 1, def: 1, spd: 1, lc: 1 }, after: { hp: 2, atk: 2, def: 2, spd: 2, lc: 2 } });
+    ok(/Duy chỉ có ta/.test(txt) && /vạn cổ không thể lưu danh/.test(txt), '12. Siêu Thoát: chữ kết quả của người đột phá có lời tuyên cáo');
+    const tx2 = require('../src/game/breakthrough227').successText({ plan: BT.plan(extS, [26, 3], [27, 0], 'dotpha'), oldName: 'A', newName: 'B', gain: { hp: 1, atk: 1, def: 1, spd: 1, lc: 1 }, before: { hp: 1, atk: 1, def: 1, spd: 1, lc: 1 }, after: { hp: 2, atk: 2, def: 2, spd: 2, lc: 2 } });
+    ok(!/Duy chỉ có ta/.test(tx2), '12. cảnh giới khác không bị lẫn lời tuyên cáo Siêu Thoát'); }
+  { const sz = require('fs').statSync(path.join(root, 'assets', 'breakthrough', 'bt_sieuthoat.png')).size; ok(sz > 20000 && sz < 400000, '12. ảnh bt_sieuthoat hợp lệ và nhẹ'); }
+  const none = mkD(12, 3, 2, { hp: 5e8, atk: 5e8, def_: 5e8, spd: 5e8 }); await WA.announceBreakthrough(client, 'G_NOCHAN', { id: none.id }, none.d); ok(sent.length === 3, '12. server chưa đặt kênh thế giới → không gửi');
 }
 
 // ===================================================================== 13. HƯỚNG DẪN

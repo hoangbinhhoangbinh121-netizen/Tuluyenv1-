@@ -27,7 +27,17 @@ const GROUPS = [
   { key: 'chiton', name: 'Chí Tôn', emoji: '💠', from: 26, to: 27, tieuPct: 0.06, majorPct0: 0.42, majorStep: 0.015, floor: { kind: 'geo', a: 2.0e4, r: 1.5, at: 10 },
     omen: 'Đại đạo ba nghìn đồng loạt quỳ lạy, chư thiên vạn giới đều nghe thấy một tiếng vọng.', color: 0x00C2A8, banner: 'chiton' },
   { key: 'sieuthoat', name: 'Siêu Thoát', emoji: '♾️', from: 28, to: 28, tieuPct: 0.07, majorPct0: 0.45, majorStep: 0.0, floor: { kind: 'geo', a: 2.0e4, r: 1.5, at: 10 },
-    omen: 'Vượt ngoài luân hồi, ngoài thời gian — thiên địa chỉ còn lại một bóng hình bất diệt.', color: 0xFFFFFF, banner: 'sieuthoat' },
+    omen: 'Vượt ngoài luân hồi, ngoài thời gian — thiên địa chỉ còn lại một bóng hình bất diệt.', color: 0xFFFFFF, banner: 'sieuthoat',
+    proclaim: {
+      title: 'Siêu Thoát Cảnh',
+      lines: [
+        'Thiên địa mất tiếng, đại đạo nghịch chuyển. Vạn cổ nhân quả đồng loạt chấn động… Một tồn tại không còn nằm trong dòng chảy của vận mệnh, hôm nay chính thức xuất thế.',
+        'Không cầu trường sinh, không tranh thiên mệnh, không cần đại đạo chứng nhận. Thiên Đạo không thể định đoạt ta, nhân quả không thể ràng buộc ta, luân hồi cũng chẳng thể lưu giữ chân thân của ta.',
+        'Từ nay, quá khứ không thể truy tìm, tương lai không thể tiên đoán, hiện tại không thể định nghĩa. Ta đứng ngoài nhân quả, vượt khỏi thời không, không thuộc về bất kỳ quy tắc nào.',
+        'Đại đạo có tận, thiên địa có cùng, vạn pháp có giới hạn. Duy chỉ có ta… đã không còn ở trong những giới hạn ấy.',
+      ],
+      tagline: 'Một bước siêu thoát, vạn cổ không thể lưu danh.',
+    } },
 ];
 
 /** Cảnh giới cột mốc: thông báo nổi bật, khung riêng. */

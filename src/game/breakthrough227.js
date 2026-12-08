@@ -178,6 +178,7 @@ function successText(rep, opts = {}) {
     const p = pl.parts; const h = (k) => fmtNum(p[k].hp);
     L.push('', `👑 Hệ số **${pl.groupNew.name}** · thưởng Lực Chiến **+${Math.round(pl.pct * 100)}%** (HP gồm: tầng +${h('minor')} · nền tảng đại cảnh giới +${h('base')} · thưởng Lực Chiến +${h('lc')}).`);
     if (pl.milestone) L.push('', `${pl.groupNew.emoji} **CỘT MỐC ${pl.milestone.toUpperCase()}!** ${pl.groupNew.omen}`);
+    if (pl.milestone && pl.groupNew.proclaim) L.push('', proclaimText(pl.groupNew));
     else L.push(`${pl.groupNew.emoji} ${pl.groupNew.omen}`);
   }
   for (const a of opts.achs || []) L.push(`🏅 Thành tựu mới: **${a.name}** — ${a.desc}`);
@@ -185,4 +186,10 @@ function successText(rep, opts = {}) {
   return L.join('\n');
 }
 
-module.exports = { referenceDigest, referenceStats, catchUpPlan, catchUp, successText, groupOf, worldFactor, physique, floorK, majorPct, minorGain, plan, patchFor, report, lcNeutral, STATS, GROUPS: G.GROUPS, MILESTONES: G.MILESTONES, CHUNGDAO: G.CHUNGDAO, STAT_CAP: G.STAT_CAP };
+/** Lời tuyên cáo của cột mốc (nếu nhóm có): tiêu đề + các đoạn trích dẫn + câu chốt. */
+function proclaimText(g) {
+  const pc = g && g.proclaim; if (!pc) return '';
+  return [`**「 ${pc.title} 」**`, ...pc.lines.map((x) => `> *“${x}”*`), `**“${pc.tagline}”**`].join('\n');
+}
+
+module.exports = { proclaimText, referenceDigest, referenceStats, catchUpPlan, catchUp, successText, groupOf, worldFactor, physique, floorK, majorPct, minorGain, plan, patchFor, report, lcNeutral, STATS, GROUPS: G.GROUPS, MILESTONES: G.MILESTONES, CHUNGDAO: G.CHUNGDAO, STAT_CAP: G.STAT_CAP };

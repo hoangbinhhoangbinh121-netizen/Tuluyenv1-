@@ -84,9 +84,14 @@ const setBond = (u, npc, b, friend = 0) => { D.run('INSERT OR IGNORE INTO npc_bo
     const ledger = D.get("SELECT COUNT(*) AS n FROM ledger_entries WHERE user_id = ? AND reason IN ('npc_mua','npc_ban')", S).n; ok(ledger === 2, 'mọi giao dịch ghi sổ cái'); }
 
   // ---- bảng xếp hạng
+  { const rk = N.rankings(50); ok(rk.total === N.activeNpcs().length && rk.rows.length === rk.total, `rankings: đủ ${rk.total} NPC hoạt động`);
+    ok(rk.rows.every((x, i) => x.pos === i + 1 && x.rank >= x.pos), 'pos tăng dần, hạng toàn bảng ≥ hạng riêng');
+    ok(rk.rows.every((x, i, a) => !i || a[i - 1].rank < x.rank), 'rank NPC tăng dần theo thứ tự xếp hạng');
+    const eb = JSON.stringify(SB.buildLeaderboardEmbed().data || SB.buildLeaderboardEmbed()); ok(/Đạo Hữu Bảng/.test(eb), 'BXH có mục 🤖 Đạo Hữu Bảng'); ok(/hạng \*\*\d+\*\* toàn bảng/.test(eb), 'mục NPC ghi hạng toàn bảng');
+    N.setEnabled(false); ok(N.rankings(5).rows.length === 0 && !/Đạo Hữu Bảng/.test(JSON.stringify(SB.buildLeaderboardEmbed().data || SB.buildLeaderboardEmbed())), 'tắt NPC ⇒ rankings rỗng, mục biến mất'); N.setEnabled(true); }
   { const e = JSON.stringify(SB.buildLeaderboardEmbed().data || SB.buildLeaderboardEmbed()); ok(/🤖/.test(e), 'BXH hiện nhãn 🤖'); ok(!/<@9100/.test(e), 'BXH không in mention ID NPC');
     N.setEnabled(false); ok(!/🤖/.test(JSON.stringify(SB.buildLeaderboardEmbed().data || SB.buildLeaderboardEmbed())), 'tắt NPC ⇒ ẩn khỏi BXH'); N.setEnabled(true);
-    ST.set('npc_count', '5'); N.seed(); const e5 = JSON.stringify(SB.buildLeaderboardEmbed().data || SB.buildLeaderboardEmbed()); const shown = (e5.match(/🤖/g) || []).length; ok(shown <= 5, `chỉ NPC còn hoạt động (≤5): ${shown}`); ok(D.get('SELECT COUNT(*) AS n FROM npc_players WHERE active = 1').n === 5, 'hạ số xuống 5 ⇒ 15 vị nghỉ');
+    ST.set('npc_count', '5'); N.seed(); const e5 = JSON.stringify(SB.buildLeaderboardEmbed().data || SB.buildLeaderboardEmbed()); const shown = (e5.match(/🤖/g) || []).length; ok(shown <= 5 + 5 + 1, `chỉ NPC còn hoạt động (≤5 dòng + ≤5 mục Đạo Hữu Bảng + tiêu đề): ${shown}`); ok(D.get('SELECT COUNT(*) AS n FROM npc_players WHERE active = 1').n === 5, 'hạ số xuống 5 ⇒ 15 vị nghỉ');
     ST.set('npc_count', '20'); N.seed(); ok(D.get('SELECT COUNT(*) AS n FROM npc_players WHERE active = 1').n === 20, 'tăng lại ⇒ gọi về, không tạo trùng'); ok(D.get('SELECT COUNT(*) AS n FROM npc_players').n === 20, 'vẫn 20 hồ sơ');
     const real = mk({ realm_index: 8, world_tier: 0 }); const top = JSON.stringify(SB.buildLeaderboardEmbed().data || SB.buildLeaderboardEmbed()); ok(top.indexOf(real) !== -1 && top.indexOf(real) < top.indexOf('🤖'), 'người chơi thật cảnh giới cao đứng trên NPC'); }
 
@@ -147,11 +152,18 @@ const setBond = (u, npc, b, friend = 0) => { D.run('INSERT OR IGNORE INTO npc_bo
     ok(Talk.intensityOf('cold', 0) === 0 && Talk.intensityOf('jolly', 3) === 3 && Talk.intensityOf('jolly', 3, true) === 0 && Talk.intensityOf('calm', 0) === 1, 'cường độ lóng theo tính cách/đạo tình, về 0 khi nghiêm túc');
     // ý định
     const cls = (t) => Talk.classify(t).intent; const T = (cond, m) => ok(cond, m);
+    for (const [t, want] of [['hôm nay mệt quá', 'sad'], ['xui quá', 'sad'], ['mệt vl', 'sad'], ['ok', 'ack'], ['Ok nha', 'ack'], ['ừ', 'ack'], ['đc', 'ack'], ['ăn cơm chưa', 'feel'], ['bạn tên gì', 'who'], ['buồn ngủ quá', 'sleep'], ['bí quyết tu nhanh', 'tips'], ['ok bạn có bán gì không', 'trade'], ['asdf', 'short']]) T(cls(t) === want, `hiểu "${t}" → ${want} (được ${cls(t)})`);
+    T(/Gợi ý hỏi/.test(Talk.reply({ user_id: '1', tone: 'calm' }, 'asdf', { level: 0 }).text), 'câu lạ ⇒ có gợi ý nên hỏi gì');
+    for (const [t, want] of [['tôi đang buồn ngủ', 'sleep'], ['mày nghe rõ không', 'hear'], ['có ai ở đây không', 'hello'], ['hôm nay trời mưa quá', 'weather'], ['game này khó quá', 'game'], ['tôi tên Nam', 'name_user'], ['tôi ghét thức dậy sớm', 'reflect'], ['tôi thích nghe nhạc', 'hobby'], ['sorry nha', 'sorry'], ['đợi chút', 'wait'], ['đúng', 'agree'], ['😀😀', 'emoji'], ['chiều nay tôi đi chợ mua cá về nấu', 'listen'], ['bạn nghĩ sao về chuyện đó vậy', 'listen'], ['hmm', 'short'], ['hôm qua trời có mưa không', 'q_unknown']]) T(cls(t) === want || (want === 'hobby' && cls(t) === 'hobby'), `hiểu thêm "${t}" → ${want} (được ${cls(t)})`);
+    // KHÔNG câu nào của người chơi được trả lời bằng kiểu "không nghe rõ / chưa hiểu / nói lại": quét 60 câu đời thường
+    const BAD = /(không nghe rõ|chưa hiểu ý|chưa bắt kịp|nói lại|lạc đường|tải lại dữ liệu)/;
+    for (const t of ['xin chào', 'hôm nay mệt quá', 'tôi vừa ăn cơm xong', 'bạn có khỏe không', 'mình đang học bài', 'chán ghê', 'cuối tuần đi chơi đâu đó', 'tôi muốn lên cấp nhanh', 'bạn thích gì', 'ngủ ngon nha', 'hmm', 'asdf qwer', '?', 'ơ', '...', 'nè', 'sao vậy', 'thật á', 'tui đang nghe nhạc', 'bạn ở đâu vậy', 'có gì hay không', 'ủa alo', 'mai tôi đi thi', 'tôi không biết nữa', 'nay trời lạnh quá', 'hihi', 'cảm ơn nha', 'đi ngủ đây', 'game này chán', 'mình muốn mua đồ', 'tôi yêu mèo', 'đang chơi game nè', 'ngủ chưa', 'bạn tên gì', 'dạo này sao rồi'])
+      T(!BAD.test(Talk.reply({ user_id: '1', tone: 'calm' }, t, { level: 0, progressText: 'x' }).text.replace(/\nGợi ý hỏi.*$/s, '')), `không trả lời kiểu "không hiểu" cho: ${t}`);
     T(cls('xin chào bạn') === 'hello' && cls('cảm ơn nha') === 'thanks' && cls('tạm biệt nhé') === 'bye' && cls('haha vui quá') === 'laugh', 'chào/cảm ơn/tạm biệt/cười');
     T(cls('cột sống là gì') === 'define' && cls('nghĩa của lốp trưởng') === 'define' && cls('slang rizz') === 'define' && cls('xỉu up xỉu down nghĩa là gì') === 'define', 'nhận ra câu hỏi nghĩa từ');
     T(cls('hôm nay buồn quá') === 'sad' && cls('mệt mỏi quá') === 'sad' && cls('tôi muốn chết') === 'crisis', 'buồn → nghiêm túc; ý nghĩ tự hại → crisis');
     T(cls('mày ngu vậy') === 'rude' && cls('kể chuyện cười đi') === 'joke' && cls('bạn là bot à') === 'who' && cls('tu vi tôi bao nhiêu') === 'progress' && cls('làm sao để chơi') === 'help', 'xúc phạm/chuyện cười/bạn là ai/tiến độ/trợ giúp');
-    T(cls('dsfsdf') === 'unknown', 'câu lạ → unknown');
+    T(cls('dsfsdf') === 'short', 'từ vô nghĩa → short (có phản hồi thân thiện, không báo "không hiểu")');
     const jn = npcs.find((x) => x.tone === 'jolly'); const kn = npcs.find((x) => x.tone === 'kind');
     { const r = Talk.reply(jn, 'tôi muốn chết', { level: 3 }); T(r.intent === 'crisis' && /người thân|hỗ trợ/.test(r.text) && !/😆|🤣|✨/.test(r.text), 'ý nghĩ tự hại: chăm sóc, không đùa, khuyên tìm người/hỗ trợ'); }
     { const r = Talk.reply(jn, 'hôm nay buồn quá', { level: 3 }); T(r.intent === 'sad' && !/😆|🤣|✨|slay|flex/i.test(r.text), 'buồn: không lóng/emoji đùa'); }
