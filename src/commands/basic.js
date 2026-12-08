@@ -54,7 +54,8 @@ defineCommand({
     const d = require('../game/dotpha').dotphaR(ctx.user.id);
     const pl = BT.payload(d);   // kèm ảnh banner theo nhóm khi đại cảnh giới
     const DFX = require('../ui/daidaoFx');
-    if (DFX.isDaiDao(d)) { try { await DFX.playForCtx(ctx, pl); } catch (_) { await ctx.send(pl); } }   // lần đầu bước vào Đại Đạo Chí Tôn: chiếu 12 cảnh GIF rồi hiện kết quả
+    const fxSet = DFX.which(d);
+    if (fxSet) { try { await DFX.playForCtx(ctx, pl, { set: fxSet }); } catch (_) { await ctx.send(pl); } }   // lần đầu bước vào Đại Đạo Chí Tôn (12 cảnh) hoặc Siêu Thoát (5 clip): chiếu GIF rồi hiện kết quả
     else await ctx.send(pl);
     if (d.kind === 'success' && d.major && ctx.guild) require('../ui/worldAnnounce').announceBreakthrough((ctx.interaction || ctx.message).client, ctx.guild.id, ctx.user, d).catch(() => {});
   },
@@ -67,6 +68,16 @@ defineCommand({
     const pl = { embeds: [createEmbed({ cat: 'dotpha', status: 'Xem thử', title: 'Hiệu Ứng Đại Đạo Chí Tôn Cảnh', description: 'Đây chỉ là bản xem thử — **không thay đổi cảnh giới hay dữ liệu nào**. Khi đột phá thật lần đầu lên Đại Đạo Chí Tôn, hiệu ứng này sẽ chiếu rồi hiện kết quả.' })] };
     if (!DFX.available().length) return ctx.send('🖼️ Chưa có file hiệu ứng (`assets/daidao/dd001.gif` … `dd012.gif`) trên máy chủ.');
     return DFX.playForCtx(ctx, pl);
+  },
+});
+// xem thử hiệu ứng Siêu Thoát Cảnh (không đổi dữ liệu nào) — chỉ gõ bằng tiền tố vì Discord giới hạn 100 lệnh slash.
+defineCommand({
+  name: 'xemsieuthoat', description: 'Xem thử hiệu ứng đột phá Siêu Thoát Cảnh (không thay đổi gì)', needsCultivator: false, prefixOnly: true,
+  async run(ctx) {
+    const DFX = require('../ui/daidaoFx'); const { createEmbed } = require('../ui/components/baseEmbed');
+    const pl = { embeds: [createEmbed({ cat: 'dotpha', status: 'Xem thử', title: 'Hiệu Ứng Siêu Thoát Cảnh', description: 'Đây chỉ là bản xem thử — **không thay đổi cảnh giới hay dữ liệu nào**. Khi đột phá thật, hiệu ứng tự chiếu một lần.', color: 0xffd700 })] };
+    if (DFX.availableOf(DFX.ST_SCENES).length < 3) return ctx.send('🖼️ Chưa có file hiệu ứng (`assets/sieuthoat/st1.gif` … `st5.gif`) trên máy chủ.');
+    return DFX.playForCtx(ctx, pl, { set: 'sieuthoat' });
   },
 });
 // thống kê đột phá (số lần · cảnh giới cao nhất · thành tựu · lịch sử) — chỉ gõ bằng tiền tố vì Discord giới hạn 100 lệnh slash.

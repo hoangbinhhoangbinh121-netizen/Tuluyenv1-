@@ -107,6 +107,10 @@
       [
         "xemdaidao",
         "(?xemdaidao) Xem thử hiệu ứng 12 cảnh GIF khi đột phá lên Đại Đạo Chí Tôn Cảnh (không đổi cảnh giới/dữ liệu). Hiệu ứng thật tự chiếu một lần khi bạn đột phá bước vào Đại Đạo Chí Tôn."
+      ],
+      [
+        "xemsieuthoat",
+        "(?xemsieuthoat) Xem thử hiệu ứng 5 clip GIF khi đột phá lên Siêu Thoát Cảnh (không đổi cảnh giới/dữ liệu). Hiệu ứng thật tự chiếu một lần khi bạn đột phá bước vào Siêu Thoát."
       ]
     ]
   },

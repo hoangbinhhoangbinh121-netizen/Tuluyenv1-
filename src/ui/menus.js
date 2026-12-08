@@ -180,10 +180,11 @@ registerStatic('tg', async (i, parts) => {
     const d = require('../game/dotpha').dotphaR(uid);
     const BTT = require('./templates/breakthrough'); const result = BTT.result(d); const resultFiles = BTT.payload(d).files;   // ảnh banner theo nhóm
     const DFX = require('./daidaoFx');
-    if (DFX.isDaiDao(d)) {   // lần đầu bước vào Đại Đạo Chí Tôn: chiếu 12 cảnh GIF (ephemeral) rồi hiện kết quả
+    const fxSet = DFX.which(d);
+    if (fxSet) {   // lần đầu bước vào Đại Đạo Chí Tôn (12 cảnh) hoặc Siêu Thoát (5 clip): chiếu GIF (ephemeral) rồi hiện kết quả
       try {
         if (isOwner) await i.update({ embeds: [CHAR.build(i.user, Cu.getCultivator(uid), tab)], components: mainComponents(tab) }); else await i.deferReply({ flags: EPHEMERAL });
-        await DFX.playForFollowUp(i, BTT.payload(d));
+        await DFX.playForFollowUp(i, BTT.payload(d), { set: fxSet });
       } catch (_) { /* chỉ là trình diễn; dữ liệu đã commit */ }
       if (d.major) require('./worldAnnounce').announceBreakthrough(i.client, i.guildId, i.user, d).catch(() => {});
       return null;

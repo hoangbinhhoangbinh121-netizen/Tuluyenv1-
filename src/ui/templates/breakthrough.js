@@ -17,8 +17,11 @@ const BANNER_DIR = path.join(__dirname, '..', '..', '..', 'assets', 'breakthroug
 function bannerFor(d) {
   try {
     if (!(d && d.plan && d.plan.major)) return null;
-    const f = path.join(BANNER_DIR, `bt_${d.plan.groupNew.banner}.png`);
-    return fs.existsSync(f) ? { file: f, name: `bt_${d.plan.groupNew.banner}.png` } : null;
+    for (const ext of ['gif', 'png']) {   // có bản động (.gif) thì ưu tiên, không thì dùng ảnh tĩnh (.png)
+      const f = path.join(BANNER_DIR, `bt_${d.plan.groupNew.banner}.${ext}`);
+      if (fs.existsSync(f)) return { file: f, name: `bt_${d.plan.groupNew.banner}.${ext}` };
+    }
+    return null;
   } catch (_) { return null; }
 }
 /** Payload gửi cho người chơi: { embeds, files? }. */
